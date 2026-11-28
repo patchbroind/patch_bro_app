@@ -1,22 +1,29 @@
-
 import '../../domain/entities/job_sheet_entity.dart';
 import '../../domain/repositories/job_sheet_repository.dart';
 import '../datasources/job_sheet_remote_data_source.dart';
 
 class JobSheetRepositoryImpl implements JobSheetRepository {
-  JobSheetRepositoryImpl(this._remoteDataSource);
+  JobSheetRepositoryImpl({
+    required this.remoteDataSource,
+  });
 
-  final JobSheetRemoteDataSource _remoteDataSource;
+  final JobSheetRemoteDataSource remoteDataSource;
 
   @override
-  Future<JobSheetEntity?> getJobSheet(String jobId) {
-    return _remoteDataSource.getJobSheet(jobId);
+  Future<JobSheetEntity?> getJobSheet(
+    String jobId, {
+    String sheetType = 'work_confirmation',
+  }) {
+    return remoteDataSource.getJobSheet(
+      jobId,
+      sheetType: sheetType,
+    );
   }
 
   @override
   Future<JobSheetEntity> submitJobSheet(
     JobSheetSubmission submission,
   ) {
-    return _remoteDataSource.submitJobSheet(submission);
+    return remoteDataSource.submitJobSheet(submission);
   }
 }

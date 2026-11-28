@@ -1,4 +1,3 @@
-
 import 'package:patch_bro/features/worker/jobs/domain/eintities/worker_job_progress_entity.dart';
 
 import '../../domain/repositories/worker_job_progress_repository.dart';
@@ -21,5 +20,12 @@ class WorkerJobProgressRepositoryImpl
     );
 
     return model.toEntity();
+  }
+
+  @override
+  Future<void> startWork({
+    required String jobId,
+  }) {
+    return _remoteDataSource.startWork(jobId: jobId);
   }
 }

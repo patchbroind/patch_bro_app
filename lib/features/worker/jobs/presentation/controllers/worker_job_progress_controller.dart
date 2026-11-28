@@ -29,6 +29,35 @@ class WorkerJobProgressController
     );
   }
 
+  Future<bool> startWork() async {
+  if (state.isLoading) return false;
+
+  state = state.copyWith(
+    isLoading: true,
+    clearError: true,
+  );
+
+  try {
+    await _repository.startWork(
+      jobId: _jobId,
+    );
+
+    state = state.copyWith(
+      isLoading: false,
+      clearError: true,
+    );
+
+    return true;
+  } catch (error) {
+    state = state.copyWith(
+      isLoading: false,
+      errorMessage: error.toString(),
+    );
+
+    return false;
+  }
+}
+
   Future<bool> advance() async {
     if (state.isLoading) return false;
 

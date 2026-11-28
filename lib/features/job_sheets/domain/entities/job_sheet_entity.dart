@@ -1,4 +1,3 @@
-
 class JobSheetMediaEntity {
   const JobSheetMediaEntity({
     required this.mediaType,
@@ -30,6 +29,14 @@ class JobSheetEntity {
     this.additionalNotes,
     this.materialsUsed,
     this.workerAudio,
+
+    // New workflow fields
+    this.sheetType = 'work_confirmation',
+    this.confirmationStatus = 'pending',
+    this.employerResponse,
+    this.confirmedBy,
+    this.confirmedAt,
+    this.version = 1,
   });
 
   final String id;
@@ -48,6 +55,31 @@ class JobSheetEntity {
   final List<JobSheetMediaEntity> originalMedia;
   final List<JobSheetMediaEntity> workerImages;
   final JobSheetMediaEntity? workerAudio;
+
+  /// work_confirmation or work_completion
+  final String sheetType;
+
+  /// pending, confirmed, changes_requested
+  final String confirmationStatus;
+
+  /// Employer's review message or reason for requesting changes.
+  final String? employerResponse;
+
+  final String? confirmedBy;
+  final DateTime? confirmedAt;
+
+  /// Submission revision/version.
+  final int version;
+
+  bool get isWorkConfirmation => sheetType == 'work_confirmation';
+
+  bool get isWorkCompletion => sheetType == 'work_completion';
+
+  bool get isPending => confirmationStatus == 'pending';
+
+  bool get isConfirmed => confirmationStatus == 'confirmed';
+
+  bool get changesRequested => confirmationStatus == 'changes_requested';
 }
 
 /// Input required when the worker submits a Job Sheet.
@@ -55,6 +87,7 @@ class JobSheetSubmission {
   const JobSheetSubmission({
     required this.jobId,
     required this.workSummary,
+    this.sheetType = 'work_confirmation',
     this.additionalNotes,
     this.materialsUsed,
     this.imagePaths = const [],
@@ -63,6 +96,10 @@ class JobSheetSubmission {
 
   final String jobId;
   final String workSummary;
+
+  /// work_confirmation or work_completion
+  final String sheetType;
+
   final String? additionalNotes;
   final String? materialsUsed;
   final List<String> imagePaths;

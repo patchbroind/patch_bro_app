@@ -1,3 +1,4 @@
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
@@ -7,18 +8,29 @@ import '../../domain/entities/job_sheet_entity.dart';
 import '../providers/job_sheet_providers.dart';
 
 class JobSheetViewPage extends ConsumerWidget {
-  const JobSheetViewPage({super.key, required this.jobId});
+  const JobSheetViewPage({
+    super.key,
+    required this.jobId,
+    this.sheetType = 'work_confirmation',
+  });
 
   final String jobId;
+  final String sheetType;
+
+  bool get isCompletion => sheetType == 'work_completion';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sheetAsync = ref.watch(jobSheetProvider(jobId));
+    final sheetAsync = ref.watch(
+      isCompletion
+          ? workCompletionSheetProvider(jobId)
+          : workConfirmationSheetProvider(jobId),
+    );
 
     return Scaffold(
       backgroundColor: WorkerColors.homeBackground,
       appBar: AppBar(
-        title: const Text('Job Sheet'),
+        title: Text(isCompletion ? 'Work Completion Sheet' : 'Work Confirmation Sheet'),
         backgroundColor: WorkerColors.homeBackground,
         foregroundColor: WorkerColors.textPrimary,
         elevation: 0,
@@ -33,7 +45,14 @@ class JobSheetViewPage extends ConsumerWidget {
         ),
         data: (sheet) {
           if (sheet == null) {
-            return const Center(child: Text('Job Sheet has not been submitted yet.'));
+            return Center(
+              child: Text(
+                isCompletion
+                    ? 'Work Completion Sheet has not been submitted yet.'
+                    : 'Work Confirmation Sheet has not been submitted yet.',
+                textAlign: TextAlign.center,
+              ),
+            );
           }
 
           return _JobSheetContent(sheet: sheet);
@@ -52,6 +71,8 @@ class _JobSheetContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final originalJob = sheet.originalJob;
 
+    final isCompletion = sheet.sheetType == 'work_completion';
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Center(
@@ -60,53 +81,40 @@ class _JobSheetContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.check_circle, color: WorkerColors.success),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text(
-                            'Job Sheet Submitted',
-                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text('Submitted by ${sheet.workerName}'),
-                    const SizedBox(height: 4),
-                    Text(
-                      _formatDate(sheet.submittedAt),
-                      style: const TextStyle(color: WorkerColors.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
+              _buildStatusCard(context, isCompletion),
 
               const SizedBox(height: 16),
 
               _section(
-                title: 'Work Summary',
-                child: Text(sheet.workSummary, style: const TextStyle(fontSize: 15, height: 1.6)),
+                title: isCompletion ? 'Completed Work Summary' : 'Work Confirmation Summary',
+                child: Text(
+                  sheet.workSummary,
+                  style: const TextStyle(fontSize: 15, height: 1.6),
+                ),
               ),
 
               if (_hasText(sheet.materialsUsed)) ...[
                 const SizedBox(height: 16),
-                _section(title: 'Materials Used', child: Text(sheet.materialsUsed!)),
+                _section(
+                  title: 'Materials Used',
+                  child: Text(sheet.materialsUsed!),
+                ),
               ],
 
               if (_hasText(sheet.additionalNotes)) ...[
                 const SizedBox(height: 16),
-                _section(title: 'Additional Notes', child: Text(sheet.additionalNotes!)),
+                _section(
+                  title: 'Additional Notes',
+                  child: Text(sheet.additionalNotes!),
+                ),
               ],
 
               if (sheet.workerImages.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                _section(title: 'Work Photos', child: _imageGallery(sheet.workerImages)),
+                _section(
+                  title: isCompletion ? 'Completion Photos' : 'Work Photos',
+                  child: _imageGallery(sheet.workerImages),
+                ),
               ],
 
               if (sheet.workerAudio != null) ...[
@@ -144,7 +152,9 @@ class _JobSheetContent extends StatelessWidget {
                 _section(
                   title: 'Original Job Attachments',
                   child: _imageGallery(
-                    sheet.originalMedia.where((media) => media.mediaType == 'image').toList(),
+                    sheet.originalMedia
+                        .where((media) => media.mediaType == 'image')
+                        .toList(),
                   ),
                 ),
               ],
@@ -153,6 +163,125 @@ class _JobSheetContent extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildStatusCard(BuildContext context, bool isCompletion) {
+    final status = sheet.confirmationStatus.toLowerCase();
+
+    final Color statusColor;
+    final IconData statusIcon;
+    final String statusTitle;
+    final String statusDescription;
+
+    switch (status) {
+      case 'confirmed':
+        statusColor = WorkerColors.success;
+        statusIcon = Icons.verified_rounded;
+        statusTitle = 'Confirmed by Employer';
+        statusDescription = isCompletion
+            ? 'Your work completion sheet has been approved.'
+            : 'Your work confirmation sheet has been approved. You can proceed with the work.';
+        break;
+
+      case 'changes_requested':
+        statusColor = WorkerColors.error;
+        statusIcon = Icons.edit_note_rounded;
+        statusTitle = 'Changes Requested';
+        statusDescription = 'The employer has requested changes to this sheet.';
+        break;
+
+      default:
+        statusColor = WorkerColors.homePrimary;
+        statusIcon = Icons.hourglass_top_rounded;
+        statusTitle = 'Awaiting Employer Confirmation';
+        statusDescription = isCompletion
+            ? 'Your completion sheet has been submitted and is waiting for employer review.'
+            : 'Your confirmation sheet has been submitted and is waiting for employer review.';
+    }
+
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(statusIcon, color: statusColor, size: 24),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  statusTitle,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          Text(
+            statusDescription,
+            style: const TextStyle(height: 1.5),
+          ),
+
+          const SizedBox(height: 16),
+
+          const Divider(),
+
+          const SizedBox(height: 8),
+
+          Text('Submitted by ${sheet.workerName}'),
+
+          const SizedBox(height: 4),
+
+          Text(
+            _formatDate(sheet.submittedAt),
+            style: const TextStyle(color: WorkerColors.textSecondary),
+          ),
+
+          if (sheet.version > 1) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Submission version: ${sheet.version}',
+              style: const TextStyle(color: WorkerColors.textSecondary),
+            ),
+          ],
+
+          if (_hasText(sheet.employerResponse)) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: statusColor.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: statusColor.withValues(alpha: 0.25)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Employer Feedback',
+                    style: TextStyle(
+                      color: statusColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    sheet.employerResponse!,
+                    style: const TextStyle(height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -171,7 +300,7 @@ class _JobSheetContent extends StatelessWidget {
               width: 140,
               height: 140,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 width: 140,
                 height: 140,
                 color: WorkerColors.imagePlaceholder,
@@ -184,12 +313,21 @@ class _JobSheetContent extends StatelessWidget {
     );
   }
 
-  Widget _section({required String title, required Widget child}) {
+  Widget _section({
+    required String title,
+    required Widget child,
+  }) {
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 14),
           child,
         ],
@@ -220,9 +358,18 @@ class _JobSheetContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: WorkerColors.textSecondary, fontSize: 12)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: WorkerColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(
+            text,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );

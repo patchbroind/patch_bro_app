@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:patch_bro/features/job_sheets/domain/entities/job_sheet_entity.dart';
 import 'package:patch_bro/features/job_sheets/domain/repositories/job_sheet_repository.dart';
 import 'package:record/record.dart';
+
 import '../providers/job_sheet_providers.dart';
 import 'job_sheet_form_state.dart';
 
@@ -168,6 +168,7 @@ class JobSheetFormController extends Notifier<JobSheetFormState> {
     required String workSummary,
     String? additionalNotes,
     String? materialsUsed,
+    String sheetType = 'work_confirmation',
   }) async {
     if (state.isSubmitting) return null;
 
@@ -175,7 +176,8 @@ class JobSheetFormController extends Notifier<JobSheetFormState> {
 
     if (summary.length < 5) {
       state = state.copyWith(
-        errorMessage: 'Work summary must contain at least 5 characters.',
+        errorMessage:
+            'Work summary must contain at least 5 characters.',
       );
       return null;
     }
@@ -197,6 +199,7 @@ class JobSheetFormController extends Notifier<JobSheetFormState> {
         JobSheetSubmission(
           jobId: jobId,
           workSummary: summary,
+          sheetType: sheetType,
           additionalNotes: additionalNotes?.trim(),
           materialsUsed: materialsUsed?.trim(),
           imagePaths: state.imagePaths,
@@ -204,6 +207,14 @@ class JobSheetFormController extends Notifier<JobSheetFormState> {
         ),
       );
 
+      // Refresh the correct sheet after successful submission.
+      if (sheetType == 'work_completion') {
+        ref.invalidate(workCompletionSheetProvider(jobId));
+      } else {
+        ref.invalidate(workConfirmationSheetProvider(jobId));
+      }
+
+      // Refresh legacy provider too, for existing screens.
       ref.invalidate(jobSheetProvider(jobId));
 
       state = state.copyWith(

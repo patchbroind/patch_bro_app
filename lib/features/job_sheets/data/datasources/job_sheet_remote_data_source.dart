@@ -1,12 +1,16 @@
-import 'package:dio/dio.dart';
 
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/api_endpoinds.dart';
+import 'package:dio/dio.dart';
+import 'package:patch_bro/core/network/api_client.dart';
+import 'package:patch_bro/core/network/api_endpoinds.dart';
+
 import '../../domain/entities/job_sheet_entity.dart';
 import '../models/job_sheet_model.dart';
 
 abstract class JobSheetRemoteDataSource {
-  Future<JobSheetEntity?> getJobSheet(String jobId);
+  Future<JobSheetEntity?> getJobSheet(
+    String jobId, {
+    String sheetType = 'work_confirmation',
+  });
 
   Future<JobSheetEntity> submitJobSheet(
     JobSheetSubmission submission,
@@ -15,22 +19,65 @@ abstract class JobSheetRemoteDataSource {
 
 class JobSheetRemoteDataSourceImpl
     implements JobSheetRemoteDataSource {
-  JobSheetRemoteDataSourceImpl(this._apiClient);
+  JobSheetRemoteDataSourceImpl({
+    required this.apiClient,
+  });
 
-  final ApiClient _apiClient;
+  final ApiClient apiClient;
 
   @override
-  Future<JobSheetEntity?> getJobSheet(String jobId) async {
-    final response = await _apiClient.get<dynamic>(
+  Future<JobSheetEntity?> getJobSheet(
+    String jobId, {
+    String sheetType = 'work_confirmation',
+  }) async {
+    final response = await apiClient.get(
       ApiEndpoints.jobSheet(jobId),
+      queryParameters: {
+        'sheet_type': sheetType,
+      },
     );
 
-    final responseData = _asMap(response.data);
-    final data = responseData['data'];
+    final responseData = response.data;
 
-    if (data == null) return null;
+    if (responseData == null) {
+      return null;
+    }
 
-    return JobSheetModel.fromJson(_asMap(data));
+    final responseMap = _asMap(responseData);
+
+    if (responseMap.isEmpty) {
+      return null;
+    }
+
+    // Handle wrapped API response.
+    if (responseMap.containsKey('data')) {
+      final wrappedData = responseMap['data'];
+
+      // No sheet exists.
+      if (wrappedData == null) {
+        return null;
+      }
+
+      if (wrappedData is! Map) {
+        return null;
+      }
+
+      final sheetMap =
+          Map<String, dynamic>.from(wrappedData);
+
+      if (!_isValidSheetData(sheetMap)) {
+        return null;
+      }
+
+      return JobSheetModel.fromJson(sheetMap);
+    }
+
+    // Handle direct API response.
+    if (!_isValidSheetData(responseMap)) {
+      return null;
+    }
+
+    return JobSheetModel.fromJson(responseMap);
   }
 
   @override
@@ -41,108 +88,125 @@ class JobSheetRemoteDataSourceImpl
       throw Exception('Maximum 5 images are allowed.');
     }
 
+    // Validate sheet type before sending.
+    if (submission.sheetType != 'work_confirmation' &&
+        submission.sheetType != 'work_completion') {
+      throw Exception(
+        'Invalid sheet type: ${submission.sheetType}',
+      );
+    }
+
     final formData = FormData();
 
-    formData.fields.add(
-      MapEntry('work_summary', submission.workSummary.trim()),
-    );
-
+    // Sheet type
     formData.fields.add(
       MapEntry(
-        'additional_notes',
-        submission.additionalNotes?.trim() ?? '',
+        'sheet_type',
+        submission.sheetType,
       ),
     );
 
+    // Work summary
     formData.fields.add(
       MapEntry(
-        'materials_used',
-        submission.materialsUsed?.trim() ?? '',
+        'work_summary',
+        submission.workSummary,
       ),
     );
 
+    // Additional notes
+    if (submission.additionalNotes != null &&
+        submission.additionalNotes!.trim().isNotEmpty) {
+      formData.fields.add(
+        MapEntry(
+          'additional_notes',
+          submission.additionalNotes!,
+        ),
+      );
+    }
+
+    // Materials used
+    if (submission.materialsUsed != null &&
+        submission.materialsUsed!.trim().isNotEmpty) {
+      formData.fields.add(
+        MapEntry(
+          'materials_used',
+          submission.materialsUsed!,
+        ),
+      );
+    }
+
+    // Images
     for (final imagePath in submission.imagePaths) {
-      final fileName = _fileName(imagePath);
-      final mimeType = _mimeType(imagePath);
-
       formData.files.add(
         MapEntry(
           'images',
           await MultipartFile.fromFile(
             imagePath,
-            filename: fileName,
-            contentType: DioMediaType.parse(mimeType),
+            filename: _fileName(imagePath),
           ),
         ),
       );
     }
 
-    final audioPath = submission.audioPath;
-
-    if (audioPath != null && audioPath.trim().isNotEmpty) {
+    // Audio
+    if (submission.audioPath != null &&
+        submission.audioPath!.isNotEmpty) {
       formData.files.add(
         MapEntry(
           'audio',
           await MultipartFile.fromFile(
-            audioPath,
-            filename: _fileName(audioPath),
-            contentType: DioMediaType.parse(_mimeType(audioPath)),
+            submission.audioPath!,
+            filename: _fileName(submission.audioPath!),
           ),
         ),
       );
     }
 
-    final response = await _apiClient.post<dynamic>(
+    // Submit sheet.
+    final response = await apiClient.post(
       ApiEndpoints.jobSheet(submission.jobId),
+      queryParameters: {
+        'sheet_type': submission.sheetType,
+      },
       data: formData,
     );
 
-    final responseData = _asMap(response.data);
-    final data = responseData['data'];
+    final responseMap = _asMap(response.data);
 
-    if (data == null) {
-      throw Exception('Job Sheet was submitted but no data was returned.');
+    final sheetData = responseMap['data'] ?? responseMap;
+
+    if (sheetData is! Map) {
+      throw Exception('Invalid Job Sheet response.');
     }
 
-    return JobSheetModel.fromJson(_asMap(data));
+    final parsedData =
+        Map<String, dynamic>.from(sheetData);
+
+    if (!_isValidSheetData(parsedData)) {
+      throw Exception('Invalid Job Sheet response.');
+    }
+
+    return JobSheetModel.fromJson(parsedData);
   }
 
   Map<String, dynamic> _asMap(dynamic value) {
     if (value is Map) {
       return Map<String, dynamic>.from(value);
     }
+
     return {};
   }
 
-  String _fileName(String filePath) {
-    return filePath.split(RegExp(r'[/\\]')).last;
+  bool _isValidSheetData(
+    Map<String, dynamic> data,
+  ) {
+    return data.containsKey('id') &&
+        data['id'] != null &&
+        data['id'].toString().trim().isNotEmpty;
   }
 
-  String _mimeType(String filePath) {
-    final extension = filePath.split('.').last.toLowerCase();
-
-    switch (extension) {
-      case 'jpg':
-      case 'jpeg':
-        return 'image/jpeg';
-      case 'png':
-        return 'image/png';
-      case 'webp':
-        return 'image/webp';
-      case 'm4a':
-        return 'audio/mp4';
-      case 'aac':
-        return 'audio/aac';
-      case 'mp3':
-        return 'audio/mpeg';
-      case 'wav':
-        return 'audio/wav';
-      case 'webm':
-        return 'audio/webm';
-      case 'ogg':
-        return 'audio/ogg';
-      default:
-        throw Exception('Unsupported file format: $extension');
-    }
+  String _fileName(String path) {
+    return path.split('/').last.split('\\').last;
   }
 }

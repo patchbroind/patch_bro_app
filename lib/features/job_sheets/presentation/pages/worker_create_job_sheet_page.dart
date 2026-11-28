@@ -1,9 +1,7 @@
-
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/features/job_sheets/presentation/controllers/job_sheet_form_state.dart';
 
@@ -13,9 +11,13 @@ class WorkerCreateJobSheetPage extends ConsumerStatefulWidget {
   const WorkerCreateJobSheetPage({
     super.key,
     required this.jobId,
+    this.sheetType = 'work_confirmation',
   });
 
   final String jobId;
+
+  /// work_confirmation or work_completion
+  final String sheetType;
 
   @override
   ConsumerState<WorkerCreateJobSheetPage> createState() =>
@@ -29,6 +31,40 @@ class _WorkerCreateJobSheetPageState
   final _summaryController = TextEditingController();
   final _materialsController = TextEditingController();
   final _notesController = TextEditingController();
+
+  bool get isConfirmation =>
+      widget.sheetType == 'work_confirmation';
+
+  String get pageTitle => isConfirmation
+      ? 'Work Confirmation Sheet'
+      : 'Work Completion Sheet';
+
+  String get summaryTitle => isConfirmation
+      ? 'Work Scope'
+      : 'Work Summary';
+  String get materialsTitle => isConfirmation
+      ? 'Materials Needed'
+      : 'Materials Used';
+
+  String get summarySubtitle => isConfirmation
+      ? 'Describe the planned work'
+      : 'Describe the completed work';
+
+  String get summaryHint => isConfirmation
+      ? 'Describe the work agreed upon before starting...'
+      : 'Describe the work you completed...';
+
+  String get audioDescription => isConfirmation
+      ? 'You can record a voice explanation of the planned work.'
+      : 'You can record a voice explanation of the completed work.';
+
+  String get submitButtonText => isConfirmation
+      ? 'Submit for Confirmation'
+      : 'Submit Completion Sheet';
+
+  String get successMessage => isConfirmation
+      ? 'Work Confirmation Sheet submitted successfully!'
+      : 'Work Completion Sheet submitted successfully!';
 
   @override
   void dispose() {
@@ -47,7 +83,7 @@ class _WorkerCreateJobSheetPageState
     return Scaffold(
       backgroundColor: WorkerColors.homeBackground,
       appBar: AppBar(
-        title: const Text('Create Job Sheet'),
+        title: Text(pageTitle),
         backgroundColor: WorkerColors.homeBackground,
         foregroundColor: WorkerColors.textPrimary,
         elevation: 0,
@@ -63,10 +99,15 @@ class _WorkerCreateJobSheetPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // ------------------------------------------------
+                    // WORK SUMMARY
+                    // ------------------------------------------------
+
                     _sectionTitle(
-                      'Work Summary',
-                      'Describe the work completed.',
+                      summaryTitle,
+                      summarySubtitle,
                     ),
+
                     const SizedBox(height: 10),
 
                     TextFormField(
@@ -75,22 +116,28 @@ class _WorkerCreateJobSheetPageState
                       maxLength: 2000,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: _inputDecoration(
-                        hint: 'Describe the work you completed...',
+                        hint: summaryHint,
                       ),
                       validator: (value) {
                         if (value == null || value.trim().length < 5) {
                           return 'Please enter at least 5 characters.';
                         }
+
                         return null;
                       },
                     ),
 
                     const SizedBox(height: 24),
 
+                    // ------------------------------------------------
+                    // MATERIALS
+                    // ------------------------------------------------
+
                     _sectionTitle(
                       'Materials Used',
                       'Optional',
                     ),
+
                     const SizedBox(height: 10),
 
                     TextFormField(
@@ -99,16 +146,23 @@ class _WorkerCreateJobSheetPageState
                       maxLength: 1000,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: _inputDecoration(
-                        hint: 'List materials, parts or tools used...',
+                        hint: isConfirmation
+                            ? 'List expected materials, parts or tools...'
+                            : 'List materials, parts or tools used...',
                       ),
                     ),
 
                     const SizedBox(height: 24),
 
+                    // ------------------------------------------------
+                    // ADDITIONAL NOTES
+                    // ------------------------------------------------
+
                     _sectionTitle(
                       'Additional Notes',
                       'Optional',
                     ),
+
                     const SizedBox(height: 10),
 
                     TextFormField(
@@ -117,29 +171,47 @@ class _WorkerCreateJobSheetPageState
                       maxLength: 2000,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: _inputDecoration(
-                        hint: 'Any additional information...',
+                        hint: isConfirmation
+                            ? 'Any requirements, clarifications or concerns...'
+                            : 'Any additional information...',
                       ),
                     ),
 
                     const SizedBox(height: 24),
 
+                    // ------------------------------------------------
+                    // PHOTOS
+                    // ------------------------------------------------
+
                     _sectionTitle(
-                      'Work Photos',
+                      isConfirmation
+                          ? 'Reference Photos'
+                          : 'Work Photos',
                       '${state.imagePaths.length}/5',
                     ),
+
                     const SizedBox(height: 10),
 
                     _buildImages(state, controller),
 
                     const SizedBox(height: 24),
 
+                    // ------------------------------------------------
+                    // VOICE RECORDING
+                    // ------------------------------------------------
+
                     _sectionTitle(
                       'Voice Recording',
                       'Optional',
                     ),
+
                     const SizedBox(height: 10),
 
                     _buildAudio(state, controller),
+
+                    // ------------------------------------------------
+                    // ERROR
+                    // ------------------------------------------------
 
                     if (state.errorMessage != null) ...[
                       const SizedBox(height: 16),
@@ -147,6 +219,10 @@ class _WorkerCreateJobSheetPageState
                     ],
 
                     const SizedBox(height: 28),
+
+                    // ------------------------------------------------
+                    // SUBMIT
+                    // ------------------------------------------------
 
                     SizedBox(
                       width: double.infinity,
@@ -173,9 +249,9 @@ class _WorkerCreateJobSheetPageState
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text(
-                                'Submit Job Sheet',
-                                style: TextStyle(
+                            : Text(
+                                submitButtonText,
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -186,8 +262,11 @@ class _WorkerCreateJobSheetPageState
                     const SizedBox(height: 12),
 
                     Text(
-                      'Once submitted, this Job Sheet will be visible '
-                      'to both you and the employer.',
+                      isConfirmation
+                          ? 'This Work Confirmation Sheet will be sent to '
+                              'the employer for approval before you start work.'
+                          : 'This Work Completion Sheet will be sent to '
+                              'the employer for final review.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: WorkerColors.textSecondary,
@@ -204,6 +283,10 @@ class _WorkerCreateJobSheetPageState
       ),
     );
   }
+
+  // ------------------------------------------------------------
+  // IMAGES
+  // ------------------------------------------------------------
 
   Widget _buildImages(
     JobSheetFormState state,
@@ -273,6 +356,10 @@ class _WorkerCreateJobSheetPageState
     );
   }
 
+  // ------------------------------------------------------------
+  // AUDIO
+  // ------------------------------------------------------------
+
   Widget _buildAudio(
     JobSheetFormState state,
     JobSheetFormController controller,
@@ -301,7 +388,9 @@ class _WorkerCreateJobSheetPageState
                 ),
               ],
             ),
+
             const SizedBox(height: 12),
+
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -332,21 +421,24 @@ class _WorkerCreateJobSheetPageState
                 ),
               ],
             ),
+
             const SizedBox(height: 8),
+
             Text(
               File(state.audioPath!).path.split('/').last,
               style: const TextStyle(fontSize: 12),
             ),
+
             TextButton.icon(
               onPressed: controller.removeAudio,
               icon: const Icon(Icons.delete_outline),
               label: const Text('Remove Recording'),
             ),
           ] else ...[
-            const Text(
-              'You can record a voice explanation of the completed work.',
-            ),
+            Text(audioDescription),
+
             const SizedBox(height: 12),
+
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -360,6 +452,10 @@ class _WorkerCreateJobSheetPageState
       ),
     );
   }
+
+  // ------------------------------------------------------------
+  // COMMON UI
+  // ------------------------------------------------------------
 
   Widget _sectionTitle(String title, String subtitle) {
     return Row(
@@ -384,7 +480,9 @@ class _WorkerCreateJobSheetPageState
     );
   }
 
-  InputDecoration _inputDecoration({required String hint}) {
+  InputDecoration _inputDecoration({
+    required String hint,
+  }) {
     return InputDecoration(
       hintText: hint,
       filled: true,
@@ -418,21 +516,28 @@ class _WorkerCreateJobSheetPageState
     );
   }
 
-  Future<void> _submit(JobSheetFormController controller) async {
+  // ------------------------------------------------------------
+  // SUBMIT
+  // ------------------------------------------------------------
+
+  Future<void> _submit(
+    JobSheetFormController controller,
+  ) async {
     if (!_formKey.currentState!.validate()) return;
 
     final result = await controller.submit(
       workSummary: _summaryController.text,
       additionalNotes: _notesController.text,
       materialsUsed: _materialsController.text,
+      sheetType: widget.sheetType,
     );
 
     if (!mounted) return;
 
     if (result != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Job Sheet submitted successfully!'),
+        SnackBar(
+          content: Text(successMessage),
         ),
       );
 

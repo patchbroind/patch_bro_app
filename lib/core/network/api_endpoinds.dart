@@ -46,6 +46,10 @@ abstract final class ApiEndpoints {
     return '/worker/jobs/${Uri.encodeComponent(jobId)}/progress';
   }
 
+  static String workerJobStart(String jobId) {
+  return '/worker/jobs/$jobId/start';
+}
+
   // ================================================================
   // JOBS
   // ================================================================
