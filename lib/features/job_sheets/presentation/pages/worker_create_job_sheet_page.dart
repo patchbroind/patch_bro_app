@@ -134,7 +134,7 @@ class _WorkerCreateJobSheetPageState
                     // ------------------------------------------------
 
                     _sectionTitle(
-                      'Materials Used',
+                      materialsTitle,
                       'Optional',
                     ),
 

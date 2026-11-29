@@ -1,11 +1,3 @@
-/// Centralized API endpoint definitions.
-///
-/// Keep endpoint paths here instead of scattering strings throughout
-/// feature implementations.
-///
-/// The Flutter application depends only on these API contracts.
-/// The backend can later be replaced with FastAPI / Node.js without
-/// changing feature data sources.
 abstract final class ApiEndpoints {
   ApiEndpoints._();
 
@@ -23,11 +15,8 @@ abstract final class ApiEndpoints {
   // ================================================================
 
   static const profile = '/profile';
-
   static const profileLocation = '/profile/location';
-
   static const workerProfileStatus = '/profile/worker-status';
-
   static const employerProfileStatus = '/profile/employer-status';
 
   // ================================================================
@@ -35,7 +24,6 @@ abstract final class ApiEndpoints {
   // ================================================================
 
   static const workerProfile = '/worker/profile';
-
   static const workerJobs = '/worker/jobs';
 
   static String workerInvitationMedia(String invitationId) {
@@ -47,8 +35,8 @@ abstract final class ApiEndpoints {
   }
 
   static String workerJobStart(String jobId) {
-  return '/worker/jobs/$jobId/start';
-}
+    return '/worker/jobs/${Uri.encodeComponent(jobId)}/start';
+  }
 
   // ================================================================
   // JOBS
@@ -56,12 +44,21 @@ abstract final class ApiEndpoints {
 
   static const jobs = '/jobs';
 
-  static String jobById(String id) => '/jobs/$id';
+  static String jobById(String id) {
+    return '/jobs/${Uri.encodeComponent(id)}';
+  }
 
-  static String jobCancel(String id) => '/employer/jobs/$id/cancel';
+  static String jobCancel(String id) {
+    return '/employer/jobs/${Uri.encodeComponent(id)}/cancel';
+  }
 
   static String jobSheet(String jobId) {
     return '/jobs/${Uri.encodeComponent(jobId)}/job-sheet';
+  }
+
+  /// Employer confirms a Job Sheet or requests changes.
+  static String jobSheetConfirmation(String jobId) {
+    return '/jobs/${Uri.encodeComponent(jobId)}/job-sheet/confirmation';
   }
 
   // ================================================================
@@ -69,29 +66,23 @@ abstract final class ApiEndpoints {
   // ================================================================
 
   static const employerProfile = '/employer/profile';
-
   static const employerHome = '/employer/home';
-
   static const employerHomeLocation = '/employer/home/location';
-
   static const employerJobs = '/employer/jobs';
-
   static const employerAddresses = '/employer/addresses';
 
   static String employerAddressById(String id) {
-    return '/employer/addresses/$id';
+    return '/employer/addresses/${Uri.encodeComponent(id)}';
   }
 
   static const employerWorkers = '/employer/workers';
 
   static String employerWorkerFavourite(String workerId) {
-    return '/employer/workers/$workerId/favourite';
+    return '/employer/workers/${Uri.encodeComponent(workerId)}/favourite';
   }
 
   static const employerBenefits = '/employer/benefits';
-
   static const employerTrust = '/employer/trust';
-
   static const employerFavouriteWorkers = '/employer/favourite-workers';
 
   // ================================================================
