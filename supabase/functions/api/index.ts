@@ -871,6 +871,10 @@ Deno.serve(
           /\/worker\/jobs\/([^/]+)\/progress$/,
         );
 
+      const workerJobStartMatch = url.pathname.match(
+          /\/worker\/jobs\/([^/]+)\/start$/,
+        );
+
       const workerInvitationMediaMatch =
         url.pathname.match(
           /\/worker\/invitations\/([^/]+)\/media$/,
@@ -912,7 +916,7 @@ Deno.serve(
         );
 
       const jobSheetMatch = url.pathname.match(
-          /\/jobs\/([^/]+)\/job-sheet$/,
+          /\/jobs\/([^/]+)\/job-sheet(?:\/confirmation)?$/,
         );
 
       if (
@@ -925,6 +929,7 @@ Deno.serve(
         !workerProfileRoute &&
         !workerJobsRoute &&
         !workerJobProgressMatch &&
+        !workerJobStartMatch &&
         !workerInvitationMediaMatch &&
         !employerProfileRoute &&
         !employerAddressesRoute &&
@@ -1047,6 +1052,145 @@ Deno.serve(
 
       const userId =
         authData.user.id;
+
+      
+      // ============================================================
+      // START WORK - REQUIRE EMPLOYER CONFIRMATION
+      // ============================================================
+
+      if (
+        req.method === "PATCH" &&
+        workerJobStartMatch
+      ) {
+        const jobId = workerJobStartMatch[1];
+
+        const {
+          data: job,
+          error: jobError,
+        } = await supabaseAdmin
+          .from("jobs")
+          .select("id, status, accepted_worker_id, worker_progress_status")
+          .eq("id", jobId)
+          .eq("accepted_worker_id", userId)
+          .maybeSingle();
+
+        if (jobError) {
+          console.error("Start work job lookup failed:", jobError);
+
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Unable to verify job",
+            },
+            500,
+          );
+        }
+
+        if (!job) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Job not found or not assigned to you",
+            },
+            404,
+          );
+        }
+
+        if (job.worker_progress_status !== "reached") {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "You must reach the job location first",
+            },
+            409,
+          );
+        }
+
+        if (job.status !== "job_sheet_confirmed") {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Employer must confirm the Work Confirmation Sheet before you start",
+            },
+            409,
+          );
+        }
+
+        const {
+          data: confirmationSheet,
+          error: sheetError,
+        } = await supabaseAdmin
+          .from("job_sheets")
+          .select("id, confirmation_status")
+          .eq("job_id", jobId)
+          .eq("sheet_type", "work_confirmation")
+          .maybeSingle();
+
+        if (sheetError) {
+          console.error("Work Confirmation Sheet lookup failed:", sheetError);
+
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Unable to verify Work Confirmation Sheet",
+            },
+            500,
+          );
+        }
+
+        if (!confirmationSheet ||
+          confirmationSheet.confirmation_status !== "confirmed") {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Work Confirmation Sheet has not been approved",
+            },
+            409,
+          );
+        }
+
+        const {
+          data: updatedJob,
+          error: updateError,
+        } = await supabaseAdmin
+          .from("jobs")
+          .update({
+            status: "in_progress",
+          })
+          .eq("id", jobId)
+          .eq("accepted_worker_id", userId)
+          .eq("status", "job_sheet_confirmed")
+          .select("id, status, worker_progress_status")
+          .maybeSingle();
+
+        if (updateError) {
+          console.error("Start work update failed:", updateError);
+
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Failed to start work",
+            },
+            500,
+          );
+        }
+
+        if (!updatedJob) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Job status has already changed. Please refresh.",
+            },
+            409,
+          );
+        }
+
+        return jsonCorsResponse({
+          success: true,
+          message: "Work started successfully",
+          data: updatedJob,
+        });
+      }
 
 
       if (jobSheetMatch) {
