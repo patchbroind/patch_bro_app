@@ -1,22 +1,77 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/features/employer/jobs/presentation/controllers/job_sheet_review_controller.dart';
-
 import 'package:patch_bro/features/job_sheets/presentation/pages/job_sheet_view_page.dart';
 import 'package:patch_bro/features/job_sheets/presentation/providers/job_sheet_providers.dart';
 
 class EmployerJobSheetReviewSection extends ConsumerWidget {
-  const EmployerJobSheetReviewSection({
-    super.key,
-    required this.jobId,
-  });
+  const EmployerJobSheetReviewSection({super.key, required this.jobId});
 
   final String jobId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sheetAsync = ref.watch(workConfirmationSheetProvider(jobId));
     final reviewState = ref.watch(jobSheetReviewControllerProvider(jobId));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // ------------------------------------------------------------
+        // WORK CONFIRMATION SHEET
+        // ------------------------------------------------------------
+        _buildSheetSection(
+          context: context,
+          ref: ref,
+          sheetType: 'work_confirmation',
+          title: 'Work Confirmation Sheet',
+          emptyMessage: 'The worker has not submitted the Work Confirmation Sheet yet.',
+          confirmButtonText: 'Confirm Work',
+          confirmDialogTitle: 'Confirm Work',
+          confirmDialogMessage:
+              'Have you reviewed the Work Confirmation Sheet? '
+              'Confirming allows the worker to start the job.',
+          successMessage: 'Work Confirmation Sheet confirmed successfully.',
+          reviewState: reviewState,
+        ),
+
+        const SizedBox(height: 16),
+
+        // ------------------------------------------------------------
+        // WORK COMPLETION SHEET
+        // ------------------------------------------------------------
+        _buildSheetSection(
+          context: context,
+          ref: ref,
+          sheetType: 'work_completion',
+          title: 'Work Completion Sheet',
+          emptyMessage: 'The worker has not submitted the Work Completion Sheet yet.',
+          confirmButtonText: 'Confirm Completion',
+          confirmDialogTitle: 'Confirm Job Completion',
+          confirmDialogMessage:
+              'Have you reviewed the Work Completion Sheet? '
+              'Confirming will mark this job as completed.',
+          successMessage: 'Work Completion Sheet confirmed successfully.',
+          reviewState: reviewState,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSheetSection({
+    required BuildContext context,
+    required WidgetRef ref,
+    required String sheetType,
+    required String title,
+    required String emptyMessage,
+    required String confirmButtonText,
+    required String confirmDialogTitle,
+    required String confirmDialogMessage,
+    required String successMessage,
+    required dynamic reviewState,
+  }) {
+    final sheetAsync = sheetType == 'work_confirmation'
+        ? ref.watch(workConfirmationSheetProvider(jobId))
+        : ref.watch(workCompletionSheetProvider(jobId));
 
     return Card(
       child: Padding(
@@ -24,17 +79,14 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.assignment_outlined),
-                SizedBox(width: 10),
+                const Icon(Icons.assignment_outlined),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Work Confirmation Sheet',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    title,
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -43,17 +95,11 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
             const SizedBox(height: 16),
 
             sheetAsync.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              error: (error, _) => Text(
-                'Unable to load Work Confirmation Sheet.\n$error',
-              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => Text('Unable to load $title.\n$error'),
               data: (sheet) {
                 if (sheet == null) {
-                  return const Text(
-                    'The worker has not submitted the Work Confirmation Sheet yet.',
-                  );
+                  return Text(emptyMessage);
                 }
 
                 final status = sheet.confirmationStatus;
@@ -73,42 +119,32 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Status
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         statusLabel,
-                        style: TextStyle(
-                          color: statusColor,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: TextStyle(color: statusColor, fontWeight: FontWeight.w600),
                       ),
                     ),
 
                     const SizedBox(height: 12),
 
-                    Text(
-                      sheet.workSummary,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    // Summary
+                    Text(sheet.workSummary, maxLines: 3, overflow: TextOverflow.ellipsis),
 
                     const SizedBox(height: 12),
 
+                    // View full sheet
                     OutlinedButton.icon(
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) => JobSheetViewPage(
-                              jobId: jobId,
-                              sheetType: 'work_confirmation',
-                            ),
+                            builder: (_) => JobSheetViewPage(jobId: jobId, sheetType: sheetType),
                           ),
                         );
                       },
@@ -116,6 +152,7 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
                       label: const Text('View Full Sheet'),
                     ),
 
+                    // Review actions
                     if (status == 'pending') ...[
                       const SizedBox(height: 16),
 
@@ -124,9 +161,17 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
                         child: ElevatedButton.icon(
                           onPressed: reviewState.isLoading
                               ? null
-                              : () => _confirmSheet(context, ref),
+                              : () => _confirmSheet(
+                                  context,
+                                  ref,
+                                  sheetType: sheetType,
+                                  dialogTitle: confirmDialogTitle,
+                                  dialogMessage: confirmDialogMessage,
+                                  buttonText: confirmButtonText,
+                                  successMessage: successMessage,
+                                ),
                           icon: const Icon(Icons.check_circle_outline),
-                          label: const Text('Confirm Work'),
+                          label: Text(confirmButtonText),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,
                             foregroundColor: Colors.white,
@@ -141,36 +186,40 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
                         child: OutlinedButton.icon(
                           onPressed: reviewState.isLoading
                               ? null
-                              : () => _requestChanges(context, ref),
+                              : () => _requestChanges(context, ref, sheetType: sheetType),
                           icon: const Icon(Icons.edit_note),
                           label: const Text('Request Changes'),
                         ),
                       ),
                     ],
 
+                    // Previous employer feedback
                     if (status == 'changes_requested' &&
                         sheet.employerResponse != null &&
                         sheet.employerResponse!.isNotEmpty) ...[
                       const SizedBox(height: 12),
+
                       const Text(
                         'Previous feedback:',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
+
                       const SizedBox(height: 4),
+
                       Text(sheet.employerResponse!),
                     ],
 
+                    // Loading
                     if (reviewState.isLoading) ...[
                       const SizedBox(height: 12),
                       const LinearProgressIndicator(),
                     ],
 
+                    // Error
                     if (reviewState.errorMessage != null) ...[
                       const SizedBox(height: 12),
-                      Text(
-                        reviewState.errorMessage!,
-                        style: const TextStyle(color: Colors.red),
-                      ),
+
+                      Text(reviewState.errorMessage!, style: const TextStyle(color: Colors.red)),
                     ],
                   ],
                 );
@@ -182,19 +231,25 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
     );
   }
 
+  // ==================================================================
+  // CONFIRM SHEET
+  // ==================================================================
+
   Future<void> _confirmSheet(
     BuildContext context,
-    WidgetRef ref,
-  ) async {
+    WidgetRef ref, {
+    required String sheetType,
+    required String dialogTitle,
+    required String dialogMessage,
+    required String buttonText,
+    required String successMessage,
+  }) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Confirm Work'),
-          content: const Text(
-            'Have you reviewed the Work Confirmation Sheet? '
-            'Confirming allows the worker to start the job.',
-          ),
+          title: Text(dialogTitle),
+          content: Text(dialogMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
@@ -202,7 +257,7 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Confirm'),
+              child: Text(buttonText),
             ),
           ],
         );
@@ -213,28 +268,26 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
 
     final success = await ref
         .read(jobSheetReviewControllerProvider(jobId).notifier)
-        .review(
-          sheetType: 'work_confirmation',
-          action: 'confirm',
-        );
+        .review(sheetType: sheetType, action: 'confirm');
 
     if (!context.mounted) return;
 
     if (success) {
-      _refreshProviders(ref);
+      _refreshProviders(ref, sheetType: sheetType);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Work Confirmation Sheet confirmed successfully.'),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(successMessage)));
     }
   }
 
+  // ==================================================================
+  // REQUEST CHANGES
+  // ==================================================================
+
   Future<void> _requestChanges(
     BuildContext context,
-    WidgetRef ref,
-  ) async {
+    WidgetRef ref, {
+    required String sheetType,
+  }) async {
     final messageController = TextEditingController();
 
     final message = await showDialog<String>(
@@ -251,20 +304,15 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () {
                 final text = messageController.text.trim();
 
                 if (text.length < 3) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(
-                      content: Text('Please enter a reason.'),
-                    ),
-                  );
+                  ScaffoldMessenger.of(
+                    dialogContext,
+                  ).showSnackBar(const SnackBar(content: Text('Please enter a reason.')));
                   return;
                 }
 
@@ -283,27 +331,29 @@ class EmployerJobSheetReviewSection extends ConsumerWidget {
 
     final success = await ref
         .read(jobSheetReviewControllerProvider(jobId).notifier)
-        .review(
-          sheetType: 'work_confirmation',
-          action: 'request_changes',
-          message: message,
-        );
+        .review(sheetType: sheetType, action: 'request_changes', message: message);
 
     if (!context.mounted) return;
 
     if (success) {
-      _refreshProviders(ref);
+      _refreshProviders(ref, sheetType: sheetType);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Changes requested successfully.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Changes requested successfully.')));
     }
   }
 
-  void _refreshProviders(WidgetRef ref) {
-    ref.invalidate(workConfirmationSheetProvider(jobId));
+  // ==================================================================
+  // REFRESH
+  // ==================================================================
+
+  void _refreshProviders(WidgetRef ref, {required String sheetType}) {
+    if (sheetType == 'work_confirmation') {
+      ref.invalidate(workConfirmationSheetProvider(jobId));
+    } else {
+      ref.invalidate(workCompletionSheetProvider(jobId));
+    }
 
     ref.invalidate(jobSheetProvider(jobId));
 

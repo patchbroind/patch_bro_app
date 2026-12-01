@@ -961,11 +961,11 @@ export async function handleJobSheetRequest({
   // ============================================================
 
   if (req.method === "GET") {
-    const typeValue = url.searchParams.get("type");
+  const typeValue = url.searchParams.get("sheet_type");
 
-    const sheetType: SheetType = isSheetType(typeValue)
-      ? typeValue
-      : "work_confirmation";
+  const sheetType: SheetType = isSheetType(typeValue)
+    ? typeValue
+    : "work_confirmation";
 
     return await fetchSheetResponse(
       supabaseAdmin,

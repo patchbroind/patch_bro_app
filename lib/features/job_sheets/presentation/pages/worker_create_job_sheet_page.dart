@@ -20,35 +20,25 @@ class WorkerCreateJobSheetPage extends ConsumerStatefulWidget {
   final String sheetType;
 
   @override
-  ConsumerState<WorkerCreateJobSheetPage> createState() =>
-      _WorkerCreateJobSheetPageState();
+  ConsumerState<WorkerCreateJobSheetPage> createState() => _WorkerCreateJobSheetPageState();
 }
 
-class _WorkerCreateJobSheetPageState
-    extends ConsumerState<WorkerCreateJobSheetPage> {
+class _WorkerCreateJobSheetPageState extends ConsumerState<WorkerCreateJobSheetPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _summaryController = TextEditingController();
   final _materialsController = TextEditingController();
   final _notesController = TextEditingController();
 
-  bool get isConfirmation =>
-      widget.sheetType == 'work_confirmation';
+  bool get isConfirmation => widget.sheetType == 'work_confirmation';
 
-  String get pageTitle => isConfirmation
-      ? 'Work Confirmation Sheet'
-      : 'Work Completion Sheet';
+  String get pageTitle => isConfirmation ? 'Work Confirmation Sheet' : 'Work Completion Sheet';
 
-  String get summaryTitle => isConfirmation
-      ? 'Work Scope'
-      : 'Work Summary';
-  String get materialsTitle => isConfirmation
-      ? 'Materials Needed'
-      : 'Materials Used';
+  String get summaryTitle => isConfirmation ? 'Work Scope' : 'Work Summary';
+  String get materialsTitle => isConfirmation ? 'Materials Needed' : 'Materials Used';
 
-  String get summarySubtitle => isConfirmation
-      ? 'Describe the planned work'
-      : 'Describe the completed work';
+  String get summarySubtitle =>
+      isConfirmation ? 'Describe the planned work' : 'Describe the completed work';
 
   String get summaryHint => isConfirmation
       ? 'Describe the work agreed upon before starting...'
@@ -58,9 +48,8 @@ class _WorkerCreateJobSheetPageState
       ? 'You can record a voice explanation of the planned work.'
       : 'You can record a voice explanation of the completed work.';
 
-  String get submitButtonText => isConfirmation
-      ? 'Submit for Confirmation'
-      : 'Submit Completion Sheet';
+  String get submitButtonText =>
+      isConfirmation ? 'Submit for Confirmation' : 'Submit Completion Sheet';
 
   String get successMessage => isConfirmation
       ? 'Work Confirmation Sheet submitted successfully!'
@@ -103,10 +92,7 @@ class _WorkerCreateJobSheetPageState
                     // WORK SUMMARY
                     // ------------------------------------------------
 
-                    _sectionTitle(
-                      summaryTitle,
-                      summarySubtitle,
-                    ),
+                    _sectionTitle(summaryTitle, summarySubtitle),
 
                     const SizedBox(height: 10),
 
@@ -115,9 +101,7 @@ class _WorkerCreateJobSheetPageState
                       maxLines: 5,
                       maxLength: 2000,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: _inputDecoration(
-                        hint: summaryHint,
-                      ),
+                      decoration: _inputDecoration(hint: summaryHint),
                       validator: (value) {
                         if (value == null || value.trim().length < 5) {
                           return 'Please enter at least 5 characters.';
@@ -132,11 +116,7 @@ class _WorkerCreateJobSheetPageState
                     // ------------------------------------------------
                     // MATERIALS
                     // ------------------------------------------------
-
-                    _sectionTitle(
-                      materialsTitle,
-                      'Optional',
-                    ),
+                    _sectionTitle(materialsTitle, 'Optional'),
 
                     const SizedBox(height: 10),
 
@@ -157,11 +137,7 @@ class _WorkerCreateJobSheetPageState
                     // ------------------------------------------------
                     // ADDITIONAL NOTES
                     // ------------------------------------------------
-
-                    _sectionTitle(
-                      'Additional Notes',
-                      'Optional',
-                    ),
+                    _sectionTitle('Additional Notes', 'Optional'),
 
                     const SizedBox(height: 10),
 
@@ -182,11 +158,8 @@ class _WorkerCreateJobSheetPageState
                     // ------------------------------------------------
                     // PHOTOS
                     // ------------------------------------------------
-
                     _sectionTitle(
-                      isConfirmation
-                          ? 'Reference Photos'
-                          : 'Work Photos',
+                      isConfirmation ? 'Reference Photos' : 'Work Photos',
                       '${state.imagePaths.length}/5',
                     ),
 
@@ -199,11 +172,7 @@ class _WorkerCreateJobSheetPageState
                     // ------------------------------------------------
                     // VOICE RECORDING
                     // ------------------------------------------------
-
-                    _sectionTitle(
-                      'Voice Recording',
-                      'Optional',
-                    ),
+                    _sectionTitle('Voice Recording', 'Optional'),
 
                     const SizedBox(height: 10),
 
@@ -212,7 +181,6 @@ class _WorkerCreateJobSheetPageState
                     // ------------------------------------------------
                     // ERROR
                     // ------------------------------------------------
-
                     if (state.errorMessage != null) ...[
                       const SizedBox(height: 16),
                       _errorBox(state.errorMessage!),
@@ -223,22 +191,15 @@ class _WorkerCreateJobSheetPageState
                     // ------------------------------------------------
                     // SUBMIT
                     // ------------------------------------------------
-
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: state.isSubmitting
-                            ? null
-                            : () => _submit(controller),
+                        onPressed: state.isSubmitting ? null : () => _submit(controller),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: WorkerColors.homePrimary,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 17,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 17),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         child: state.isSubmitting
                             ? const SizedBox(
@@ -251,10 +212,7 @@ class _WorkerCreateJobSheetPageState
                               )
                             : Text(
                                 submitButtonText,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                               ),
                       ),
                     ),
@@ -264,9 +222,9 @@ class _WorkerCreateJobSheetPageState
                     Text(
                       isConfirmation
                           ? 'This Work Confirmation Sheet will be sent to '
-                              'the employer for approval before you start work.'
+                                'the employer for approval before you start work.'
                           : 'This Work Completion Sheet will be sent to '
-                              'the employer for final review.',
+                                'the employer for final review.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: WorkerColors.textSecondary,
@@ -288,10 +246,7 @@ class _WorkerCreateJobSheetPageState
   // IMAGES
   // ------------------------------------------------------------
 
-  Widget _buildImages(
-    JobSheetFormState state,
-    JobSheetFormController controller,
-  ) {
+  Widget _buildImages(JobSheetFormState state, JobSheetFormController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -325,11 +280,7 @@ class _WorkerCreateJobSheetPageState
                             color: Colors.black87,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
-                            Icons.close,
-                            color: Colors.white,
-                            size: 17,
-                          ),
+                          child: const Icon(Icons.close, color: Colors.white, size: 17),
                         ),
                       ),
                     ),
@@ -342,15 +293,9 @@ class _WorkerCreateJobSheetPageState
         const SizedBox(height: 12),
 
         OutlinedButton.icon(
-          onPressed: state.imagePaths.length >= 5
-              ? null
-              : controller.pickImages,
+          onPressed: state.imagePaths.length >= 5 ? null : controller.pickImages,
           icon: const Icon(Icons.add_a_photo_outlined),
-          label: Text(
-            state.imagePaths.length >= 5
-                ? 'Maximum photos selected'
-                : 'Add Photos',
-          ),
+          label: Text(state.imagePaths.length >= 5 ? 'Maximum photos selected' : 'Add Photos'),
         ),
       ],
     );
@@ -360,10 +305,7 @@ class _WorkerCreateJobSheetPageState
   // AUDIO
   // ------------------------------------------------------------
 
-  Widget _buildAudio(
-    JobSheetFormState state,
-    JobSheetFormController controller,
-  ) {
+  Widget _buildAudio(JobSheetFormState state, JobSheetFormController controller) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -380,12 +322,7 @@ class _WorkerCreateJobSheetPageState
               children: [
                 Icon(Icons.mic, color: Colors.red),
                 SizedBox(width: 8),
-                Text(
-                  'Recording in progress...',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                Text('Recording in progress...', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
             ),
 
@@ -406,17 +343,12 @@ class _WorkerCreateJobSheetPageState
           ] else if (state.audioPath != null) ...[
             const Row(
               children: [
-                Icon(
-                  Icons.check_circle,
-                  color: Colors.green,
-                ),
+                Icon(Icons.check_circle, color: Colors.green),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Voice recording attached',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -424,10 +356,7 @@ class _WorkerCreateJobSheetPageState
 
             const SizedBox(height: 8),
 
-            Text(
-              File(state.audioPath!).path.split('/').last,
-              style: const TextStyle(fontSize: 12),
-            ),
+            Text(File(state.audioPath!).path.split('/').last, style: const TextStyle(fontSize: 12)),
 
             TextButton.icon(
               onPressed: controller.removeAudio,
@@ -461,28 +390,14 @@ class _WorkerCreateJobSheetPageState
     return Row(
       children: [
         Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         ),
-        Text(
-          subtitle,
-          style: TextStyle(
-            fontSize: 12,
-            color: WorkerColors.textSecondary,
-          ),
-        ),
+        Text(subtitle, style: TextStyle(fontSize: 12, color: WorkerColors.textSecondary)),
       ],
     );
   }
 
-  InputDecoration _inputDecoration({
-    required String hint,
-  }) {
+  InputDecoration _inputDecoration({required String hint}) {
     return InputDecoration(
       hintText: hint,
       filled: true,
@@ -507,12 +422,7 @@ class _WorkerCreateJobSheetPageState
         color: WorkerColors.error.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(
-        message,
-        style: TextStyle(
-          color: WorkerColors.error,
-        ),
-      ),
+      child: Text(message, style: TextStyle(color: WorkerColors.error)),
     );
   }
 
@@ -520,9 +430,7 @@ class _WorkerCreateJobSheetPageState
   // SUBMIT
   // ------------------------------------------------------------
 
-  Future<void> _submit(
-    JobSheetFormController controller,
-  ) async {
+  Future<void> _submit(JobSheetFormController controller) async {
     if (!_formKey.currentState!.validate()) return;
 
     final result = await controller.submit(
@@ -535,11 +443,7 @@ class _WorkerCreateJobSheetPageState
     if (!mounted) return;
 
     if (result != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(successMessage),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(successMessage)));
 
       Navigator.of(context).pop(result);
     }
