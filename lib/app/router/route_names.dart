@@ -40,6 +40,10 @@ abstract final class RouteNames {
   static const workerInvitationDetails = 'worker-invitation-details';
   static const workerJobDetails = 'worker-job-details';
 
+  static const workerLocation = 'worker-location';
+
+  static const workerPerformance = 'worker-performance';
+
   // ============================================================
   // Employer
   // ============================================================
@@ -49,11 +53,11 @@ abstract final class RouteNames {
   static const employerJobs = 'employer-jobs';
 
   static const employerPostJob = 'employer-post-job';
-  
+
   static const employerEditJob = 'employer-edit-job';
 
   static const employerWorkers = 'employer-workers';
-  
+
   static const employerInviteWorkers = 'employer-invite-workers';
 
   static const employerWorkerProfile = 'employer-worker-profile';
@@ -68,8 +72,7 @@ abstract final class RouteNames {
 
   static const employerFavouriteWorkers = 'employer-favourite-workers';
 
-  static const employerPersonalInformation =
-      'employer-personal-information';
+  static const employerPersonalInformation = 'employer-personal-information';
 
   static const employerAddresses = 'employer-addresses';
 

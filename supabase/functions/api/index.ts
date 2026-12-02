@@ -862,6 +862,11 @@ Deno.serve(
           "/worker/profile",
         );
 
+      const workerWorkLocationRoute =
+        url.pathname.endsWith(
+          "/worker/work-location",
+        );
+
       const workerJobsRoute =
         url.pathname.endsWith(
           "/worker/jobs",
@@ -924,6 +929,7 @@ Deno.serve(
         !profileLocationRoute &&
         !workerProfileStatusRoute &&
         !employerProfileStatusRoute &&
+        !workerWorkLocationRoute &&
         !employerHomeRoute &&
         !categoriesRoute &&
         !workerProfileRoute &&
@@ -2037,6 +2043,200 @@ Deno.serve(
           data: updatedProfile,
         });
       }
+
+
+
+      // ============================================================
+      // WORKER WORK LOCATION
+      // ============================================================
+
+      if (
+        workerWorkLocationRoute &&
+        (req.method === "GET" || req.method === "PATCH")
+      ) {
+        // Verify that the authenticated user has a worker profile.
+        const {
+          data: workerProfile,
+          error: workerProfileError,
+        } = await supabaseAdmin
+          .from("worker_profiles")
+          .select("id")
+          .eq("id", userId)
+          .maybeSingle();
+
+        if (workerProfileError) {
+          console.error(
+            "Worker profile lookup failed:",
+            workerProfileError,
+          );
+
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Unable to verify worker profile",
+            },
+            500,
+          );
+        }
+
+        if (!workerProfile) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Worker profile not found",
+            },
+            404,
+          );
+        }
+
+        // ------------------------------------------------------------
+        // GET CURRENT WORK LOCATION
+        // ------------------------------------------------------------
+
+        if (req.method === "GET") {
+          const {
+            data: location,
+            error: locationError,
+          } = await supabaseAdmin
+            .from("worker_profiles")
+            .select(
+              "work_location_latitude, work_location_longitude, work_location_address",
+            )
+            .eq("id", userId)
+            .single();
+
+          if (locationError) {
+            console.error(
+              "Worker work location lookup failed:",
+              locationError,
+            );
+
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "Unable to load worker location",
+              },
+              500,
+            );
+          }
+
+          return jsonCorsResponse({
+            success: true,
+            message: "Worker work location loaded",
+            data: {
+              latitude:
+                location.work_location_latitude,
+              longitude:
+                location.work_location_longitude,
+              address:
+                location.work_location_address,
+            },
+          });
+        }
+
+        // ------------------------------------------------------------
+        // UPDATE WORK LOCATION
+        // ------------------------------------------------------------
+
+        const body = await req.json();
+
+        const latitude =
+          Number(body.latitude);
+
+        const longitude =
+          Number(body.longitude);
+
+        const address =
+          typeof body.address === "string"
+            ? body.address.trim()
+            : "";
+
+        if (
+          !Number.isFinite(latitude) ||
+          latitude < -90 ||
+          latitude > 90
+        ) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Invalid latitude",
+            },
+            400,
+          );
+        }
+
+        if (
+          !Number.isFinite(longitude) ||
+          longitude < -180 ||
+          longitude > 180
+        ) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Invalid longitude",
+            },
+            400,
+          );
+        }
+
+        if (!address) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Location address is required",
+            },
+            400,
+          );
+        }
+
+        const {
+          data: updatedLocation,
+          error: updateLocationError,
+        } = await supabaseAdmin
+          .from("worker_profiles")
+          .update({
+            work_location_latitude: latitude,
+            work_location_longitude: longitude,
+            work_location_address: address,
+          })
+          .eq("id", userId)
+          .select(
+            "work_location_latitude, work_location_longitude, work_location_address",
+          )
+          .single();
+
+        if (
+          updateLocationError ||
+          !updatedLocation
+        ) {
+          console.error(
+            "Worker work location update failed:",
+            updateLocationError,
+          );
+
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Failed to update worker location",
+            },
+            500,
+          );
+        }
+
+        return jsonCorsResponse({
+          success: true,
+          message: "Worker work location updated successfully",
+          data: {
+            latitude:
+              updatedLocation.work_location_latitude,
+            longitude:
+              updatedLocation.work_location_longitude,
+            address:
+              updatedLocation.work_location_address,
+          },
+        });
+      }
+
 
       // ============================================================
       // WORKER PROFILE STATUS

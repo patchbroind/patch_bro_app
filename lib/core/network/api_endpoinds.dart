@@ -38,6 +38,8 @@ abstract final class ApiEndpoints {
     return '/worker/jobs/${Uri.encodeComponent(jobId)}/start';
   }
 
+  static const workerWorkLocation = '/worker/work-location';
+
   // ================================================================
   // JOBS
   // ================================================================
