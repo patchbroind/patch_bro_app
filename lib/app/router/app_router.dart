@@ -33,6 +33,7 @@ import 'package:patch_bro/features/worker/invitations/presentation/widgets/worke
 import 'package:patch_bro/features/worker/jobs/presentation/pages/worker_job_details_page.dart';
 import 'package:patch_bro/features/worker/jobs/presentation/pages/worker_jobs_page.dart';
 import 'package:patch_bro/features/worker/location/presentation/pages/worker_location_page.dart';
+import 'package:patch_bro/features/worker/performance/presentation/pages/worker_performance_page.dart';
 import 'package:patch_bro/features/worker/profile/presentation/pages/worker_profile_page.dart';
 import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
 
@@ -637,9 +638,7 @@ class AppRouter {
             GoRoute(
               path: '/worker/performance',
               name: 'worker-performance',
-              builder: (context, state) {
-                return const _WorkerTabPlaceholderPage(title: 'Performance');
-              },
+              builder: (context, state) => const WorkerPerformancePage(),
             ),
           ],
         ),
