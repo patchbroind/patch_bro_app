@@ -1,84 +1,227 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:patch_bro/core/location/location_permission_service.dart';
+import 'package:patch_bro/core/location/location_service.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
-import 'package:patch_bro/features/profile/presentation/pages/location_picker_page.dart';
 import 'package:patch_bro/features/worker/location/presentation/providers/work_location_providers.dart';
+
 import '../controllers/work_location_state.dart';
 
 class WorkerLocationPage extends ConsumerStatefulWidget {
   const WorkerLocationPage({super.key});
 
   @override
-  ConsumerState<WorkerLocationPage> createState() =>
-      _WorkerLocationPageState();
+  ConsumerState<WorkerLocationPage> createState() => _WorkerLocationPageState();
 }
 
 class _WorkerLocationPageState extends ConsumerState<WorkerLocationPage> {
+  GoogleMapController? _mapController;
+
+  ProfileLocation? _savedLocation;
+  ProfileLocation? _selectedLocation;
+
+  bool _isLoadingAddress = false;
+  bool _isGettingCurrentLocation = false;
+  bool _hasLoadedInitialLocation = false;
+
+  static const LatLng _defaultLocation = LatLng(10.8505, 76.2711);
+
+  bool get _hasUnsavedChanges {
+    final selected = _selectedLocation;
+    final saved = _savedLocation;
+
+    if (selected == null) return false;
+    if (saved == null) return true;
+
+    return selected.latitude != saved.latitude || selected.longitude != saved.longitude;
+  }
+
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      ref
-          .read(workLocationControllerProvider.notifier)
-          .loadSavedLocation();
+      _loadSavedLocation();
     });
   }
 
-  Future<void> _changeLocation(WorkLocationState state) async {
-    final initialLocation = state.hasLocation
-        ? ProfileLocation(
-            latitude: state.latitude!,
-            longitude: state.longitude!,
-            address: state.address!,
-          )
-        : null;
+  Future<void> _loadSavedLocation() async {
+    final controller = ref.read(workLocationControllerProvider.notifier);
 
-    final selectedLocation =
-        await Navigator.of(context).push<ProfileLocation>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerPage(
-          initialLocation: initialLocation,
-        ),
-      ),
-    );
+    await controller.loadSavedLocation();
 
-    if (!mounted || selectedLocation == null) return;
+    if (!mounted) return;
 
-    ref.read(workLocationControllerProvider.notifier).selectLocation(
-          latitude: selectedLocation.latitude,
-          longitude: selectedLocation.longitude,
-          address: selectedLocation.address,
+    final state = ref.read(workLocationControllerProvider);
+
+    ProfileLocation? location;
+
+    if (state.hasLocation) {
+      location = ProfileLocation(
+        latitude: state.latitude!,
+        longitude: state.longitude!,
+        address: state.address!,
+      );
+    }
+
+    setState(() {
+      _savedLocation = location;
+      _selectedLocation = location;
+      _hasLoadedInitialLocation = true;
+    });
+
+    if (location != null) {
+      await _mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(LatLng(location.latitude, location.longitude), 15),
+      );
+    }
+  }
+
+  Future<void> _onMapTap(LatLng position) async {
+    setState(() {
+      _isLoadingAddress = true;
+      _selectedLocation = ProfileLocation(
+        latitude: position.latitude,
+        longitude: position.longitude,
+        address: 'Getting address...',
+      );
+    });
+
+    try {
+      final address = await LocationService().getAddressFromCoordinates(
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _selectedLocation = ProfileLocation(
+          latitude: position.latitude,
+          longitude: position.longitude,
+          address: address,
         );
+        _isLoadingAddress = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _selectedLocation = ProfileLocation(
+          latitude: position.latitude,
+          longitude: position.longitude,
+          address: 'Selected location',
+        );
+        _isLoadingAddress = false;
+      });
+    }
+  }
+
+  Future<void> _useCurrentLocation() async {
+    if (_isGettingCurrentLocation) return;
+
+    setState(() {
+      _isGettingCurrentLocation = true;
+    });
+
+    try {
+      final result = await LocationService().getCurrentLocation();
+
+      if (!mounted) return;
+
+      final location = ProfileLocation(
+        latitude: result.latitude,
+        longitude: result.longitude,
+        address: result.address,
+      );
+
+      setState(() {
+        _selectedLocation = location;
+      });
+
+      await _mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(LatLng(result.latitude, result.longitude), 16),
+      );
+    } on LocationServiceDisabledException catch (error) {
+      _showError(error.toString());
+    } on LocationPermissionDeniedException catch (error) {
+      _showError(error.toString());
+    } on LocationPermissionPermanentlyDeniedException catch (error) {
+      _showError(error.toString());
+    } catch (error) {
+      _showError('Unable to get your current location: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isGettingCurrentLocation = false;
+        });
+      }
+    }
+  }
+
+  void _cancelSelection() {
+    setState(() {
+      _selectedLocation = _savedLocation;
+      _isLoadingAddress = false;
+    });
+
+    final saved = _savedLocation;
+
+    if (saved != null) {
+      _mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(LatLng(saved.latitude, saved.longitude), 15),
+      );
+    }
   }
 
   Future<void> _saveLocation() async {
-    final success = await ref
-        .read(workLocationControllerProvider.notifier)
-        .saveLocation();
+    final location = _selectedLocation;
+
+    if (location == null || _isLoadingAddress) return;
+
+    final controller = ref.read(workLocationControllerProvider.notifier);
+
+    controller.selectLocation(
+      latitude: location.latitude,
+      longitude: location.longitude,
+      address: location.address,
+    );
+
+    final success = await controller.saveLocation();
 
     if (!mounted) return;
 
     if (success) {
-      AppSnackbar.success(context, 'Work location saved successfully.');
+      setState(() {
+        _savedLocation = _selectedLocation;
+      });
 
-      // Refresh the saved-location FutureProvider.
       ref.invalidate(workLocationProvider);
-    } else {
-      final message =
-          ref.read(workLocationControllerProvider).errorMessage;
 
-      AppSnackbar.error(
-        context,
-        message ?? 'Unable to save work location.',
-      );
+      AppSnackbar.success(context, 'Work location saved successfully.');
+    } else {
+      final message = ref.read(workLocationControllerProvider).errorMessage;
+
+      AppSnackbar.error(context, message ?? 'Unable to save work location.');
     }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    AppSnackbar.error(context, message);
+  }
+
+  LatLng get _initialPosition {
+    final location = _selectedLocation;
+
+    if (location != null) {
+      return LatLng(location.latitude, location.longitude);
+    }
+
+    return _defaultLocation;
   }
 
   @override
@@ -94,220 +237,193 @@ class _WorkerLocationPageState extends ConsumerState<WorkerLocationPage> {
         elevation: 0,
       ),
       body: SafeArea(
-        child: _buildBody(state),
+        child: !_hasLoadedInitialLocation
+            ? const Center(child: CircularProgressIndicator(color: WorkerColors.primary))
+            : _buildMap(state),
       ),
     );
   }
 
-  Widget _buildBody(WorkLocationState state) {
-    if (state.isLoading && !state.hasLocation) {
-      return const Center(
-        child: CircularProgressIndicator(
-          color: WorkerColors.primary,
-        ),
-      );
-    }
+  Widget _buildMap(WorkLocationState state) {
+    final selected = _selectedLocation;
 
-    return ListView(
-      padding: const EdgeInsets.all(20),
+    return Stack(
       children: [
-        Text(
-          'Where are you ready to work?',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: WorkerColors.textPrimary,
-              ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Choose the area where you are currently available to accept jobs. '
-          'You can select only one work location at a time.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: WorkerColors.textSecondary,
-              ),
-        ),
-        const SizedBox(height: 24),
-
-        _buildLocationCard(state),
-
-        const SizedBox(height: 20),
-
-        OutlinedButton.icon(
-          onPressed: state.isSaving
-              ? null
-              : () => _changeLocation(state),
-          icon: const Icon(Icons.location_searching),
-          label: const Text('Change Location'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: WorkerColors.primary,
-            side: const BorderSide(color: WorkerColors.primary),
-            padding: const EdgeInsets.symmetric(vertical: 15),
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: !state.hasLocation || state.isSaving
-                ? null
-                : _saveLocation,
-            icon: state.isSaving
-                ? const SizedBox(
-                    height: 18,
-                    width: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.check_circle_outline),
-            label: Text(
-              state.isSaving ? 'Saving...' : 'Save Work Location',
+        Positioned.fill(
+          child: GoogleMap(
+            initialCameraPosition: CameraPosition(
+              target: _initialPosition,
+              zoom: selected == null ? 7 : 15,
             ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: WorkerColors.primary,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: WorkerColors.border,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
-          ),
-        ),
+            onMapCreated: (controller) {
+              _mapController = controller;
 
-        if (state.errorMessage != null) ...[
-          const SizedBox(height: 16),
-          Text(
-            state.errorMessage!,
-            style: const TextStyle(
-              color: WorkerColors.error,
-              fontSize: 13,
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              ref
-                  .read(workLocationControllerProvider.notifier)
-                  .loadSavedLocation();
+              final location = _selectedLocation;
+              if (location != null) {
+                controller.animateCamera(
+                  CameraUpdate.newLatLngZoom(LatLng(location.latitude, location.longitude), 15),
+                );
+              }
             },
-            child: const Text('Retry loading'),
+            onTap: _onMapTap,
+            markers: selected == null
+                ? {}
+                : {
+                    Marker(
+                      markerId: const MarkerId('worker_work_location'),
+                      position: LatLng(selected.latitude, selected.longitude),
+                    ),
+                  },
+            myLocationEnabled: true,
+            myLocationButtonEnabled: false,
+            zoomControlsEnabled: false,
+            mapToolbarEnabled: false,
           ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildLocationCard(WorkLocationState state) {
-    if (!state.hasLocation) {
-      return Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: WorkerColors.surfaceSecondary,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: WorkerColors.border),
         ),
-        child: Column(
-          children: [
-            const Icon(
-              Icons.location_off_outlined,
-              size: 48,
-              color: WorkerColors.textMuted,
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'No work location selected',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Choose your current work area using the map.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: WorkerColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
 
-    final location = LatLng(
-      state.latitude!,
-      state.longitude!,
-    );
-
-    return Container(
-      decoration: BoxDecoration(
-        color: WorkerColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: WorkerColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 210,
-            width: double.infinity,
-            child: GoogleMap(
-              initialCameraPosition: CameraPosition(
-                target: location,
-                zoom: 14,
-              ),
-              markers: {
-                Marker(
-                  markerId: const MarkerId('worker_work_location'),
-                  position: location,
+        // Current location button.
+        Positioned(
+          top: 16,
+          right: 16,
+          child: Material(
+            elevation: 4,
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: _isGettingCurrentLocation ? null : _useCurrentLocation,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: _isGettingCurrentLocation
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: WorkerColors.primary,
+                          ),
+                        )
+                      : const Icon(Icons.my_location, color: WorkerColors.primary),
                 ),
-              },
-              zoomControlsEnabled: false,
-              mapToolbarEnabled: false,
-              myLocationButtonEnabled: false,
-              scrollGesturesEnabled: false,
-              zoomGesturesEnabled: false,
-              rotateGesturesEnabled: false,
-              tiltGesturesEnabled: false,
+              ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.location_on,
-                  color: WorkerColors.primary,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
+        ),
+
+        // Selected location and action buttons.
+        if (selected != null)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 16,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: const [
+                  BoxShadow(blurRadius: 16, offset: Offset(0, 5), color: Colors.black26),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Selected Work Location',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        state.address!,
-                        style: const TextStyle(
-                          color: WorkerColors.textSecondary,
+                      const Icon(Icons.location_on, color: WorkerColors.primary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Selected Work Location',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              _isLoadingAddress ? 'Getting address...' : selected.address,
+                              style: const TextStyle(
+                                color: WorkerColors.textSecondary,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+
+                  if (_hasUnsavedChanges) ...[
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: state.isSaving ? null : _cancelSelection,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: WorkerColors.textPrimary,
+                              side: const BorderSide(color: WorkerColors.border),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: state.isSaving || _isLoadingAddress ? null : _saveLocation,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: WorkerColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child: state.isSaving
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text('Save Work Location'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
-        ],
-      ),
+
+        if (selected == null)
+          const Positioned(
+            left: 24,
+            right: 24,
+            bottom: 32,
+            child: Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Tap anywhere on the map to select your work location.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
+  }
+
+  @override
+  void dispose() {
+    _mapController?.dispose();
+    super.dispose();
   }
 }
