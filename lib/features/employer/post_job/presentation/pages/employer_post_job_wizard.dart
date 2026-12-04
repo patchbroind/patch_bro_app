@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patch_bro/app/router/route_names.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/location/location_service.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
@@ -117,7 +118,7 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
             ),
           );
     } catch (error) {
-      if (mounted) AppSnackbar.error(context, error.toString());
+      if (mounted) AppSnackbar.error(context, AppErrorMessage.from(error));
     }
   }
 

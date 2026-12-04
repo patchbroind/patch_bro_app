@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 class StartupFailureApp extends StatelessWidget {
   const StartupFailureApp({super.key, required this.error});
 
-  final Object error;
+  final String error;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class StartupFailureApp extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
-                  Text(error.toString(), textAlign: TextAlign.center),
+                  Text(error, textAlign: TextAlign.center),
                 ],
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/repository/employer_profile_repository.dart';
 import '../providers/employer_profile_providers.dart';
@@ -36,7 +37,7 @@ class EmployerProfileController
     } catch (error) {
       state = state.copyWith(
         status: EmployerProfileStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }
@@ -53,7 +54,7 @@ class EmployerProfileController
     } catch (error) {
       state = state.copyWith(
         status: EmployerProfileStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }

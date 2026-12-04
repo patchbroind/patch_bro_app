@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/repository/employer_addresses_repository.dart';
 import '../providers/employer_addresses_providers.dart';
@@ -31,7 +32,7 @@ class EmployerAddressesController extends Notifier<EmployerAddressesState> {
     } catch (error) {
       state = state.copyWith(
         status: EmployerAddressesStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }
@@ -49,7 +50,7 @@ class EmployerAddressesController extends Notifier<EmployerAddressesState> {
         status: state.hasAddresses
             ? EmployerAddressesStatus.success
             : EmployerAddressesStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
       rethrow;
     }

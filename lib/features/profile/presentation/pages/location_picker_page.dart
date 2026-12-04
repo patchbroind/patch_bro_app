@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/location/location_permission_service.dart';
 import 'package:patch_bro/core/location/location_service.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
@@ -74,11 +75,11 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
         CameraUpdate.newLatLngZoom(LatLng(result.latitude, result.longitude), 16),
       );
     } on LocationServiceDisabledException catch (error) {
-      _showError(error.toString());
+      _showError(AppErrorMessage.from(error));
     } on LocationPermissionDeniedException catch (error) {
-      _showError(error.toString());
+      _showError(AppErrorMessage.from(error));
     } on LocationPermissionPermanentlyDeniedException catch (error) {
-      _showError(error.toString());
+      _showError(AppErrorMessage.from(error));
     } catch (error) {
       _showError('Unable to get your current location: $error');
     } finally {

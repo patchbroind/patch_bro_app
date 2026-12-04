@@ -1,9 +1,10 @@
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/app/start_up_failure_app.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
@@ -20,7 +21,7 @@ Future<void> main() async {
   } catch (error, stackTrace) {
     debugPrint('PatchBro startup failed: $error');
     debugPrintStack(stackTrace: stackTrace);
-    runApp(StartupFailureApp(error: error));
+    runApp(StartupFailureApp(error: AppErrorMessage.from(error)));
   }
 }
 

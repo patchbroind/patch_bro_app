@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/repository/worker_home_repository.dart';
 import '../providers/worker_home_providers.dart';
@@ -30,7 +31,7 @@ class WorkerHomeController extends Notifier<WorkerHomeState> {
     } catch (error) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/repository/employer_trust_repository.dart';
 import '../providers/employer_trust_providers.dart';
@@ -34,7 +35,7 @@ class EmployerTrustController extends Notifier<EmployerTrustState> {
     } catch (error) {
       state = state.copyWith(
         status: EmployerTrustStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }
@@ -50,7 +51,7 @@ class EmployerTrustController extends Notifier<EmployerTrustState> {
     } catch (error) {
       state = state.copyWith(
         status: EmployerTrustStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }

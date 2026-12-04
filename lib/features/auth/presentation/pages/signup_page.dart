@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patch_bro/core/constants/auth_constants.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/utils/phone_utils.dart';
 import 'package:patch_bro/core/validators/validators.dart';
@@ -84,7 +85,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         return;
       }
 
-      AppSnackbar.error(context, error.toString());
+      AppSnackbar.error(context, AppErrorMessage.from(error));
     }
   }
 
@@ -104,7 +105,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         return;
       }
 
-      AppSnackbar.error(context, error.toString());
+      AppSnackbar.error(context, AppErrorMessage.from(error));
     }
   }
 

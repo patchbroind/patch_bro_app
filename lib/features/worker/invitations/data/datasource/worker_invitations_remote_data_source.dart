@@ -27,48 +27,39 @@ class WorkerInvitationsRemoteDataSource {
     }
 
     return response
-        .map(
-          (item) => JobInvitationModel.fromMap(
-            Map<String, dynamic>.from(item as Map),
-          ),
-        )
+        .map((item) => JobInvitationModel.fromMap(Map<String, dynamic>.from(item as Map)))
         .toList(growable: false);
   }
 
   Future<void> acceptInvitation(String invitationId) async {
-    await _supabase.rpc(
-      'accept_job_invitation',
-      params: {'p_invitation_id': invitationId},
-    );
+    await _supabase.rpc('accept_job_invitation', params: {'p_invitation_id': invitationId});
   }
 
   Future<void> rejectInvitation(String invitationId) async {
-    await _supabase.rpc(
-      'reject_job_invitation',
-      params: {'p_invitation_id': invitationId},
-    );
+    await _supabase.rpc('reject_job_invitation', params: {'p_invitation_id': invitationId});
   }
 
   Stream<RealtimeSyncEvent> watchInvitations({required String workerProfileId}) {
     final controller = StreamController<RealtimeSyncEvent>.broadcast();
 
     if (workerProfileId.trim().isEmpty) {
-      controller.add(const RealtimeSyncEvent.error('Worker profile ID is missing.'));
+      controller.add(const RealtimeSyncEvent.error('Worker profile is unavailable.'));
       controller.close();
       return controller.stream;
     }
 
-    final channel = _supabase.channel('worker-job-invitations-$workerProfileId-${DateTime.now().microsecondsSinceEpoch}');
+    final channel = _supabase.channel(
+      'worker-job-invitations-$workerProfileId-'
+      '${DateTime.now().microsecondsSinceEpoch}',
+    );
 
+    // Subscribe without a row filter.
+    // The authenticated RPC remains responsible for returning
+    // only the current worker's invitations.
     channel.onPostgresChanges(
       event: PostgresChangeEvent.all,
       schema: 'public',
       table: 'job_invitations',
-      filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'worker_id',
-        value: workerProfileId,
-      ),
       callback: (payload) {
         if (!controller.isClosed) {
           controller.add(RealtimeSyncEvent.change(payload.eventType));
@@ -78,15 +69,12 @@ class WorkerInvitationsRemoteDataSource {
 
     channel.subscribe((status, error) {
       if (controller.isClosed) return;
+
       if (status == RealtimeSubscribeStatus.subscribed) {
         controller.add(const RealtimeSyncEvent.connected());
       } else if (status == RealtimeSubscribeStatus.channelError ||
           status == RealtimeSubscribeStatus.timedOut) {
-        final message = error?.toString() ?? status.name;
-        controller.add(RealtimeSyncEvent.error(
-          message,
-          isRecoverable: !_isFilterConfigurationError(message),
-        ));
+        controller.add(RealtimeSyncEvent.error(error?.toString() ?? 'Realtime connection failed'));
       } else if (status == RealtimeSubscribeStatus.closed) {
         controller.add(const RealtimeSyncEvent.disconnected());
       }
@@ -99,20 +87,15 @@ class WorkerInvitationsRemoteDataSource {
     return controller.stream;
   }
 
-  bool _isFilterConfigurationError(String message) {
-    final normalized = message.toLowerCase();
-    return normalized.contains('invalid column for filter') ||
-        normalized.contains('p0001') ||
-        normalized.contains('worker_id');
-  }
+  // bool _isFilterConfigurationError(String message) {
+  //   final normalized = message.toLowerCase();
+  //   return normalized.contains('invalid column for filter') ||
+  //       normalized.contains('p0001') ||
+  //       normalized.contains('worker_id');
+  // }
 
-
-  Future<WorkerInvitationMedia> getInvitationMedia(
-    String invitationId,
-  ) async {
-    final response = await _apiClient.get(
-      ApiEndpoints.workerInvitationMedia(invitationId),
-    );
+  Future<WorkerInvitationMedia> getInvitationMedia(String invitationId) async {
+    final response = await _apiClient.get(ApiEndpoints.workerInvitationMedia(invitationId));
 
     final responseData = response.data;
 
@@ -126,9 +109,6 @@ class WorkerInvitationsRemoteDataSource {
       throw Exception('Invitation media not found.');
     }
 
-    return WorkerInvitationMedia.fromMap(
-      Map<String, dynamic>.from(data),
-    );
+    return WorkerInvitationMedia.fromMap(Map<String, dynamic>.from(data));
   }
 }
-

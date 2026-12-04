@@ -1,5 +1,6 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import 'package:patch_bro/features/worker/jobs/presentation/providers/worker_job_progress_providers.dart';
 
@@ -51,7 +52,7 @@ class WorkerJobProgressController
   } catch (error) {
     state = state.copyWith(
       isLoading: false,
-      errorMessage: error.toString(),
+      errorMessage: AppErrorMessage.from(error),
     );
 
     return false;
@@ -100,7 +101,7 @@ class WorkerJobProgressController
     } catch (error) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
 
       return false;

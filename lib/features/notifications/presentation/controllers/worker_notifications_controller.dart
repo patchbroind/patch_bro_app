@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/entities/worker_notification_entity.dart';
 import '../../domain/repository/worker_notifications_repository.dart';
@@ -62,7 +63,7 @@ class WorkerNotificationsController
     } catch (error) {
       state = state.copyWith(
         status: WorkerNotificationsStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }
@@ -153,7 +154,7 @@ class WorkerNotificationsController
     } catch (error) {
       state = state.copyWith(
         isMarkingAllRead: false,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
 
       rethrow;

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/constants/auth_constants.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/utils/phone_utils.dart';
 import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
@@ -72,7 +73,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         return;
       }
 
-      AppSnackbar.error(context, error.toString());
+      AppSnackbar.error(context, AppErrorMessage.from(error));
     }
   }
 
@@ -92,7 +93,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         return;
       }
 
-      AppSnackbar.error(context, error.toString());
+      AppSnackbar.error(context, AppErrorMessage.from(error));
     }
   }
 

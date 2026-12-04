@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/repository/employer_jobs_repository.dart';
 import '../providers/employer_jobs_providers.dart';
@@ -30,7 +31,7 @@ class EmployerJobsController extends Notifier<EmployerJobsState> {
         clearError: true,
       );
     } catch (error) {
-      state = state.copyWith(status: EmployerJobsStatus.failure, errorMessage: error.toString());
+      state = state.copyWith(status: EmployerJobsStatus.failure, errorMessage: AppErrorMessage.from(error));
     }
   }
 
@@ -46,7 +47,7 @@ class EmployerJobsController extends Notifier<EmployerJobsState> {
     } catch (error) {
       state = state.copyWith(
         status: state.jobs.isEmpty ? EmployerJobsStatus.failure : EmployerJobsStatus.success,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
 
       rethrow;

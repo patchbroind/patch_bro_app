@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_primary_filled_icon_button.dart';
@@ -141,7 +142,7 @@ class WorkerJobInvitationDetailsPage extends ConsumerWidget {
     } catch (error) {
       if (!context.mounted) return;
 
-      AppSnackbar.error(context, error.toString().replaceFirst('Exception: ', ''));
+      AppSnackbar.error(context, AppErrorMessage.from(error).replaceFirst('Exception: ', ''));
     }
   }
 

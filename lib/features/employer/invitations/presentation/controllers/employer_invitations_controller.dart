@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import 'package:patch_bro/shared/invitations/domain/entities/realtime_sync_event.dart';
 
@@ -133,7 +134,7 @@ class EmployerInvitationsController
       if (_disposed || generation != _fetchGeneration) return;
       state = state.copyWith(
         status: EmployerInvitationsStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }
@@ -181,7 +182,7 @@ class EmployerInvitationsController
       );
     } catch (error) {
       state = state.copyWith(
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
         clearInvitingWorker: true,
       );
 

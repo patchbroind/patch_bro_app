@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import 'package:patch_bro/features/worker/profile/domain/repository/worker_profile_repository.dart';
 
@@ -40,7 +41,7 @@ class WorkerProfileController extends Notifier<WorkerProfileState> {
     } catch (error) {
       state = state.copyWith(
         status: WorkerProfileStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }
@@ -92,7 +93,7 @@ class WorkerProfileController extends Notifier<WorkerProfileState> {
     } catch (error) {
       state = state.copyWith(
         status: WorkerProfileStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
 
       return false;
@@ -119,7 +120,7 @@ class WorkerProfileController extends Notifier<WorkerProfileState> {
     } catch (error) {
       state = state.copyWith(
         status: WorkerProfileStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
       return false;
     }

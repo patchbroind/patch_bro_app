@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patch_bro/app/router/route_names.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 import 'package:patch_bro/core/utils/app_dialog.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
@@ -80,7 +81,7 @@ class _JobDetailActionButtonsState
   }
 
   String _cleanErrorMessage(Object error) {
-    final message = error.toString();
+    final message = AppErrorMessage.from(error);
 
     if (message.startsWith('Exception: ')) {
       return message.substring('Exception: '.length);
