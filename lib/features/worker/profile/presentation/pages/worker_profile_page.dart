@@ -1,20 +1,14 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
-import 'package:patch_bro/core/utils/app_snackbar.dart';
-import 'package:patch_bro/core/validators/validators.dart';
-import 'package:patch_bro/core/widgets/app_primary_button.dart';
-import 'package:patch_bro/core/widgets/app_text_field.dart';
-import 'package:patch_bro/features/worker/profile/presentation/widgets/worker_profile_section_widget.dart';
+import 'package:patch_bro/core/widgets/profile_avatar_widget.dart';
+import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
 
+import '../providers/worker_aadhaar_providers.dart';
 import '../providers/worker_profile_providers.dart';
-import '../widgets/worker_profile_about.dart';
-import '../widgets/worker_profile_header.dart';
-import '../widgets/worker_profile_profession.dart';
-import '../widgets/worker_profile_skills.dart';
+import '../widgets/worker_profile_menu_card.dart';
 
 class WorkerProfilePage extends ConsumerStatefulWidget {
   const WorkerProfilePage({super.key, this.isSetup = false});
@@ -22,253 +16,392 @@ class WorkerProfilePage extends ConsumerStatefulWidget {
   final bool isSetup;
 
   @override
-  ConsumerState<WorkerProfilePage> createState() =>
-      _WorkerProfilePageState();
+  ConsumerState<WorkerProfilePage> createState() => _WorkerProfilePageState();
 }
 
 class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
-  final _formKey = GlobalKey<FormState>();
-
-  final _aboutController = TextEditingController();
-  final _experienceController = TextEditingController();
-
-  static const _professions = [
-    'Plumber',
-    'Electrician',
-    'Carpenter',
-    'Painter',
-    'AC Technician',
-    'Mason',
-    'Welder',
-    'Tile Worker',
-    'Gardener',
-    'Cleaner',
-    'Mechanic',
-    'Other',
-  ];
-
-  static const _skills = [
-    'Pipe Repair',
-    'Bathroom',
-    'Water Tank',
-    'Wiring',
-    'Fan Installation',
-    'Switch Repair',
-    'Furniture',
-    'Wood Work',
-    'Door Repair',
-    'Interior Painting',
-    'Exterior Painting',
-    'Wall Finishing',
-    'AC Repair',
-    'AC Installation',
-    'General Maintenance',
-  ];
-
-  String _profession = _professions.first;
-
-  final Set<String> _selectedSkills = {};
-
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       ref.read(workerProfileControllerProvider.notifier).loadProfile();
+
+      ref.read(workerAadhaarControllerProvider.notifier).loadStatus();
     });
   }
 
-  @override
-  void dispose() {
-    _aboutController.dispose();
-    _experienceController.dispose();
-    super.dispose();
-  }
-
-  void _populateProfile() {
-    final profile = ref.read(workerProfileControllerProvider).profile;
-
-    if (profile == null) {
-      return;
-    }
-
-    if (_experienceController.text.isNotEmpty) {
-      return;
-    }
-
-    _profession = _professions.contains(profile.profession)
-        ? profile.profession
-        : 'Other';
-
-    _selectedSkills
-      ..clear()
-      ..addAll(profile.skills);
-
-    _aboutController.text = profile.about;
-
-    _experienceController.text = profile.experienceYears.toString();
-  }
-
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (_selectedSkills.isEmpty) {
-      AppSnackbar.error(context, 'Please select at least one skill.');
-      return;
-    }
-
-    final experience = int.tryParse(_experienceController.text.trim());
-
-    if (experience == null || experience < 0) {
-      AppSnackbar.error(context, 'Please enter a valid experience.');
-      return;
-    }
-
-    // Preserve existing availability values.
-    // Availability is now managed from the Availability tab.
-    final existingProfile =
-        ref.read(workerProfileControllerProvider).profile;
-
-    final success = await ref
-        .read(workerProfileControllerProvider.notifier)
-        .saveProfile(
-          profession: _profession,
-          skills: _selectedSkills.toList(),
-          about: _aboutController.text.trim(),
-          experienceYears: experience,
-          availabilityDays:
-              existingProfile?.availabilityDays ?? const [],
-          availableToday: existingProfile?.availableToday ?? false,
-          availableTomorrow: existingProfile?.availableTomorrow ?? false,
-          availabilitySchedule:
-              existingProfile?.availabilitySchedule ?? const {},
-        );
-
-    if (!mounted) {
-      return;
-    }
-
-    if (!success) {
-      final error =
-          ref.read(workerProfileControllerProvider).errorMessage;
-
-      AppSnackbar.error(
-        context,
-        error ?? 'Unable to save worker profile.',
-      );
-
-      return;
-    }
-
-    if (widget.isSetup) {
-      context.goNamed(RouteNames.workerHome);
-    } else {
-      AppSnackbar.success(context, 'Worker profile updated.');
+  String _verificationLabel(String status) {
+    switch (status) {
+      case 'verified':
+        return 'Verified';
+      case 'pending':
+        return 'Under Review';
+      case 'rejected':
+        return 'Rejected';
+      default:
+        return 'Not Verified';
     }
   }
 
-  void _onProfessionChanged(String value) {
-    setState(() {
-      _profession = value;
-    });
+  Color _verificationColor(String status) {
+    switch (status) {
+      case 'verified':
+        return WorkerColors.success;
+      case 'pending':
+        return WorkerColors.warning;
+      case 'rejected':
+        return WorkerColors.error;
+      default:
+        return WorkerColors.textSecondary;
+    }
   }
 
-  void _onSkillChanged(String skill, bool selected) {
-    setState(() {
-      if (selected) {
-        _selectedSkills.add(skill);
-      } else {
-        _selectedSkills.remove(skill);
-      }
-    });
+  double _profileCompletion(dynamic profile) {
+    if (profile == null) return 0;
+
+    int completed = 0;
+
+    if (profile.profession.isNotEmpty) completed++;
+    if (profile.skills.isNotEmpty) completed++;
+    if (profile.about.isNotEmpty) completed++;
+    if (profile.experienceYears > 0) completed++;
+
+    return completed / 4;
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(workerProfileControllerProvider);
+    final workerState = ref.watch(workerProfileControllerProvider);
 
-    if (state.isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(
-            color: WorkerColors.primary,
-          ),
-        ),
-      );
-    }
+    final aadhaarState = ref.watch(workerAadhaarControllerProvider);
 
-    if (state.hasProfile) {
-      _populateProfile();
-    }
+    final user = ref.watch(currentUserProvider);
+
+    final profile = workerState.profile;
+
+    final completion = _profileCompletion(profile);
+
+    final verificationStatus = aadhaarState.verification.status;
+
+    final displayName = user?.email?.split('@').first ?? user?.phone ?? 'Worker';
 
     return Scaffold(
       backgroundColor: WorkerColors.background,
+
       appBar: AppBar(
-        title: Text(
-          widget.isSetup ? 'Set Up Worker Profile' : 'Worker Profile',
+        title: const Text(
+          'My Profile',
+          style: TextStyle(fontWeight: FontWeight.w800, color: WorkerColors.textPrimary),
         ),
         backgroundColor: WorkerColors.background,
         foregroundColor: WorkerColors.textPrimary,
         elevation: 0,
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            onPressed: () {
+              context.pushNamed(RouteNames.workerSettings);
+            },
+            icon: const Icon(Icons.settings_outlined, color: WorkerColors.textPrimary),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
+
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-            children: [
-              WorkerProfileHeader(isSetup: widget.isSetup),
-              const SizedBox(height: 24),
+        child: workerState.isLoading && profile == null
+            ? const Center(child: CircularProgressIndicator(color: WorkerColors.primary))
+            : RefreshIndicator(
+                color: WorkerColors.primary,
+                onRefresh: () async {
+                  await ref.read(workerProfileControllerProvider.notifier).loadProfile();
 
-              WorkerProfileProfession(
-                profession: _profession,
-                professions: _professions,
-                onChanged: _onProfessionChanged,
-              ),
-              const SizedBox(height: 24),
+                  await ref.read(workerAadhaarControllerProvider.notifier).loadStatus();
+                },
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                  children: [
+                    // ==========================================
+                    // PROFILE HEADER
+                    // ==========================================
 
-              WorkerProfileSkills(
-                skills: _skills,
-                selectedSkills: _selectedSkills,
-                onSkillChanged: _onSkillChanged,
-              ),
-              const SizedBox(height: 24),
+                    _ProfileHeaderCard(
+                      name: displayName,
+                      profession: profile?.profession ?? 'Worker',
+                      email: user?.email,
+                      completion: completion,
+                    ),
 
-              WorkerProfileSection(
-                title: 'Experience (Years)',
-                child: AppTextField(
-                  controller: _experienceController,
-                  hintText: 'Years of experience',
-                  icon: Icons.work_history_outlined,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.next,
-                  validator: Validators.required,
+                    const SizedBox(height: 28),
+
+                    // ==========================================
+                    // ACCOUNT
+                    // ==========================================
+                    const _SectionHeading(title: 'My Account'),
+
+                    const SizedBox(height: 12),
+
+                    WorkerProfileMenuCard(
+                      icon: Icons.person_outline_rounded,
+                      title: 'Personal Information',
+                      subtitle: 'Manage your personal details',
+                      onTap: () {
+                        context.pushNamed(RouteNames.workerPersonalInformation);
+                      },
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    WorkerProfileMenuCard(
+                      icon: Icons.work_outline_rounded,
+                      title: 'Professional Information',
+                      subtitle: 'Profession, skills and experience',
+                      onTap: () {
+                        context.pushNamed(RouteNames.workerProfessionalInformation);
+                      },
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    WorkerProfileMenuCard(
+                      icon: Icons.verified_user_outlined,
+                      title: 'ID Verification',
+                      subtitle: 'Aadhaar identity verification',
+                      trailing: _VerificationBadge(
+                        label: _verificationLabel(verificationStatus),
+                        color: _verificationColor(verificationStatus),
+                      ),
+                      onTap: () {
+                        context.pushNamed(RouteNames.workerIdVerification);
+                      },
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    // ==========================================
+                    // PREFERENCES
+                    // ==========================================
+                    const _SectionHeading(title: 'Preferences & Support'),
+
+                    const SizedBox(height: 12),
+
+                    WorkerProfileMenuCard(
+                      icon: Icons.settings_outlined,
+                      title: 'Settings',
+                      subtitle: 'Password and account preferences',
+                      onTap: () {
+                        context.pushNamed(RouteNames.workerSettings);
+                      },
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    WorkerProfileMenuCard(
+                      icon: Icons.headset_mic_outlined,
+                      title: 'Help & Support',
+                      subtitle: 'Get help with PatchBro',
+                      onTap: () {
+                        context.pushNamed(RouteNames.workerHelpSupport);
+                      },
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    Center(
+                      child: Text(
+                        'PatchBro Worker',
+                        style: TextStyle(
+                          color: WorkerColors.textMuted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
+      ),
+    );
+  }
+}
 
-              WorkerProfileAbout(
-                controller: _aboutController,
+// ============================================================
+// PROFILE HEADER
+// ============================================================
+
+class _ProfileHeaderCard extends StatelessWidget {
+  const _ProfileHeaderCard({
+    required this.name,
+    required this.profession,
+    required this.email,
+    required this.completion,
+  });
+
+  final String name;
+  final String profession;
+  final String? email;
+  final double completion;
+
+  @override
+  Widget build(BuildContext context) {
+    final percentage = (completion * 100).round();
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFEDD5), Color(0xFFFFF7ED)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: WorkerColors.primary.withValues(alpha: 0.12)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              ProfileAvatarWidget(
+                size: 66,
+                name: name,
+                imageUrl: null,
+                fallbackColor: WorkerColors.primary,
               ),
-              const SizedBox(height: 32),
 
-              AppPrimaryButton(
-                label: widget.isSetup
-                    ? 'Complete Profile'
-                    : 'Save Changes',
-                isLoading: state.isSaving,
-                backgroundColor: WorkerColors.primary,
-                onPressed: state.isSaving ? null : _save,
+              const SizedBox(width: 14),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: WorkerColors.textPrimary,
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    Text(
+                      profession,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: WorkerColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    if (email != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        email!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, color: WorkerColors.textSecondary),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              const Icon(Icons.person_pin_circle_outlined, color: WorkerColors.primary, size: 26),
+            ],
+          ),
+
+          const SizedBox(height: 20),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Profile completion',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: WorkerColors.textPrimary,
+                ),
+              ),
+
+              Text(
+                '$percentage%',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: WorkerColors.primary,
+                ),
               ),
             ],
           ),
-        ),
+
+          const SizedBox(height: 9),
+
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: LinearProgressIndicator(
+              value: completion,
+              minHeight: 7,
+              backgroundColor: Colors.white,
+              color: WorkerColors.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================
+// SECTION HEADING
+// ============================================================
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w800,
+        color: WorkerColors.textPrimary,
+      ),
+    );
+  }
+}
+
+// ============================================================
+// VERIFICATION BADGE
+// ============================================================
+
+class _VerificationBadge extends StatelessWidget {
+  const _VerificationBadge({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800),
       ),
     );
   }

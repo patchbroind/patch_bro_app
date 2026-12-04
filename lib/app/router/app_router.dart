@@ -35,7 +35,14 @@ import 'package:patch_bro/features/worker/jobs/presentation/pages/worker_jobs_pa
 import 'package:patch_bro/features/worker/location/presentation/pages/worker_location_page.dart';
 import 'package:patch_bro/features/worker/performance/presentation/pages/worker_performance_page.dart';
 import 'package:patch_bro/features/worker/profile/presentation/pages/worker_aadhaar_verification_page.dart';
+import 'package:patch_bro/features/worker/profile/presentation/pages/worker_change_password_page.dart';
+import 'package:patch_bro/features/worker/profile/presentation/pages/worker_edit_personal_information_page.dart';
+import 'package:patch_bro/features/worker/profile/presentation/pages/worker_edit_professional_information_page.dart';
+import 'package:patch_bro/features/worker/profile/presentation/pages/worker_help_support_page.dart';
+import 'package:patch_bro/features/worker/profile/presentation/pages/worker_personal_information_page.dart';
+import 'package:patch_bro/features/worker/profile/presentation/pages/worker_professional_information_page.dart';
 import 'package:patch_bro/features/worker/profile/presentation/pages/worker_profile_page.dart';
+import 'package:patch_bro/features/worker/profile/presentation/pages/worker_settings_page.dart';
 import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 import '../../features/auth/domain/entities/auth_user.dart';
@@ -656,11 +663,86 @@ class AppRouter {
                 return const WorkerProfilePage();
               },
               routes: [
+                // ========================================================
+                // PERSONAL INFORMATION
+                // ========================================================
+
+                GoRoute(
+                  path: 'personal-information',
+                  name: RouteNames.workerPersonalInformation,
+                  builder: (context, state) {
+                    return const WorkerPersonalInformationPage();
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      name: RouteNames.workerEditPersonalInformation,
+                      builder: (context, state) {
+                        return const WorkerEditPersonalInformationPage();
+                      },
+                    ),
+                  ],
+                ),
+
+                // ========================================================
+                // PROFESSIONAL INFORMATION
+                // ========================================================
+                GoRoute(
+                  path: 'professional-information',
+                  name: RouteNames.workerProfessionalInformation,
+                  builder: (context, state) {
+                    return const WorkerProfessionalInformationPage();
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      name: RouteNames.workerEditProfessionalInformation,
+                      builder: (context, state) {
+                        return const WorkerEditProfessionalInformationPage();
+                      },
+                    ),
+                  ],
+                ),
+
+                // ========================================================
+                // AADHAAR VERIFICATION
+                // ========================================================
                 GoRoute(
                   path: 'id-verification',
                   name: RouteNames.workerIdVerification,
                   builder: (context, state) {
                     return const WorkerAadhaarVerificationPage();
+                  },
+                ),
+
+                // ========================================================
+                // SETTINGS
+                // ========================================================
+                GoRoute(
+                  path: 'settings',
+                  name: RouteNames.workerSettings,
+                  builder: (context, state) {
+                    return const WorkerSettingsPage();
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'change-password',
+                      name: RouteNames.workerChangePassword,
+                      builder: (context, state) {
+                        return const WorkerChangePasswordPage();
+                      },
+                    ),
+                  ],
+                ),
+
+                // ========================================================
+                // HELP & SUPPORT
+                // ========================================================
+                GoRoute(
+                  path: 'help-support',
+                  name: RouteNames.workerHelpSupport,
+                  builder: (context, state) {
+                    return const WorkerHelpSupportPage();
                   },
                 ),
               ],
