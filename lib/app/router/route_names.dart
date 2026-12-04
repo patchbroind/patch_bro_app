@@ -29,6 +29,7 @@ abstract final class RouteNames {
 
   static const workerProfile = 'worker-profile';
   static const workerProfileSetup = 'worker-profile-setup';
+  static const workerIdVerification = 'worker-id-verification';
 
   static const workerEarnings = 'worker-earnings';
 

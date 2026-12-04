@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { handleJobSheetRequest } from "./job_sheet_handler.ts";
+import { handleWorkerIdVerificationRequest } from "./worker_id_verification_handler.ts";
 
 const MAX_JOB_SHEET_IMAGES = 5;
 const JOB_MEDIA_BUCKET = "job-media";
@@ -861,6 +862,8 @@ Deno.serve(
         url.pathname.endsWith(
           "/worker/profile",
         );
+      const workerIdVerificationRoute =
+        url.pathname.endsWith("/worker/id-verification");
 
       const workerWorkLocationRoute =
         url.pathname.endsWith(
@@ -933,6 +936,7 @@ Deno.serve(
         !employerHomeRoute &&
         !categoriesRoute &&
         !workerProfileRoute &&
+        !workerIdVerificationRoute &&
         !workerJobsRoute &&
         !workerJobProgressMatch &&
         !workerJobStartMatch &&
@@ -1058,6 +1062,19 @@ Deno.serve(
 
       const userId =
         authData.user.id;
+
+      // ============================================================
+      // WORKER AADHAAR VERIFICATION
+      // ============================================================
+          
+      if (workerIdVerificationRoute) {
+        return await handleWorkerIdVerificationRequest({
+          req,
+          userId,
+          supabaseAdmin,
+          jsonCorsResponse,
+        });
+      }
 
       
       // ============================================================

@@ -34,6 +34,7 @@ import 'package:patch_bro/features/worker/jobs/presentation/pages/worker_job_det
 import 'package:patch_bro/features/worker/jobs/presentation/pages/worker_jobs_page.dart';
 import 'package:patch_bro/features/worker/location/presentation/pages/worker_location_page.dart';
 import 'package:patch_bro/features/worker/performance/presentation/pages/worker_performance_page.dart';
+import 'package:patch_bro/features/worker/profile/presentation/pages/worker_aadhaar_verification_page.dart';
 import 'package:patch_bro/features/worker/profile/presentation/pages/worker_profile_page.dart';
 import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
 
@@ -654,6 +655,15 @@ class AppRouter {
               builder: (context, state) {
                 return const WorkerProfilePage();
               },
+              routes: [
+                GoRoute(
+                  path: 'id-verification',
+                  name: RouteNames.workerIdVerification,
+                  builder: (context, state) {
+                    return const WorkerAadhaarVerificationPage();
+                  },
+                ),
+              ],
             ),
           ],
         ),
@@ -817,24 +827,24 @@ class _AuthRouterRefreshListenable extends ChangeNotifier {
 // TEMPORARY PLACEHOLDER PAGE
 // ==================================================================
 
-class _WorkerTabPlaceholderPage extends StatelessWidget {
-  const _WorkerTabPlaceholderPage({required this.title});
+// class _WorkerTabPlaceholderPage extends StatelessWidget {
+//   const _WorkerTabPlaceholderPage({required this.title});
 
-  final String title;
+//   final String title;
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Text(
-          '$title screen is coming soon.',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      ),
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(title: Text(title)),
+//       body: Center(
+//         child: Text(
+//           '$title screen is coming soon.',
+//           style: Theme.of(context).textTheme.titleMedium,
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 class _PlaceholderPage extends ConsumerWidget {
   const _PlaceholderPage({required this.title});

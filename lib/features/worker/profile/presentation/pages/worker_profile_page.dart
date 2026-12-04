@@ -1,14 +1,14 @@
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/validators/validators.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
 import 'package:patch_bro/core/widgets/app_text_field.dart';
+import 'package:patch_bro/features/worker/profile/presentation/widgets/worker_profile_section_widget.dart';
 
 import '../providers/worker_profile_providers.dart';
 import '../widgets/worker_profile_about.dart';
@@ -240,13 +240,16 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
               ),
               const SizedBox(height: 24),
 
-              AppTextField(
-                controller: _experienceController,
-                hintText: 'Years of experience',
-                icon: Icons.work_history_outlined,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                validator: Validators.required,
+              WorkerProfileSection(
+                title: 'Experience (Years)',
+                child: AppTextField(
+                  controller: _experienceController,
+                  hintText: 'Years of experience',
+                  icon: Icons.work_history_outlined,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  validator: Validators.required,
+                ),
               ),
               const SizedBox(height: 24),
 

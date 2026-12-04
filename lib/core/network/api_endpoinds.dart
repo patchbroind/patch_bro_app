@@ -1,3 +1,4 @@
+
 abstract final class ApiEndpoints {
   ApiEndpoints._();
 
@@ -24,6 +25,9 @@ abstract final class ApiEndpoints {
   // ================================================================
 
   static const workerProfile = '/worker/profile';
+
+  static const workerIdVerification = '/worker/id-verification';
+
   static const workerJobs = '/worker/jobs';
 
   static String workerInvitationMedia(String invitationId) {
@@ -58,7 +62,6 @@ abstract final class ApiEndpoints {
     return '/jobs/${Uri.encodeComponent(jobId)}/job-sheet';
   }
 
-  /// Employer confirms a Job Sheet or requests changes.
   static String jobSheetConfirmation(String jobId) {
     return '/jobs/${Uri.encodeComponent(jobId)}/job-sheet/confirmation';
   }
