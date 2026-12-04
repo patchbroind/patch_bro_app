@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/features/employer/workers/domain/entity/employer_worker_entity.dart';
 import 'package:patch_bro/features/employer/workers/domain/repository/employer_workers_repository.dart';
 
@@ -49,7 +50,7 @@ class EmployerWorkersController
         status:
             EmployerWorkersStatus.failure,
         errorMessage:
-            error.toString(),
+            AppErrorMessage.from(error),
       );
     }
   }
@@ -76,7 +77,7 @@ class EmployerWorkersController
             ? EmployerWorkersStatus.success
             : EmployerWorkersStatus.failure,
         errorMessage:
-            error.toString(),
+            AppErrorMessage.from(error),
       );
 
       rethrow;
@@ -243,7 +244,7 @@ class EmployerWorkersController
     } catch (error) {
       state = state.copyWith(
         errorMessage:
-            error.toString(),
+            AppErrorMessage.from(error),
         clearTogglingWorker:
             true,
       );

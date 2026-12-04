@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/entities/notification_preferences.dart';
 import '../../domain/repository/notifications_repository.dart';
@@ -29,7 +30,7 @@ class NotificationsController extends Notifier<NotificationsState> {
     } catch (error) {
       state = state.copyWith(
         status: NotificationsStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }
@@ -47,7 +48,7 @@ class NotificationsController extends Notifier<NotificationsState> {
         status: state.hasPreferences
             ? NotificationsStatus.success
             : NotificationsStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
       rethrow;
     }
@@ -66,7 +67,7 @@ class NotificationsController extends Notifier<NotificationsState> {
     } catch (error) {
       state = state.copyWith(
         preferences: current,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
         clearUpdatingSetting: true,
       );
       rethrow;

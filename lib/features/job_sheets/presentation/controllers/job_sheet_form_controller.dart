@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/features/job_sheets/domain/entities/job_sheet_entity.dart';
 import 'package:patch_bro/features/job_sheets/domain/repositories/job_sheet_repository.dart';
 import 'package:record/record.dart';
@@ -226,7 +227,7 @@ class JobSheetFormController extends Notifier<JobSheetFormState> {
     } catch (error) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
 
       return null;

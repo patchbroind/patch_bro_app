@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/features/employer/invitations/presentation/providers/employer_invitations_providers.dart';
@@ -75,7 +76,7 @@ class _EmployerWorkerInviteJobSheetState extends ConsumerState<EmployerWorkerInv
         return;
       }
 
-      final message = error.toString();
+      final message = AppErrorMessage.from(error);
 
       AppSnackbar.error(context, message.replaceFirst('Exception: ', ''));
     } finally {

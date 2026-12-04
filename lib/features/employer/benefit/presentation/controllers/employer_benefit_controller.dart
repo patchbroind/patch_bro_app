@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/repository/employer_benefit_repository.dart';
 import '../providers/employer_benefit_providers.dart';
@@ -29,7 +30,7 @@ class EmployerBenefitController extends Notifier<EmployerBenefitState> {
         clearError: true,
       );
     } catch (error) {
-      state = state.copyWith(status: EmployerBenefitStatus.failure, errorMessage: error.toString());
+      state = state.copyWith(status: EmployerBenefitStatus.failure, errorMessage: AppErrorMessage.from(error));
     }
   }
 
@@ -42,7 +43,7 @@ class EmployerBenefitController extends Notifier<EmployerBenefitState> {
         clearError: true,
       );
     } catch (error) {
-      state = state.copyWith(status: EmployerBenefitStatus.failure, errorMessage: error.toString());
+      state = state.copyWith(status: EmployerBenefitStatus.failure, errorMessage: AppErrorMessage.from(error));
     }
   }
 }

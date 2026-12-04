@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/features/employer/home/domain/entities/category_entity.dart';
 import 'package:patch_bro/features/employer/home/domain/repository/employer_home_repository.dart';
 import 'package:patch_bro/features/employer/home/presentation/controllers/employer_home_state.dart';
@@ -38,7 +39,7 @@ class EmployerHomeController extends Notifier<EmployerHomeState> {
         clearError: true,
       );
     } catch (error) {
-      state = state.copyWith(status: EmployerHomeStatus.failure, errorMessage: error.toString());
+      state = state.copyWith(status: EmployerHomeStatus.failure, errorMessage: AppErrorMessage.from(error));
     }
   }
 
@@ -115,7 +116,7 @@ class EmployerHomeController extends Notifier<EmployerHomeState> {
 
       return true;
     } catch (error) {
-      state = state.copyWith(isUpdatingLocation: false, errorMessage: error.toString());
+      state = state.copyWith(isUpdatingLocation: false, errorMessage: AppErrorMessage.from(error));
 
       return false;
     }
@@ -127,7 +128,7 @@ class EmployerHomeController extends Notifier<EmployerHomeState> {
 
       state = state.copyWith(categories: categories, clearError: true);
     } catch (error) {
-      state = state.copyWith(errorMessage: error.toString());
+      state = state.copyWith(errorMessage:AppErrorMessage.from(error));
     }
   }
 }

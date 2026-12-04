@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 
 import '../../domain/repository/employer_favourite_workers_repository.dart';
 import '../providers/employer_favourite_workers_providers.dart';
@@ -31,7 +32,7 @@ class EmployerFavouriteWorkersController extends Notifier<EmployerFavouriteWorke
     } catch (error) {
       state = state.copyWith(
         status: EmployerFavouriteWorkersStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
     }
   }
@@ -49,7 +50,7 @@ class EmployerFavouriteWorkersController extends Notifier<EmployerFavouriteWorke
         status: state.hasWorkers
             ? EmployerFavouriteWorkersStatus.success
             : EmployerFavouriteWorkersStatus.failure,
-        errorMessage: error.toString(),
+        errorMessage: AppErrorMessage.from(error),
       );
       rethrow;
     }
@@ -73,7 +74,7 @@ class EmployerFavouriteWorkersController extends Notifier<EmployerFavouriteWorke
         clearError: true,
       );
     } catch (error) {
-      state = state.copyWith(errorMessage: error.toString(), clearTogglingWorker: true);
+      state = state.copyWith(errorMessage: AppErrorMessage.from(error), clearTogglingWorker: true);
       rethrow;
     }
   }

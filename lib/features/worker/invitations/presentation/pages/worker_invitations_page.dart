@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patch_bro/app/router/route_names.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/providers/worker_invitations_providers.dart';
@@ -50,7 +51,7 @@ class _WorkerInvitationsPageState extends ConsumerState<WorkerInvitationsPage> {
     } catch (error) {
       if (!mounted) return;
 
-      AppSnackbar.error(context, error.toString().replaceFirst('Exception: ', ''));
+      AppSnackbar.error(context, AppErrorMessage.from(error).replaceFirst('Exception: ', ''));
     }
   }
 
@@ -64,7 +65,7 @@ class _WorkerInvitationsPageState extends ConsumerState<WorkerInvitationsPage> {
     } catch (error) {
       if (!mounted) return;
 
-      AppSnackbar.error(context, error.toString().replaceFirst('Exception: ', ''));
+      AppSnackbar.error(context, AppErrorMessage.from(error).replaceFirst('Exception: ', ''));
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patch_bro/app/router/route_names.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/features/employer/invitations/presentation/providers/employer_invitations_providers.dart';
 import 'package:patch_bro/features/employer/workers/presentation/widgets/employer_worker_content.dart';
@@ -222,7 +223,7 @@ class _EmployerWorkersPageState extends ConsumerState<EmployerWorkersPage> {
         return;
       }
 
-      final message = error.toString();
+      final message = AppErrorMessage.from(error);
 
       AppSnackbar.error(context, message.replaceFirst('Exception: ', ''));
     }

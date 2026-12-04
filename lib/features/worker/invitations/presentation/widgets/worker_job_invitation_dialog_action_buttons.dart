@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
@@ -43,7 +44,7 @@ class WorkerJobInvitationDialogActionButtons extends StatelessWidget {
 
                 AppSnackbar.error(
                   context,
-                  error.toString().replaceFirst('Exception: ', ''),
+                  AppErrorMessage.from(error).replaceFirst('Exception: ', ''),
                 );
               }
             },
@@ -73,7 +74,7 @@ class WorkerJobInvitationDialogActionButtons extends StatelessWidget {
 
                 AppSnackbar.error(
                   context,
-                  error.toString().replaceFirst('Exception: ', ''),
+                  AppErrorMessage.from(error).replaceFirst('Exception: ', ''),
                 );
               }
             },
