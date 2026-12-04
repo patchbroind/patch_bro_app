@@ -25,7 +25,7 @@ enum WorkTimeSlot {
   }
 }
 
-enum WorkerSlotAvailability { unavailable, available, booked }
+enum WorkerSlotAvailability { unavailable, booked, available }
 
 String formatScheduleDate(DateTime date) {
   final year = date.year.toString().padLeft(4, '0');

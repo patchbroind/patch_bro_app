@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/features/auth/presentation/models/otp_verification_args.dart';
 import 'package:patch_bro/features/employer/addresses/presentation/pages/employer_addresses_page.dart';
 import 'package:patch_bro/features/employer/benefit/presentation/pages/employer_benefit_page.dart';
@@ -25,11 +25,15 @@ import 'package:patch_bro/features/notifications/presentation/pages/notification
 import 'package:patch_bro/features/notifications/presentation/pages/worker_notifications_page.dart';
 import 'package:patch_bro/features/notifications/presentation/widgets/worker_notification_realtime_listener.dart';
 import 'package:patch_bro/features/worker/availability/presentation/pages/worker_availability_page.dart';
+import 'package:patch_bro/features/worker/home/domain/entities/worker_home_job_entity.dart';
 import 'package:patch_bro/features/worker/home/presentation/pages/worker_home_page.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/pages/worker_invitations_page.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/pages/worker_job_invitation_details_page.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/worker_invitation_realtime_listener.dart';
+import 'package:patch_bro/features/worker/jobs/presentation/pages/worker_job_details_page.dart';
 import 'package:patch_bro/features/worker/jobs/presentation/pages/worker_jobs_page.dart';
+import 'package:patch_bro/features/worker/location/presentation/pages/worker_location_page.dart';
+import 'package:patch_bro/features/worker/performance/presentation/pages/worker_performance_page.dart';
 import 'package:patch_bro/features/worker/profile/presentation/pages/worker_profile_page.dart';
 import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
 
@@ -45,8 +49,6 @@ import '../../features/profile/domain/repositories/profile_repository.dart';
 import '../../features/profile/presentation/pages/profile_details_page.dart';
 import '../config/app_config.dart';
 import 'route_names.dart';
-import 'package:patch_bro/features/worker/home/domain/entities/worker_home_job_entity.dart';
-import 'package:patch_bro/features/worker/jobs/presentation/pages/worker_job_details_page.dart';
 
 class AppRouter {
   AppRouter._();
@@ -519,6 +521,33 @@ class AppRouter {
         ),
 
         // ==========================================================
+        // WORKER INVITATIONS (outside bottom-navigation shell)
+        // ==========================================================
+        GoRoute(
+          path: '/worker/invitations',
+          name: RouteNames.workerInvitations,
+          builder: (context, state) {
+            return const WorkerInvitationsPage();
+          },
+        ),
+
+        GoRoute(
+          path: '/worker/invitations/details',
+          name: RouteNames.workerInvitationDetails,
+          builder: (context, state) {
+            final invitation = state.extra as JobInvitationEntity?;
+
+            if (invitation == null) {
+              return const Scaffold(
+                body: Center(child: Text('Invitation details are unavailable.')),
+              );
+            }
+
+            return WorkerJobInvitationDetailsPage(invitation: invitation);
+          },
+        ),
+
+        // ==========================================================
         // WORKER SHELL
         // ==========================================================
         if (config.isWorker) _buildWorkerShell(),
@@ -545,9 +574,9 @@ class AppRouter {
               workerNavigationStyle: true,
               destinations: const [
                 AppBottomNavDestination(icon: Icons.home_outlined, label: 'Home'),
-                AppBottomNavDestination(icon: Icons.search, label: 'Location'),
+                AppBottomNavDestination(icon: Icons.location_on_outlined, label: 'Location'),
                 AppBottomNavDestination(icon: Icons.access_time_outlined, label: 'Availability'),
-                AppBottomNavDestination(icon: Icons.book, label: 'Performance'),
+                AppBottomNavDestination(icon: Icons.bar_chart_outlined, label: 'Performance'),
                 AppBottomNavDestination(icon: Icons.person_outline, label: 'Profile'),
               ],
             ),
@@ -556,9 +585,8 @@ class AppRouter {
       },
       branches: [
         // ==========================================================
-        // WORKER HOME
+        // 0 — WORKER HOME
         // ==========================================================
-
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -572,7 +600,22 @@ class AppRouter {
         ),
 
         // ==========================================================
-        // WORKER AVAILABILITY
+        // 1 — WORKER LOCATION
+        // ==========================================================
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/worker/location',
+              name: 'worker-location',
+              builder: (context, state) {
+                return const WorkerLocationPage();
+              },
+            ),
+          ],
+        ),
+
+        // ==========================================================
+        // 2 — WORKER AVAILABILITY
         // ==========================================================
         StatefulShellBranch(
           routes: [
@@ -587,25 +630,21 @@ class AppRouter {
         ),
 
         // ==========================================================
-        // WORKER EARNINGS
+        // 3 — WORKER PERFORMANCE
+        // Temporary placeholder until Performance feature is built.
         // ==========================================================
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/worker/earnings',
-              name: RouteNames.workerEarnings,
-              builder: (context, state) {
-                return const _PlaceholderPage(title: 'Worker Earnings');
-              },
+              path: '/worker/performance',
+              name: 'worker-performance',
+              builder: (context, state) => const WorkerPerformancePage(),
             ),
           ],
         ),
 
         // ==========================================================
-        // WORKER PROFILE
-        //
-        // This is the actual Worker Profile page after the
-        // professional profile has been created.
+        // 4 — WORKER PROFILE
         // ==========================================================
         StatefulShellBranch(
           routes: [
@@ -618,46 +657,9 @@ class AppRouter {
             ),
           ],
         ),
-
-        // ==========================================================
-        // WORKER INVITATIONS
-        // ==========================================================
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/worker/invitations',
-              name: RouteNames.workerInvitations,
-              builder: (context, state) {
-                return const WorkerInvitationsPage();
-              },
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/worker/invitations/details',
-              name: RouteNames.workerInvitationDetails,
-              builder: (context, state) {
-                final invitation = state.extra as JobInvitationEntity?;
-
-                if (invitation == null) {
-                  return const Scaffold(
-                    body: Center(child: Text('Invitation details are unavailable.')),
-                  );
-                }
-                return WorkerJobInvitationDetailsPage(invitation: invitation);
-              },
-            ),
-          ],
-        ),
       ],
     );
   }
-
-  // ==============================================================
-  // EMPLOYER SHELL
-  // ==============================================================
 
   static StatefulShellRoute _buildEmployerShell() {
     return StatefulShellRoute.indexedStack(
@@ -814,6 +816,25 @@ class _AuthRouterRefreshListenable extends ChangeNotifier {
 // ==================================================================
 // TEMPORARY PLACEHOLDER PAGE
 // ==================================================================
+
+class _WorkerTabPlaceholderPage extends StatelessWidget {
+  const _WorkerTabPlaceholderPage({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Text(
+          '$title screen is coming soon.',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ),
+    );
+  }
+}
 
 class _PlaceholderPage extends ConsumerWidget {
   const _PlaceholderPage({required this.title});
