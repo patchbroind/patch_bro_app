@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,7 +12,6 @@ import 'package:patch_bro/core/widgets/app_text_field.dart';
 
 import '../providers/worker_profile_providers.dart';
 import '../widgets/worker_profile_about.dart';
-import '../widgets/worker_profile_availability.dart';
 import '../widgets/worker_profile_header.dart';
 import '../widgets/worker_profile_profession.dart';
 import '../widgets/worker_profile_skills.dart';
@@ -22,7 +22,8 @@ class WorkerProfilePage extends ConsumerStatefulWidget {
   final bool isSetup;
 
   @override
-  ConsumerState<WorkerProfilePage> createState() => _WorkerProfilePageState();
+  ConsumerState<WorkerProfilePage> createState() =>
+      _WorkerProfilePageState();
 }
 
 class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
@@ -64,15 +65,9 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
     'General Maintenance',
   ];
 
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
   String _profession = _professions.first;
 
   final Set<String> _selectedSkills = {};
-  final Set<String> _selectedDays = {};
-
-  bool _availableToday = false;
-  bool _availableTomorrow = false;
 
   @override
   void initState() {
@@ -113,16 +108,9 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
       ..clear()
       ..addAll(profile.skills);
 
-    _selectedDays
-      ..clear()
-      ..addAll(profile.availabilityDays);
-
     _aboutController.text = profile.about;
 
     _experienceController.text = profile.experienceYears.toString();
-
-    _availableToday = profile.availableToday;
-    _availableTomorrow = profile.availableTomorrow;
   }
 
   Future<void> _save() async {
@@ -135,17 +123,17 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
       return;
     }
 
-    if (_selectedDays.isEmpty) {
-      AppSnackbar.error(context, 'Please select your available days.');
-      return;
-    }
-
     final experience = int.tryParse(_experienceController.text.trim());
 
     if (experience == null || experience < 0) {
       AppSnackbar.error(context, 'Please enter a valid experience.');
       return;
     }
+
+    // Preserve existing availability values.
+    // Availability is now managed from the Availability tab.
+    final existingProfile =
+        ref.read(workerProfileControllerProvider).profile;
 
     final success = await ref
         .read(workerProfileControllerProvider.notifier)
@@ -154,15 +142,12 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
           skills: _selectedSkills.toList(),
           about: _aboutController.text.trim(),
           experienceYears: experience,
-          availabilityDays: _selectedDays.toList(),
-          availableToday: _availableToday,
-          availableTomorrow: _availableTomorrow,
+          availabilityDays:
+              existingProfile?.availabilityDays ?? const [],
+          availableToday: existingProfile?.availableToday ?? false,
+          availableTomorrow: existingProfile?.availableTomorrow ?? false,
           availabilitySchedule:
-              ref
-                  .read(workerProfileControllerProvider)
-                  .profile
-                  ?.availabilitySchedule ??
-              const {},
+              existingProfile?.availabilitySchedule ?? const {},
         );
 
     if (!mounted) {
@@ -170,9 +155,13 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
     }
 
     if (!success) {
-      final error = ref.read(workerProfileControllerProvider).errorMessage;
+      final error =
+          ref.read(workerProfileControllerProvider).errorMessage;
 
-      AppSnackbar.error(context, error ?? 'Unable to save worker profile.');
+      AppSnackbar.error(
+        context,
+        error ?? 'Unable to save worker profile.',
+      );
 
       return;
     }
@@ -200,28 +189,6 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
     });
   }
 
-  void _onDayChanged(String day, bool selected) {
-    setState(() {
-      if (selected) {
-        _selectedDays.add(day);
-      } else {
-        _selectedDays.remove(day);
-      }
-    });
-  }
-
-  void _onAvailableTodayChanged(bool value) {
-    setState(() {
-      _availableToday = value;
-    });
-  }
-
-  void _onAvailableTomorrowChanged(bool value) {
-    setState(() {
-      _availableTomorrow = value;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(workerProfileControllerProvider);
@@ -229,7 +196,9 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
     if (state.isLoading) {
       return const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: WorkerColors.primary),
+          child: CircularProgressIndicator(
+            color: WorkerColors.primary,
+          ),
         ),
       );
     }
@@ -281,22 +250,15 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
               ),
               const SizedBox(height: 24),
 
-              WorkerProfileAbout(controller: _aboutController),
-              const SizedBox(height: 24),
-
-              WorkerProfileAvailability(
-                days: _days,
-                selectedDays: _selectedDays,
-                availableToday: _availableToday,
-                availableTomorrow: _availableTomorrow,
-                onDayChanged: _onDayChanged,
-                onAvailableTodayChanged: _onAvailableTodayChanged,
-                onAvailableTomorrowChanged: _onAvailableTomorrowChanged,
+              WorkerProfileAbout(
+                controller: _aboutController,
               ),
               const SizedBox(height: 32),
 
               AppPrimaryButton(
-                label: widget.isSetup ? 'Complete Profile' : 'Save Changes',
+                label: widget.isSetup
+                    ? 'Complete Profile'
+                    : 'Save Changes',
                 isLoading: state.isSaving,
                 backgroundColor: WorkerColors.primary,
                 onPressed: state.isSaving ? null : _save,

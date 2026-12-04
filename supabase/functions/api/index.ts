@@ -2419,6 +2419,11 @@ Deno.serve(
       // GET WORKER PROFILE
       // ============================================================
 
+      
+      // ============================================================
+      // GET WORKER PROFILE
+      // ============================================================
+
       if (
         req.method === "GET" &&
         workerProfileRoute
@@ -2431,7 +2436,8 @@ Deno.serve(
           .select(
             "id, profession, skills, about, " +
             "experience_years, availability_days, " +
-            "available_today, available_tomorrow, avatar_url",
+            "available_today, available_tomorrow, " +
+            "availability_schedule, avatar_url",
           )
           .eq("id", userId)
           .maybeSingle();
@@ -2445,8 +2451,7 @@ Deno.serve(
           return jsonCorsResponse(
             {
               success: false,
-              message:
-                "Unable to load worker profile",
+              message: "Unable to load worker profile",
             },
             500,
           );
@@ -2455,21 +2460,18 @@ Deno.serve(
         if (!workerProfile) {
           return jsonCorsResponse({
             success: true,
-            message:
-              "Worker profile not found",
+            message: "Worker profile not found",
             data: null,
           });
         }
 
         return jsonCorsResponse({
           success: true,
-                message:
-                  "Worker profile loaded successfully",
+          message: "Worker profile loaded successfully",
           data: workerProfile,
-              });
-            }
+        });
+      }
 
-          
       //      ============================================================
       // PATCH WORKER JOB PROGRESS
       //      ============================================================
@@ -2930,82 +2932,191 @@ Deno.serve(
       // SAVE WORKER PROFILE
       // ============================================================
 
+      
+      // ============================================================
+      // SAVE / UPDATE WORKER PROFILE
+      // ============================================================
+
       if (
         req.method === "PATCH" &&
         workerProfileRoute
       ) {
-        const body = await req.json();
+        let body: Record<string, unknown>;
 
-        const profession =
-          typeof body.profession === "string"
-            ? body.profession.trim()
-            : "";
+        try {
+          const parsedBody = await req.json();
 
-        const skills =
-          Array.isArray(body.skills)
-            ? body.skills
-                .filter(
-                  (item: unknown) =>
-                    typeof item === "string",
-                )
-                .map(
-                  (item: string) =>
-                    item.trim(),
-                )
-                .filter(
-                  (item: string) =>
-                    item.length > 0,
-                )
-            : [];
+          if (
+            !parsedBody ||
+            typeof parsedBody !== "object" ||
+            Array.isArray(parsedBody)
+          ) {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "Invalid request body",
+              },
+              400,
+            );
+          }
 
-        const about =
-          typeof body.about === "string"
-            ? body.about.trim()
-            : "";
-
-        const experienceYears =
-          Number(body.experience_years);
-
-        const availabilityDays =
-          Array.isArray(
-            body.availability_days,
-          )
-            ? body.availability_days
-                .filter(
-                  (item: unknown) =>
-                    typeof item === "string",
-                )
-                .map(
-                  (item: string) =>
-                    item.trim(),
-                )
-                .filter(
-                  (item: string) =>
-                    item.length > 0,
-                )
-            : [];
-
-        const availableToday =
-          body.available_today === true;
-
-        const availableTomorrow =
-          body.available_tomorrow === true;
-
-        if (!profession) {
+          body = parsedBody as Record<string, unknown>;
+        } catch {
           return jsonCorsResponse(
             {
               success: false,
-              message:
-                "Profession is required",
+              message: "Invalid request body",
+            },
+            400,
+          );
+        }
+
+        const hasField = (key: string): boolean =>
+          Object.prototype.hasOwnProperty.call(body, key);
+
+        // ------------------------------------------------------------
+        // Load existing worker profile.
+        // ------------------------------------------------------------
+
+        const {
+          data: existingProfile,
+          error: existingProfileError,
+        } = await supabaseAdmin
+          .from("worker_profiles")
+          .select(
+            "id, profession, skills, about, " +
+            "experience_years, availability_days, " +
+            "available_today, available_tomorrow, " +
+            "availability_schedule, avatar_url",
+          )
+          .eq("id", userId)
+          .maybeSingle();
+
+        if (existingProfileError) {
+          console.error(
+            "Existing worker profile lookup failed:",
+            existingProfileError,
+          );
+
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Unable to load existing worker profile",
+            },
+            500,
+          );
+        }
+
+        // ------------------------------------------------------------
+        // Profession
+        // ------------------------------------------------------------
+
+        let profession =
+          existingProfile?.profession ?? "";
+
+        if (hasField("profession")) {
+          if (typeof body.profession !== "string") {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "Invalid profession",
+              },
+              400,
+            );
+          }
+
+          profession = body.profession.trim();
+
+          if (!profession) {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "Profession is required",
+              },
+              400,
+            );
+          }
+        }
+
+        // A new worker profile requires profession.
+        if (!existingProfile && !profession) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Profession is required",
+            },
+            400,
+          );
+        }
+
+        // ------------------------------------------------------------
+        // Skills
+        // ------------------------------------------------------------
+
+        let skills: string[] =
+          existingProfile?.skills ?? [];
+
+        if (hasField("skills")) {
+          if (!Array.isArray(body.skills)) {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "Skills must be an array",
+              },
+              400,
+            );
+          }
+
+          skills = body.skills
+            .filter(
+              (item): item is string =>
+                typeof item === "string",
+            )
+            .map((item) => item.trim())
+            .filter((item) => item.length > 0);
+        }
+
+        // ------------------------------------------------------------
+        // About
+        // ------------------------------------------------------------
+
+        let about = existingProfile?.about ?? "";
+
+        if (hasField("about")) {
+          if (typeof body.about !== "string") {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "Invalid about information",
+              },
+              400,
+            );
+          }
+
+          about = body.about.trim();
+        }
+
+        // ------------------------------------------------------------
+        // Experience years
+        // ------------------------------------------------------------
+
+        let experienceYears =
+          existingProfile?.experience_years ?? 0;
+
+        if (hasField("experience_years")) {
+          experienceYears = Number(body.experience_years);
+        } else if (!existingProfile) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Experience years are required",
             },
             400,
           );
         }
 
         if (
-          !Number.isInteger(
-            experienceYears,
-          ) ||
+          !Number.isInteger(experienceYears) ||
           experienceYears < 0
         ) {
           return jsonCorsResponse(
@@ -3018,6 +3129,110 @@ Deno.serve(
           );
         }
 
+        // ------------------------------------------------------------
+        // Availability days
+        // ------------------------------------------------------------
+
+        let availabilityDays: string[] =
+          existingProfile?.availability_days ?? [];
+
+        if (hasField("availability_days")) {
+          if (!Array.isArray(body.availability_days)) {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "Availability days must be an array",
+              },
+              400,
+            );
+          }
+
+          availabilityDays = body.availability_days
+            .filter(
+              (item): item is string =>
+                typeof item === "string",
+            )
+            .map((item) => item.trim())
+            .filter((item) => item.length > 0);
+        }
+
+        // ------------------------------------------------------------
+        // Available today
+        // ------------------------------------------------------------
+
+        let availableToday =
+          existingProfile?.available_today ?? false;
+
+        if (hasField("available_today")) {
+          if (typeof body.available_today !== "boolean") {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "available_today must be a boolean",
+              },
+              400,
+            );
+          }
+
+          availableToday = body.available_today;
+        }
+
+        // ------------------------------------------------------------
+        // Available tomorrow
+        // ------------------------------------------------------------
+
+        let availableTomorrow =
+          existingProfile?.available_tomorrow ?? false;
+
+        if (hasField("available_tomorrow")) {
+          if (typeof body.available_tomorrow !== "boolean") {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "available_tomorrow must be a boolean",
+              },
+              400,
+            );
+          }
+
+          availableTomorrow = body.available_tomorrow;
+        }
+
+        // ------------------------------------------------------------
+        // Availability schedule
+        // ------------------------------------------------------------
+
+        let availabilitySchedule:
+          Record<string, Record<string, string>> =
+            existingProfile?.availability_schedule ?? {};
+
+        if (hasField("availability_schedule")) {
+          const schedule = body.availability_schedule;
+
+          if (
+            schedule === null ||
+            typeof schedule !== "object" ||
+            Array.isArray(schedule)
+          ) {
+            return jsonCorsResponse(
+              {
+                success: false,
+                message: "Invalid availability schedule",
+              },
+              400,
+            );
+          }
+
+          availabilitySchedule =
+            schedule as Record<string, Record<string, string>>;
+        }
+
+        // ------------------------------------------------------------
+        // Save worker profile.
+        //
+        // All existing fields are included so that an availability-only
+        // update does not overwrite unrelated profile information.
+        // ------------------------------------------------------------
 
         const {
           data: updatedWorkerProfile,
@@ -3034,6 +3249,8 @@ Deno.serve(
               availability_days: availabilityDays,
               available_today: availableToday,
               available_tomorrow: availableTomorrow,
+              availability_schedule: availabilitySchedule,
+              avatar_url: existingProfile?.avatar_url ?? null,
             },
             {
               onConflict: "id",
@@ -3042,7 +3259,8 @@ Deno.serve(
           .select(
             "id, profession, skills, about, " +
             "experience_years, availability_days, " +
-            "available_today, available_tomorrow, avatar_url",
+            "available_today, available_tomorrow, " +
+            "availability_schedule, avatar_url",
           )
           .single();
 
@@ -3058,8 +3276,7 @@ Deno.serve(
           return jsonCorsResponse(
             {
               success: false,
-              message:
-                "Failed to save worker profile",
+              message: "Failed to save worker profile",
             },
             500,
           );
@@ -3067,11 +3284,11 @@ Deno.serve(
 
         return jsonCorsResponse({
           success: true,
-          message:
-            "Worker profile saved successfully",
+          message: "Worker profile saved successfully",
           data: updatedWorkerProfile,
         });
       }
+
       
       
         /*
