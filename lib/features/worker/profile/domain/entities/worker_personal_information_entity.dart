@@ -33,12 +33,25 @@ class WorkerPersonalInformationEntity {
     final state = map['state']?.toString() ?? '';
     final pinCode = map['pin_code']?.toString() ?? '';
 
+    // The profile API stores latitude and longitude separately.
+    final latitude = _toDouble(map['latitude']);
+    final longitude = _toDouble(map['longitude']);
+
+    // First try the location geometry/object, then fall back
+    // to the latitude and longitude fields.
     final location = _parseLocation(
-      map['location'],
-      locationAddress,
-      state,
-      pinCode,
-    );
+          map['location'],
+          locationAddress,
+          state,
+          pinCode,
+        ) ??
+        _createLocation(
+          latitude: latitude,
+          longitude: longitude,
+          address: locationAddress,
+          state: state,
+          pinCode: pinCode,
+        );
 
     return WorkerPersonalInformationEntity(
       name: map['name']?.toString() ?? '',
@@ -49,6 +62,44 @@ class WorkerPersonalInformationEntity {
       state: state,
       locationAddress: locationAddress,
       location: location,
+    );
+  }
+
+  static double? _toDouble(dynamic value) {
+    if (value == null) return null;
+
+    if (value is num) {
+      return value.toDouble();
+    }
+
+    return double.tryParse(value.toString());
+  }
+
+  static ProfileLocation? _createLocation({
+    required double? latitude,
+    required double? longitude,
+    required String address,
+    required String state,
+    required String pinCode,
+  }) {
+    if (latitude == null || longitude == null) {
+      return null;
+    }
+
+    // Validate geographic coordinates.
+    if (latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
+      return null;
+    }
+
+    return ProfileLocation(
+      latitude: latitude,
+      longitude: longitude,
+      address: address,
+      state: state,
+      postCode: pinCode,
     );
   }
 
@@ -67,6 +118,8 @@ class WorkerPersonalInformationEntity {
         if (trimmed.startsWith('{')) {
           parsed = jsonDecode(trimmed);
         } else {
+          // PostGIS POINT format:
+          // POINT(longitude latitude)
           final match = RegExp(
             r'POINT\s*\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\)',
             caseSensitive: false,
@@ -76,12 +129,12 @@ class WorkerPersonalInformationEntity {
             final longitude = double.parse(match.group(1)!);
             final latitude = double.parse(match.group(2)!);
 
-            return ProfileLocation(
+            return _createLocation(
               latitude: latitude,
               longitude: longitude,
               address: address,
               state: state,
-              postCode: pinCode,
+              pinCode: pinCode,
             );
           }
         }
@@ -91,28 +144,33 @@ class WorkerPersonalInformationEntity {
         final coordinates = parsed['coordinates'];
 
         if (coordinates is List && coordinates.length >= 2) {
-          final longitude = double.tryParse(
-            coordinates[0].toString(),
-          );
+          final longitude = _toDouble(coordinates[0]);
+          final latitude = _toDouble(coordinates[1]);
 
-          final latitude = double.tryParse(
-            coordinates[1].toString(),
+          return _createLocation(
+            latitude: latitude,
+            longitude: longitude,
+            address: address,
+            state: state,
+            pinCode: pinCode,
           );
-
-          if (latitude != null && longitude != null) {
-            return ProfileLocation(
-              latitude: latitude,
-              longitude: longitude,
-              address: address,
-              state: state,
-              postCode: pinCode,
-            );
-          }
         }
+
+        // Also support a GeoJSON-like object with
+        // latitude/longitude properties.
+        final latitude = _toDouble(parsed['latitude']);
+        final longitude = _toDouble(parsed['longitude']);
+
+        return _createLocation(
+          latitude: latitude,
+          longitude: longitude,
+          address: address,
+          state: state,
+          pinCode: pinCode,
+        );
       }
     } catch (_) {
-      // Location can be selected again if the API format
-      // cannot be decoded.
+      // Fall back to the separate latitude/longitude fields.
     }
 
     return null;

@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
-import 'package:patch_bro/core/widgets/profile_avatar_widget.dart';
 import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
+import 'package:patch_bro/features/worker/location/presentation/providers/work_location_providers.dart';
 
 import '../providers/worker_aadhaar_providers.dart';
 import '../providers/worker_profile_providers.dart';
+import '../providers/worker_personal_information_providers.dart';
+import '../widgets/worker_avatar_editor.dart';
 import '../widgets/worker_profile_menu_card.dart';
 
 class WorkerProfilePage extends ConsumerStatefulWidget {
@@ -30,6 +33,9 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
       ref.read(workerProfileControllerProvider.notifier).loadProfile();
 
       ref.read(workerAadhaarControllerProvider.notifier).loadStatus();
+
+      // Load the actual worker name from personal information.
+      ref.read(workerPersonalInformationControllerProvider.notifier).loadProfile();
     });
   }
 
@@ -78,19 +84,34 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
 
     final aadhaarState = ref.watch(workerAadhaarControllerProvider);
 
-    final user = ref.watch(currentUserProvider);
+    final personalInformationState = ref.watch(workerPersonalInformationControllerProvider);
+
+    final workLocationAsync = ref.watch(workLocationProvider);
 
     final profile = workerState.profile;
+
+    // Actual name saved in personal information.
+    final savedName = personalInformationState.profile?.name.trim() ?? '';
+
+    final displayName = savedName.isNotEmpty ? savedName : 'Worker';
+
+    // Actual saved work location, not device GPS location.
+    final locationLabel = workLocationAsync.when(
+      data: (location) {
+        final address = location.address?.trim() ?? '';
+
+        return address.isNotEmpty ? address : 'Location not set';
+      },
+      loading: () => 'Loading work location...',
+      error: (_, _) => 'Location unavailable',
+    );
 
     final completion = _profileCompletion(profile);
 
     final verificationStatus = aadhaarState.verification.status;
 
-    final displayName = user?.email?.split('@').first ?? user?.phone ?? 'Worker';
-
     return Scaffold(
       backgroundColor: WorkerColors.background,
-
       appBar: AppBar(
         title: const Text(
           'My Profile',
@@ -111,7 +132,6 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
           const SizedBox(width: 8),
         ],
       ),
-
       body: SafeArea(
         child: workerState.isLoading && profile == null
             ? const Center(child: CircularProgressIndicator(color: WorkerColors.primary))
@@ -121,26 +141,29 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
                   await ref.read(workerProfileControllerProvider.notifier).loadProfile();
 
                   await ref.read(workerAadhaarControllerProvider.notifier).loadStatus();
+
+                  await ref
+                      .read(workerPersonalInformationControllerProvider.notifier)
+                      .loadProfile();
+
+                  ref.invalidate(workLocationProvider);
                 },
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                   children: [
-                    // ==========================================
                     // PROFILE HEADER
-                    // ==========================================
 
                     _ProfileHeaderCard(
                       name: displayName,
                       profession: profile?.profession ?? 'Worker',
-                      email: user?.email,
+                      avatarUrl: profile?.avatarUrl,
+                      location: locationLabel,
                       completion: completion,
                     ),
 
                     const SizedBox(height: 28),
 
-                    // ==========================================
-                    // ACCOUNT
-                    // ==========================================
+                    // MY ACCOUNT
                     const _SectionHeading(title: 'My Account'),
 
                     const SizedBox(height: 12),
@@ -182,9 +205,7 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
 
                     const SizedBox(height: 28),
 
-                    // ==========================================
-                    // PREFERENCES
-                    // ==========================================
+                    // PREFERENCES AND SUPPORT
                     const _SectionHeading(title: 'Preferences & Support'),
 
                     const SizedBox(height: 12),
@@ -237,13 +258,15 @@ class _ProfileHeaderCard extends StatelessWidget {
   const _ProfileHeaderCard({
     required this.name,
     required this.profession,
-    required this.email,
+    required this.avatarUrl,
+    required this.location,
     required this.completion,
   });
 
   final String name;
   final String profession;
-  final String? email;
+  final String? avatarUrl;
+  final String location;
   final double completion;
 
   @override
@@ -262,15 +285,13 @@ class _ProfileHeaderCard extends StatelessWidget {
         border: Border.all(color: WorkerColors.primary.withValues(alpha: 0.12)),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Worker identity
+
           Row(
             children: [
-              ProfileAvatarWidget(
-                size: 66,
-                name: name,
-                imageUrl: null,
-                fallbackColor: WorkerColors.primary,
-              ),
+              WorkerAvatarEditor(size: 66, name: name, imageUrl: avatarUrl),
 
               const SizedBox(width: 14),
 
@@ -278,12 +299,14 @@ class _ProfileHeaderCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Actual worker name
+
                     Text(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 19,
+                        fontSize: 17,
                         fontWeight: FontWeight.w800,
                         color: WorkerColors.textPrimary,
                       ),
@@ -291,34 +314,51 @@ class _ProfileHeaderCard extends StatelessWidget {
 
                     const SizedBox(height: 5),
 
+                    // Profession
                     Text(
                       profession,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 13,
                         color: WorkerColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-
-                    if (email != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        email!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11, color: WorkerColors.textSecondary),
-                      ),
-                    ],
                   ],
                 ),
               ),
-
-              const Icon(Icons.person_pin_circle_outlined, color: WorkerColors.primary, size: 26),
             ],
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
 
+          // Actual saved work location
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.location_on_outlined, size: 17, color: WorkerColors.primary),
+
+              const SizedBox(width: 6),
+
+              Expanded(
+                child: Text(
+                  location,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: WorkerColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 17),
+
+          // Profile completion
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

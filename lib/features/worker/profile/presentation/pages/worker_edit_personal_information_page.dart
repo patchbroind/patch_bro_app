@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/validators/validators.dart';
@@ -34,6 +33,7 @@ class _WorkerEditPersonalInformationPageState
   final _stateController = TextEditingController();
 
   ProfileLocation? _location;
+
   bool _initialized = false;
 
   @override
@@ -41,11 +41,11 @@ class _WorkerEditPersonalInformationPageState
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        ref
-            .read(workerPersonalInformationControllerProvider.notifier)
-            .loadProfile();
-      }
+      if (!mounted) return;
+
+      ref
+          .read(workerPersonalInformationControllerProvider.notifier)
+          .loadProfile();
     });
   }
 
@@ -64,7 +64,9 @@ class _WorkerEditPersonalInformationPageState
     _pinCodeController.text = profile.pinCode;
     _stateController.text = profile.state;
 
+    // Preserve the existing saved location.
     _location = profile.location;
+
     _initialized = true;
   }
 
@@ -76,12 +78,15 @@ class _WorkerEditPersonalInformationPageState
     _address2Controller.dispose();
     _pinCodeController.dispose();
     _stateController.dispose();
+
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
+    // Require location only when the worker has never
+    // saved one or when the existing location cannot be loaded.
     if (_location == null) {
       AppSnackbar.error(
         context,
@@ -111,6 +116,7 @@ class _WorkerEditPersonalInformationPageState
         context,
         'Personal information updated successfully.',
       );
+
       context.pop();
     } else {
       final error = ref
@@ -140,6 +146,14 @@ class _WorkerEditPersonalInformationPageState
         ),
       );
     }
+
+    // Handle both null and empty email values.
+    final email = user?.email?.trim();
+
+    final emailLabel =
+        email != null && email.isNotEmpty
+            ? email
+            : 'Email not added';
 
     return Scaffold(
       backgroundColor: WorkerColors.background,
@@ -182,12 +196,13 @@ class _WorkerEditPersonalInformationPageState
                 keyboardType: TextInputType.phone,
                 isReadOnly: true,
               ),
-              const SizedBox(height: 9),
+              const SizedBox(height: 15),
 
               _ReadOnlyInfo(
                 icon: Icons.email_outlined,
-                label: user?.email ?? 'Email not available',
+                label: emailLabel,
               ),
+
               const SizedBox(height: 27),
 
               const Text(
@@ -236,6 +251,7 @@ class _WorkerEditPersonalInformationPageState
                 validator: (value) =>
                     Validators.required(value, fieldName: 'State'),
               ),
+
               const SizedBox(height: 25),
 
               ProfileLocationSection(
@@ -246,6 +262,7 @@ class _WorkerEditPersonalInformationPageState
                   });
                 },
               ),
+
               const SizedBox(height: 30),
 
               AppPrimaryButton(
@@ -278,13 +295,15 @@ class _ReadOnlyInfo extends StatelessWidget {
       decoration: BoxDecoration(
         color: WorkerColors.surfaceSecondary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: WorkerColors.border),
+        border: Border.all(
+          color: WorkerColors.border,
+        ),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.info_outline,
-            color: WorkerColors.textSecondary,
+          Icon(
+            icon,
+            color: WorkerColors.primary,
             size: 19,
           ),
           const SizedBox(width: 10),
