@@ -10,6 +10,7 @@ import 'package:patch_bro/core/widgets/app_text_field.dart';
 import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
 import 'package:patch_bro/features/profile/presentation/widgets/profile_location_section.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../providers/worker_personal_information_providers.dart';
 
@@ -27,6 +28,7 @@ class _WorkerEditPersonalInformationPageState
 
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
   final _address1Controller = TextEditingController();
   final _address2Controller = TextEditingController();
   final _pinCodeController = TextEditingController();
@@ -34,18 +36,20 @@ class _WorkerEditPersonalInformationPageState
 
   ProfileLocation? _location;
 
+  String _initialEmail = '';
   bool _initialized = false;
+  bool _isUpdatingEmail = false;
 
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      ref
-          .read(workerPersonalInformationControllerProvider.notifier)
-          .loadProfile();
+      if (mounted) {
+        ref
+            .read(workerPersonalInformationControllerProvider.notifier)
+            .loadProfile();
+      }
     });
   }
 
@@ -57,23 +61,44 @@ class _WorkerEditPersonalInformationPageState
 
     if (profile == null) return;
 
+    final user = ref.read(currentUserProvider);
+
     _nameController.text = profile.name;
     _phoneController.text = profile.phone;
+
+    _initialEmail = user?.email?.trim()==null || user?.email?.trim()==''
+        ? 'fdfsd@gmail.com'
+        : user!.email!.trim();
+    _emailController.text = _initialEmail;
+
     _address1Controller.text = profile.address1;
     _address2Controller.text = profile.address2;
     _pinCodeController.text = profile.pinCode;
     _stateController.text = profile.state;
 
-    // Preserve the existing saved location.
     _location = profile.location;
 
     _initialized = true;
+  }
+
+  String? _validateEmail(String? value) {
+    final email = value?.trim() ?? '';
+
+    // Email is optional for accounts created with phone only.
+    if (email.isEmpty) {
+      return _initialEmail.isEmpty
+          ? null
+          : 'Email address is required';
+    }
+
+    return Validators.email(email);
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _emailController.dispose();
     _address1Controller.dispose();
     _address2Controller.dispose();
     _pinCodeController.dispose();
@@ -82,11 +107,35 @@ class _WorkerEditPersonalInformationPageState
     super.dispose();
   }
 
+  Future<bool> _updateEmailIfChanged() async {
+    final newEmail = _emailController.text.trim();
+
+    if (newEmail.isEmpty || newEmail == _initialEmail) {
+      return false;
+    }
+
+    try {
+      setState(() {
+        _isUpdatingEmail = true;
+      });
+
+      await ref.read(supabaseClientProvider).auth.updateUser(
+        UserAttributes(email: newEmail),
+      );
+
+      return true;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUpdatingEmail = false;
+        });
+      }
+    }
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // Require location only when the worker has never
-    // saved one or when the existing location cannot be loaded.
     if (_location == null) {
       AppSnackbar.error(
         context,
@@ -96,6 +145,23 @@ class _WorkerEditPersonalInformationPageState
     }
 
     FocusScope.of(context).unfocus();
+
+    // Request email change through Supabase Auth when necessary.
+    bool emailVerificationRequested = false;
+
+    try {
+      emailVerificationRequested = await _updateEmailIfChanged();
+    } catch (error) {
+      if (!mounted) return;
+
+      AppSnackbar.error(
+        context,
+        'Unable to update email: $error',
+      );
+      return;
+    }
+
+    if (!mounted) return;
 
     final success = await ref
         .read(workerPersonalInformationControllerProvider.notifier)
@@ -112,10 +178,17 @@ class _WorkerEditPersonalInformationPageState
     if (!mounted) return;
 
     if (success) {
-      AppSnackbar.success(
-        context,
-        'Personal information updated successfully.',
-      );
+      if (emailVerificationRequested) {
+        AppSnackbar.success(
+          context,
+          'Profile updated. Please verify your new email address using the link sent to it.',
+        );
+      } else {
+        AppSnackbar.success(
+          context,
+          'Personal information updated successfully.',
+        );
+      }
 
       context.pop();
     } else {
@@ -133,7 +206,6 @@ class _WorkerEditPersonalInformationPageState
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(workerPersonalInformationControllerProvider);
-    final user = ref.watch(currentUserProvider);
 
     _populateFields();
 
@@ -146,14 +218,6 @@ class _WorkerEditPersonalInformationPageState
         ),
       );
     }
-
-    // Handle both null and empty email values.
-    final email = user?.email?.trim();
-
-    final emailLabel =
-        email != null && email.isNotEmpty
-            ? email
-            : 'Email not added';
 
     return Scaffold(
       backgroundColor: WorkerColors.background,
@@ -198,10 +262,26 @@ class _WorkerEditPersonalInformationPageState
               ),
               const SizedBox(height: 15),
 
-              _ReadOnlyInfo(
+              // Editable email address.
+              AppTextField(
+                controller: _emailController,
+                hintText: 'Email Address',
                 icon: Icons.email_outlined,
-                label: emailLabel,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: _validateEmail,
               ),
+
+              if (_initialEmail.isNotEmpty) ...[
+                const SizedBox(height: 7),
+                const Text(
+                  'Changing your email requires verification. Your new email will be activated after confirmation.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: WorkerColors.textSecondary,
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 27),
 
@@ -251,9 +331,9 @@ class _WorkerEditPersonalInformationPageState
                 validator: (value) =>
                     Validators.required(value, fieldName: 'State'),
               ),
-
               const SizedBox(height: 25),
 
+              // Restored saved location.
               ProfileLocationSection(
                 location: _location,
                 onLocationSelected: (location) {
@@ -268,55 +348,14 @@ class _WorkerEditPersonalInformationPageState
               AppPrimaryButton(
                 label: 'Save Changes',
                 backgroundColor: WorkerColors.primary,
-                isLoading: state.isSaving,
-                onPressed: state.isSaving ? null : _save,
+                isLoading: state.isSaving || _isUpdatingEmail,
+                onPressed: state.isSaving || _isUpdatingEmail
+                    ? null
+                    : _save,
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ReadOnlyInfo extends StatelessWidget {
-  const _ReadOnlyInfo({
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: WorkerColors.surfaceSecondary,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: WorkerColors.border,
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            color: WorkerColors.primary,
-            size: 19,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13,
-                color: WorkerColors.textSecondary,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

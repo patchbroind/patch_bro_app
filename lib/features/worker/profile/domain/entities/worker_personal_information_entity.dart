@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
@@ -24,153 +23,150 @@ class WorkerPersonalInformationEntity {
   final String locationAddress;
   final ProfileLocation? location;
 
-  factory WorkerPersonalInformationEntity.fromMap(
-    Map<String, dynamic> map,
-  ) {
-    final locationAddress =
-        map['location_address']?.toString() ?? '';
+  factory WorkerPersonalInformationEntity.fromMap(Map<String, dynamic> map) {
+    final locationAddress = map['location_address']?.toString() ?? '';
 
-    final state = map['state']?.toString() ?? '';
-    final pinCode = map['pin_code']?.toString() ?? '';
+    final locationData = map['location'];
 
-    // The profile API stores latitude and longitude separately.
-    final latitude = _toDouble(map['latitude']);
-    final longitude = _toDouble(map['longitude']);
-
-    // First try the location geometry/object, then fall back
-    // to the latitude and longitude fields.
-    final location = _parseLocation(
-          map['location'],
-          locationAddress,
-          state,
-          pinCode,
-        ) ??
-        _createLocation(
-          latitude: latitude,
-          longitude: longitude,
-          address: locationAddress,
-          state: state,
-          pinCode: pinCode,
-        );
+    final parsedLocation = _parseLocation(locationData, map: map, address: locationAddress);
 
     return WorkerPersonalInformationEntity(
       name: map['name']?.toString() ?? '',
       phone: map['phone']?.toString() ?? '',
       address1: map['address_1']?.toString() ?? '',
       address2: map['address_2']?.toString() ?? '',
-      pinCode: pinCode,
-      state: state,
+      pinCode: map['pin_code']?.toString() ?? '',
+      state: map['state']?.toString() ?? '',
       locationAddress: locationAddress,
-      location: location,
-    );
-  }
-
-  static double? _toDouble(dynamic value) {
-    if (value == null) return null;
-
-    if (value is num) {
-      return value.toDouble();
-    }
-
-    return double.tryParse(value.toString());
-  }
-
-  static ProfileLocation? _createLocation({
-    required double? latitude,
-    required double? longitude,
-    required String address,
-    required String state,
-    required String pinCode,
-  }) {
-    if (latitude == null || longitude == null) {
-      return null;
-    }
-
-    // Validate geographic coordinates.
-    if (latitude < -90 ||
-        latitude > 90 ||
-        longitude < -180 ||
-        longitude > 180) {
-      return null;
-    }
-
-    return ProfileLocation(
-      latitude: latitude,
-      longitude: longitude,
-      address: address,
-      state: state,
-      postCode: pinCode,
+      location: parsedLocation,
     );
   }
 
   static ProfileLocation? _parseLocation(
-    dynamic value,
-    String address,
-    String state,
-    String pinCode,
-  ) {
-    try {
-      dynamic parsed = value;
+    dynamic value, {
+    required Map<String, dynamic> map,
+    required String address,
+  }) {
+    dynamic parsed = value;
 
+    try {
+      // Handle JSON stored as a string.
       if (parsed is String) {
         final trimmed = parsed.trim();
 
         if (trimmed.startsWith('{')) {
           parsed = jsonDecode(trimmed);
         } else {
-          // PostGIS POINT format:
-          // POINT(longitude latitude)
+          // Handle PostGIS POINT(longitude latitude).
           final match = RegExp(
             r'POINT\s*\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\)',
             caseSensitive: false,
           ).firstMatch(trimmed);
 
           if (match != null) {
-            final longitude = double.parse(match.group(1)!);
-            final latitude = double.parse(match.group(2)!);
-
-            return _createLocation(
-              latitude: latitude,
-              longitude: longitude,
+            return _buildLocation(
+              latitude: match.group(2),
+              longitude: match.group(1),
               address: address,
-              state: state,
-              pinCode: pinCode,
+              map: map,
             );
           }
         }
       }
 
+      // Handle GeoJSON or a location map.
       if (parsed is Map) {
         final coordinates = parsed['coordinates'];
 
         if (coordinates is List && coordinates.length >= 2) {
-          final longitude = _toDouble(coordinates[0]);
-          final latitude = _toDouble(coordinates[1]);
-
-          return _createLocation(
-            latitude: latitude,
-            longitude: longitude,
+          // GeoJSON uses [longitude, latitude].
+          final result = _buildLocation(
+            longitude: coordinates[0],
+            latitude: coordinates[1],
             address: address,
-            state: state,
-            pinCode: pinCode,
+            map: map,
+            locationData: Map<String, dynamic>.from(parsed),
           );
+
+          if (result != null) return result;
         }
 
-        // Also support a GeoJSON-like object with
-        // latitude/longitude properties.
-        final latitude = _toDouble(parsed['latitude']);
-        final longitude = _toDouble(parsed['longitude']);
-
-        return _createLocation(
-          latitude: latitude,
-          longitude: longitude,
+        final result = _buildLocation(
+          latitude: parsed['latitude'] ?? parsed['lat'],
+          longitude: parsed['longitude'] ?? parsed['lng'] ?? parsed['lon'],
           address: address,
-          state: state,
-          pinCode: pinCode,
+          map: map,
+          locationData: Map<String, dynamic>.from(parsed),
         );
+
+        if (result != null) return result;
       }
     } catch (_) {
-      // Fall back to the separate latitude/longitude fields.
+      // Try the separate latitude and longitude fields below.
+    }
+
+    // IMPORTANT:
+    // Profile API saves latitude and longitude as separate fields.
+    // The old implementation did not read these fields.
+    return _buildLocation(
+      latitude: map['latitude'] ?? map['location_latitude'] ?? map['work_location_latitude'],
+      longitude: map['longitude'] ?? map['location_longitude'] ?? map['work_location_longitude'],
+      address: address,
+      map: map,
+    );
+  }
+
+  static ProfileLocation? _buildLocation({
+    required dynamic latitude,
+    required dynamic longitude,
+    required String address,
+    required Map<String, dynamic> map,
+    Map<String, dynamic>? locationData,
+  }) {
+    final lat = _toDouble(latitude);
+    final lng = _toDouble(longitude);
+
+    if (lat == null || lng == null) return null;
+
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      return null;
+    }
+
+    final data = locationData ?? map;
+
+    return ProfileLocation(
+      latitude: lat,
+      longitude: lng,
+      address:
+          _firstNonEmpty([data['formatted_address'], data['address'], address]) ??
+          'Selected location',
+      city: _firstNonEmpty([data['city'], data['place_name'], data['locality'], data['town']]),
+      district: _firstNonEmpty([data['district'], data['county']]),
+      state: _firstNonEmpty([
+        data['location_state'],
+        data['state_name'],
+        map['location_state'],
+        map['location_state_name'],
+      ]),
+      postCode: _firstNonEmpty([data['postcode'], data['postal_code'], map['location_postcode']]),
+    );
+  }
+
+  static double? _toDouble(dynamic value) {
+    if (value == null) return null;
+
+    if (value is num) return value.toDouble();
+
+    return double.tryParse(value.toString());
+  }
+
+  static String? _firstNonEmpty(List<dynamic> values) {
+    for (final value in values) {
+      final text = value?.toString().trim();
+
+      if (text != null && text.isNotEmpty) {
+        return text;
+      }
     }
 
     return null;
