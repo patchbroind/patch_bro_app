@@ -109,6 +109,26 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     }
   }
 
+  Future<void> _signInWithApple() async {
+  if (ref.read(authControllerProvider).isLoading) {
+    return;
+  }
+
+  FocusScope.of(context).unfocus();
+
+  try {
+    await ref
+        .read(authControllerProvider.notifier)
+        .signInWithApple(
+          redirectTo: AuthConstants.appleRedirectUri,
+        );
+  } catch (error) {
+    if (!mounted) return;
+
+    AppSnackbar.error(context, AppErrorMessage.from(error));
+  }
+}
+
   @override
   Widget build(BuildContext context) {
     final isLoading = ref.watch(
@@ -222,11 +242,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                     child: SocialLoginButton(
                       provider: SocialProvider.apple,
                       label: 'Sign up with Apple',
-                      onPressed: isLoading
-                          ? null
-                          : () {
-                              // Apple Sign-In will be implemented later.
-                            },
+                      onPressed: isLoading ? null : _signInWithApple,
                     ),
                   ),
                   const SizedBox(width: 14),

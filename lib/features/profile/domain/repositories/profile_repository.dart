@@ -4,6 +4,7 @@ abstract interface class ProfileRepository {
     required String phone,
     required String address1,
     String? address2,
+    String? email,
     required String pinCode,
     required String state,
     required double latitude,

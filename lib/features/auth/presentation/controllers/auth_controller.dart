@@ -38,17 +38,11 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // VERIFY SIGNUP OTP
   // ================================================================
 
-  Future<void> verifyOtp({
-    required String phone,
-    required String token,
-  }) async {
+  Future<void> verifyOtp({required String phone, required String token}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(verifyOtpProvider)(
-        phone: phone,
-        token: token,
-      );
+      await ref.read(verifyOtpProvider)(phone: phone, token: token);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {
@@ -61,15 +55,11 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // RESEND OTP
   // ================================================================
 
-  Future<void> resendOtp({
-    required String phone,
-  }) async {
+  Future<void> resendOtp({required String phone}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(resendOtpProvider)(
-        phone: phone,
-      );
+      await ref.read(resendOtpProvider)(phone: phone);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {
@@ -82,15 +72,11 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // SEND PASSWORD RESET OTP
   // ================================================================
 
-  Future<void> sendPasswordResetOtp({
-    required String phone,
-  }) async {
+  Future<void> sendPasswordResetOtp({required String phone}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(sendPasswordResetOtpProvider)(
-        phone: phone,
-      );
+      await ref.read(sendPasswordResetOtpProvider)(phone: phone);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {
@@ -103,17 +89,11 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // VERIFY PASSWORD RESET OTP
   // ================================================================
 
-  Future<void> verifyPasswordResetOtp({
-    required String phone,
-    required String token,
-  }) async {
+  Future<void> verifyPasswordResetOtp({required String phone, required String token}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(verifyPasswordResetOtpProvider)(
-        phone: phone,
-        token: token,
-      );
+      await ref.read(verifyPasswordResetOtpProvider)(phone: phone, token: token);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {
@@ -126,15 +106,11 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // UPDATE PASSWORD
   // ================================================================
 
-  Future<void> updatePassword({
-    required String password,
-  }) async {
+  Future<void> updatePassword({required String password}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(updatePasswordProvider)(
-        password: password,
-      );
+      await ref.read(updatePasswordProvider)(password: password);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {
@@ -147,17 +123,11 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // SIGN IN
   // ================================================================
 
-  Future<void> signIn({
-    required String phone,
-    required String password,
-  }) async {
+  Future<void> signIn({required String phone, required String password}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(signInProvider)(
-        phone: phone,
-        password: password,
-      );
+      await ref.read(signInProvider)(phone: phone, password: password);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {
@@ -170,15 +140,27 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // GOOGLE SIGN IN
   // ================================================================
 
-  Future<void> signInWithGoogle({
-    required String redirectTo,
-  }) async {
+  Future<void> signInWithGoogle({required String redirectTo}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(signInWithGoogleProvider)(
-        redirectTo: redirectTo,
-      );
+      await ref.read(signInWithGoogleProvider)(redirectTo: redirectTo);
+
+      state = const AsyncData(null);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+      rethrow;
+    }
+  }
+
+  // ================================================================
+  // APPLE SIGN IN
+  // ================================================================
+  Future<void> signInWithApple({required String redirectTo}) async {
+    state = const AsyncLoading();
+
+    try {
+      await ref.read(signInWithAppleProvider)(redirectTo: redirectTo);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {
@@ -191,15 +173,11 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // UPDATE PHONE
   // ================================================================
 
-  Future<void> updatePhone({
-    required String phone,
-  }) async {
+  Future<void> updatePhone({required String phone}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(updatePhoneProvider)(
-        phone: phone,
-      );
+      await ref.read(updatePhoneProvider)(phone: phone);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {
@@ -212,17 +190,11 @@ class AuthController extends Notifier<AsyncValue<void>> {
   // VERIFY PHONE CHANGE OTP
   // ================================================================
 
-  Future<void> verifyPhoneChangeOtp({
-    required String phone,
-    required String token,
-  }) async {
+  Future<void> verifyPhoneChangeOtp({required String phone, required String token}) async {
     state = const AsyncLoading();
 
     try {
-      await ref.read(verifyPhoneChangeOtpProvider)(
-        phone: phone,
-        token: token,
-      );
+      await ref.read(verifyPhoneChangeOtpProvider)(phone: phone, token: token);
 
       state = const AsyncData(null);
     } catch (error, stackTrace) {

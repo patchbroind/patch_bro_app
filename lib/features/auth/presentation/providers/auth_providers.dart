@@ -7,6 +7,7 @@ import 'package:patch_bro/features/auth/domain/repositories/auth_repository.dart
 import 'package:patch_bro/features/auth/domain/usecases/resend_otp.dart';
 import 'package:patch_bro/features/auth/domain/usecases/send_password_reset_otp.dart';
 import 'package:patch_bro/features/auth/domain/usecases/sign_in.dart';
+import 'package:patch_bro/features/auth/domain/usecases/sign_in_with_apple.dart';
 import 'package:patch_bro/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:patch_bro/features/auth/domain/usecases/sign_out.dart';
 import 'package:patch_bro/features/auth/domain/usecases/sign_up.dart';
@@ -134,6 +135,17 @@ final signInProvider = Provider<SignIn>((ref) {
 final signInWithGoogleProvider =
     Provider<SignInWithGoogle>((ref) {
   return SignInWithGoogle(
+    ref.watch(authRepositoryProvider),
+  );
+});
+
+// ==================================================================
+// APPLE SIGN IN
+// ==================================================================
+
+
+final signInWithAppleProvider = Provider<SignInWithApple>((ref) {
+  return SignInWithApple(
     ref.watch(authRepositoryProvider),
   );
 });

@@ -17,6 +17,7 @@ class ProfileRemoteDataSource {
     required String phone,
     required String address1,
     String? address2,
+    String? email,
     required String pinCode,
     required String state,
     required double latitude,
@@ -28,11 +29,10 @@ class ProfileRemoteDataSource {
       ApiEndpoints.profile,
       data: {
         'name': name.trim(),
+        if (email != null) 'email': email.trim(),
         'phone': phone.trim(),
         'address_1': address1.trim(),
-        'address_2': address2?.trim().isEmpty == true
-            ? null
-            : address2?.trim(),
+        'address_2': address2?.trim().isEmpty == true ? null : address2?.trim(),
         'pin_code': pinCode.trim(),
         'state': state.trim(),
         'latitude': latitude,
@@ -52,8 +52,6 @@ class ProfileRemoteDataSource {
   //     ApiEndpoints.profile,
   //   );
 
-    
-
   //   final responseData = response.data;
 
   //   if (responseData is! Map) {
@@ -69,59 +67,55 @@ class ProfileRemoteDataSource {
   //   return Map<String, dynamic>.from(data);
   // }
 
+  Future<Map<String, dynamic>?> getCurrentProfile() async {
+    final response = await _apiClient.get(ApiEndpoints.profile);
 
+    final responseData = response.data;
 
-Future<Map<String, dynamic>?> getCurrentProfile() async {
-  final response = await _apiClient.get(
-    ApiEndpoints.profile,
-  );
+    if (responseData is! Map) {
+      log('PROFILE DEBUG: Response data is not a Map');
+      log('Response: $responseData');
+      return null;
+    }
 
-  final responseData = response.data;
+    final data = responseData['data'];
 
-  if (responseData is! Map) {
-    log('PROFILE DEBUG: Response data is not a Map');
-    log('Response: $responseData');
-    return null;
+    if (data is! Map) {
+      log('PROFILE DEBUG: Profile data is not a Map');
+      log('Data: $data');
+      return null;
+    }
+
+    final profileData = Map<String, dynamic>.from(data);
+
+    // ============================================================
+    // PROFILE LOCATION DEBUG
+    // ============================================================
+
+    log('========== PROFILE LOCATION DEBUG ==========');
+
+    log('Full profile response: $profileData');
+
+    log('Raw location: ${profileData['location']}');
+
+    log(
+      'Location type: '
+      '${profileData['location']?.runtimeType}',
+    );
+
+    log(
+      'Location address: '
+      '${profileData['location_address']}',
+    );
+
+    log('Latitude: ${profileData['latitude']}');
+
+    log('Longitude: ${profileData['longitude']}');
+
+    log('============================================');
+
+    return profileData;
   }
-
-  final data = responseData['data'];
-
-  if (data is! Map) {
-    log('PROFILE DEBUG: Profile data is not a Map');
-    log('Data: $data');
-    return null;
-  }
-
-  final profileData = Map<String, dynamic>.from(data);
-
-  // ============================================================
-  // PROFILE LOCATION DEBUG
-  // ============================================================
-
-  log('========== PROFILE LOCATION DEBUG ==========');
-
-  log('Full profile response: $profileData');
-
-  log('Raw location: ${profileData['location']}');
-
-  log(
-    'Location type: '
-    '${profileData['location']?.runtimeType}',
-  );
-
-  log(
-    'Location address: '
-    '${profileData['location_address']}',
-  );
-
-  log('Latitude: ${profileData['latitude']}');
-
-  log('Longitude: ${profileData['longitude']}');
-
-  log('============================================');
-
-  return profileData;
-}
 
   // ================================================================
   // UPDATE PROFILE LOCATION
@@ -147,9 +141,7 @@ Future<Map<String, dynamic>?> getCurrentProfile() async {
   // ================================================================
 
   Future<bool> hasWorkerProfile() async {
-    final response = await _apiClient.get(
-      ApiEndpoints.workerProfileStatus,
-    );
+    final response = await _apiClient.get(ApiEndpoints.workerProfileStatus);
 
     final responseData = response.data;
 
@@ -173,10 +165,7 @@ Future<Map<String, dynamic>?> getCurrentProfile() async {
   // ================================================================
 
   Future<bool> hasEmployerProfile() async {
-    final response = await _apiClient.get(
-      ApiEndpoints.employerProfileStatus,
-    );
-
+    final response = await _apiClient.get(ApiEndpoints.employerProfileStatus);
 
     final responseData = response.data;
 

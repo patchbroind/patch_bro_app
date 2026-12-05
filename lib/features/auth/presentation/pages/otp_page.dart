@@ -116,6 +116,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
               .read(profileRepositoryProvider)
               .saveProfile(
                 name: profileData.name,
+                email: profileData.email,
                 phone: profileData.phone,
                 address1: profileData.address1,
                 address2: profileData.address2,
