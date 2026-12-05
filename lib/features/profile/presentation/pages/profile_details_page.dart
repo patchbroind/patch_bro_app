@@ -198,6 +198,7 @@ class _ProfileDetailsPageState
       // Phone/password account: phone is already verified.
       await ref.read(profileRepositoryProvider).saveProfile(
             name: profileData.name,
+            email: profileData.email,
             phone: profileData.phone,
             address1: profileData.address1,
             address2: profileData.address2,
