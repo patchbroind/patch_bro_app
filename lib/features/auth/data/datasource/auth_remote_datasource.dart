@@ -105,6 +105,22 @@ class AuthRemoteDataSource {
     }
   }
 
+  Future<void> signInWithApple({
+  required String redirectTo,
+}) async {
+  final launched = await _supabase.auth.signInWithOAuth(
+    OAuthProvider.apple,
+    redirectTo: redirectTo,
+    authScreenLaunchMode: LaunchMode.externalApplication,
+  );
+
+  if (!launched) {
+    throw const AuthException(
+      'Unable to start Apple Sign-In.',
+    );
+  }
+}
+
   Future<void> updatePhone({
     required String phone,
   }) async {

@@ -51,12 +51,13 @@ class WorkerPersonalInformationController
 
   Future<bool> saveProfile({
     required String name,
-    required String phone,
-    required String address1,
+    required String phone,    required String address1,
     required String address2,
     required String pinCode,
     required String stateName,
     required ProfileLocation location,
+    String email = '',
+
   }) async {
     if (state.isSaving) return false;
 
@@ -71,6 +72,7 @@ class WorkerPersonalInformationController
         phone: phone.trim(),
         address1: address1.trim(),
         address2: address2.trim(),
+        email: email,
         pinCode: pinCode.trim(),
         state: stateName.trim(),
         latitude: location.latitude,

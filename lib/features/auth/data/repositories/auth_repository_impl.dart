@@ -10,19 +10,15 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Stream<AuthUser?> get authStateChanges {
-    return _remoteDataSource.authStateChanges.map(
-      (authState) {
-        final user = authState.session?.user;
+    return _remoteDataSource.authStateChanges.map((authState) {
+      final user = authState.session?.user;
 
-        if (user == null) {
-          return null;
-        }
+      if (user == null) {
+        return null;
+      }
 
-        return AuthUserModel
-            .fromSupabaseUser(user)
-            .toEntity();
-      },
-    );
+      return AuthUserModel.fromSupabaseUser(user).toEntity();
+    });
   }
 
   @override
@@ -33,9 +29,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return null;
     }
 
-    return AuthUserModel
-        .fromSupabaseUser(user)
-        .toEntity();
+    return AuthUserModel.fromSupabaseUser(user).toEntity();
   }
 
   @override
@@ -55,153 +49,92 @@ class AuthRepositoryImpl implements AuthRepository {
     final user = response.user;
 
     if (user == null) {
-      throw StateError(
-        'Signup completed without returning a user.',
-      );
+      throw StateError('Signup completed without returning a user.');
     }
 
-    return AuthUserModel
-        .fromSupabaseUser(user)
-        .toEntity();
+    return AuthUserModel.fromSupabaseUser(user).toEntity();
   }
 
   @override
-  Future<AuthUser> verifyOtp({
-    required String phone,
-    required String token,
-  }) async {
-    final response = await _remoteDataSource.verifyOtp(
-      phone: phone,
-      token: token,
-    );
+  Future<AuthUser> verifyOtp({required String phone, required String token}) async {
+    final response = await _remoteDataSource.verifyOtp(phone: phone, token: token);
 
     final user = response.user;
 
     if (user == null) {
-      throw StateError(
-        'OTP verification completed without returning a user.',
-      );
+      throw StateError('OTP verification completed without returning a user.');
     }
 
-    return AuthUserModel
-        .fromSupabaseUser(user)
-        .toEntity();
+    return AuthUserModel.fromSupabaseUser(user).toEntity();
   }
 
   @override
-  Future<void> resendOtp({
-    required String phone,
-  }) {
-    return _remoteDataSource.resendOtp(
-      phone: phone,
-    );
+  Future<void> resendOtp({required String phone}) {
+    return _remoteDataSource.resendOtp(phone: phone);
   }
 
   @override
-  Future<void> sendPasswordResetOtp({
-    required String phone,
-  }) {
-    return _remoteDataSource.sendPasswordResetOtp(
-      phone: phone,
-    );
+  Future<void> sendPasswordResetOtp({required String phone}) {
+    return _remoteDataSource.sendPasswordResetOtp(phone: phone);
   }
 
   @override
-  Future<AuthUser> verifyPasswordResetOtp({
-    required String phone,
-    required String token,
-  }) async {
-    final response =
-        await _remoteDataSource.verifyPasswordResetOtp(
-      phone: phone,
-      token: token,
-    );
+  Future<AuthUser> verifyPasswordResetOtp({required String phone, required String token}) async {
+    final response = await _remoteDataSource.verifyPasswordResetOtp(phone: phone, token: token);
 
     final user = response.user;
 
     if (user == null) {
-      throw StateError(
-        'Password reset OTP verification completed without returning a user.',
-      );
+      throw StateError('Password reset OTP verification completed without returning a user.');
     }
 
-    return AuthUserModel
-        .fromSupabaseUser(user)
-        .toEntity();
+    return AuthUserModel.fromSupabaseUser(user).toEntity();
   }
 
   @override
-  Future<void> updatePassword({
-    required String password,
-  }) {
-    return _remoteDataSource.updatePassword(
-      password: password,
-    );
+  Future<void> updatePassword({required String password}) {
+    return _remoteDataSource.updatePassword(password: password);
   }
 
   @override
-  Future<AuthUser> signIn({
-    required String phone,
-    required String password,
-  }) async {
-    final response = await _remoteDataSource.signIn(
-      phone: phone,
-      password: password,
-    );
+  Future<AuthUser> signIn({required String phone, required String password}) async {
+    final response = await _remoteDataSource.signIn(phone: phone, password: password);
 
     final user = response.user;
 
     if (user == null) {
-      throw StateError(
-        'Login completed without returning a user.',
-      );
+      throw StateError('Login completed without returning a user.');
     }
 
-    return AuthUserModel
-        .fromSupabaseUser(user)
-        .toEntity();
+    return AuthUserModel.fromSupabaseUser(user).toEntity();
   }
 
   @override
-  Future<void> signInWithGoogle({
-    required String redirectTo,
-  }) {
-    return _remoteDataSource.signInWithGoogle(
-      redirectTo: redirectTo,
-    );
+  Future<void> signInWithGoogle({required String redirectTo}) {
+    return _remoteDataSource.signInWithGoogle(redirectTo: redirectTo);
   }
 
   @override
-  Future<void> updatePhone({
-    required String phone,
-  }) {
-    return _remoteDataSource.updatePhone(
-      phone: phone,
-    );
+  Future<void> signInWithApple({required String redirectTo}) {
+    return _remoteDataSource.signInWithApple(redirectTo: redirectTo);
   }
 
   @override
-  Future<AuthUser> verifyPhoneChangeOtp({
-    required String phone,
-    required String token,
-  }) async {
-    final response =
-        await _remoteDataSource.verifyPhoneChangeOtp(
-      phone: phone,
-      token: token,
-    );
+  Future<void> updatePhone({required String phone}) {
+    return _remoteDataSource.updatePhone(phone: phone);
+  }
+
+  @override
+  Future<AuthUser> verifyPhoneChangeOtp({required String phone, required String token}) async {
+    final response = await _remoteDataSource.verifyPhoneChangeOtp(phone: phone, token: token);
 
     final user = response.user;
 
     if (user == null) {
-      throw StateError(
-        'Phone change OTP verification completed without returning a user.',
-      );
+      throw StateError('Phone change OTP verification completed without returning a user.');
     }
 
-    return AuthUserModel
-        .fromSupabaseUser(user)
-        .toEntity();
+    return AuthUserModel.fromSupabaseUser(user).toEntity();
   }
 
   @override

@@ -1,3 +1,4 @@
+
 import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import 'package:patch_bro/core/widgets/app_primary_button.dart';
 import 'package:patch_bro/core/widgets/app_text_field.dart';
 import 'package:patch_bro/core/widgets/auth_scaffold.dart';
 
+import 'package:patch_bro/features/auth/domain/entities/auth_user.dart';
 import 'package:patch_bro/features/auth/presentation/models/otp_verification_args.dart';
 import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
 
@@ -24,10 +26,12 @@ class ProfileDetailsPage extends ConsumerStatefulWidget {
   const ProfileDetailsPage({super.key});
 
   @override
-  ConsumerState<ProfileDetailsPage> createState() => _ProfileDetailsPageState();
+  ConsumerState<ProfileDetailsPage> createState() =>
+      _ProfileDetailsPageState();
 }
 
-class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
+class _ProfileDetailsPageState
+    extends ConsumerState<ProfileDetailsPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
@@ -39,6 +43,8 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
   final _stateController = TextEditingController();
 
   ProfileLocation? _selectedLocation;
+
+  AuthProviderType _authProvider = AuthProviderType.unknown;
 
   bool _isPhoneLocked = false;
   bool _isEmailLocked = false;
@@ -56,41 +62,61 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-
+      if (!mounted) return;
       _initializeFromAuthUser();
     });
   }
 
   void _initializeFromAuthUser() {
-    if (_isInitialized) {
-      return;
-    }
+    if (_isInitialized) return;
 
     final user = ref.read(currentUserProvider);
-    log("it is user: ${user?.toString()}");
-    log("it is user: ${user?.email}");
 
-    if (user == null) {
-      return;
-    }
+    if (user == null) return;
 
-    final email = user.email?.trim() ?? '';
-    final phone = user.phone?.trim() ?? '';
+    _authProvider = user.provider;
 
-    if (email.isNotEmpty) {
-      _emailController.text = email;
-      _isEmailLocked = true;
-    }
+    switch (user.provider) {
+      case AuthProviderType.phone:
+        // Phone/password account:
+        // Auth phone is locked; PatchBro contact email is editable.
+        _isPhoneLocked = true;
+        _isEmailLocked = false;
 
-    if (phone.isNotEmpty) {
-      _mobileController.text = phone;
-      _isPhoneLocked = true;
+        _mobileController.text = user.phone?.trim() ?? '';
+        _emailController.text = user.contactEmail?.trim() ?? '';
+        break;
+
+      case AuthProviderType.google:
+      case AuthProviderType.apple:
+        // Social account:
+        // Provider identity email is locked.
+        // Mobile number must be verified through OTP.
+        _isEmailLocked = true;
+        _isPhoneLocked = false;
+
+        _emailController.text = user.email?.trim() ?? '';
+        _mobileController.text = user.phone?.trim() ?? '';
+        break;
+
+      case AuthProviderType.unknown:
+        // Do not guess the authentication method.
+        // Keep both fields editable until provider metadata is resolved.
+        _isEmailLocked = false;
+        _isPhoneLocked = false;
+
+        _emailController.text =
+            user.contactEmail?.trim().isNotEmpty == true
+                ? user.contactEmail!.trim()
+                : user.email?.trim() ?? '';
+
+        _mobileController.text = user.phone?.trim() ?? '';
+        break;
     }
 
     _isInitialized = true;
+
+    log('Profile setup provider: ${user.provider}');
 
     if (mounted) {
       setState(() {});
@@ -111,16 +137,18 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
   }
 
   Future<void> _continue() async {
-    if (_isSubmitting || ref.read(authControllerProvider).isLoading) {
+    if (_isSubmitting ||
+        ref.read(authControllerProvider).isLoading) {
       return;
     }
 
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
 
     if (_selectedLocation == null) {
-      AppSnackbar.error(context, 'Please select your location.');
+      AppSnackbar.error(
+        context,
+        'Please select your location.',
+      );
       return;
     }
 
@@ -137,6 +165,7 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
 
     final profileData = ProfileData(
       name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
       phone: normalizedPhone,
       address1: _address1Controller.text.trim(),
       address2: _address2Controller.text.trim(),
@@ -147,28 +176,27 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
     );
 
     try {
-      // GOOGLE USER WITHOUT VERIFIED PHONE
-
+      // Social accounts must verify their mobile number using OTP.
       if (!_isPhoneLocked) {
-        await ref.read(authControllerProvider.notifier).updatePhone(phone: normalizedPhone);
+        await ref
+            .read(authControllerProvider.notifier)
+            .updatePhone(phone: normalizedPhone);
 
-        if (!mounted) {
-          return;
-        }
+        if (!mounted) return;
 
         context.push(
           '/otp',
-          extra: OtpVerificationArgs.phoneChange(phone: normalizedPhone, profileData: profileData),
+          extra: OtpVerificationArgs.phoneChange(
+            phone: normalizedPhone,
+            profileData: profileData,
+          ),
         );
 
         return;
       }
 
-      // EXISTING VERIFIED PHONE
-
-      await ref
-          .read(profileRepositoryProvider)
-          .saveProfile(
+      // Phone/password account: phone is already verified.
+      await ref.read(profileRepositoryProvider).saveProfile(
             name: profileData.name,
             phone: profileData.phone,
             address1: profileData.address1,
@@ -181,17 +209,26 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
             isWorker: profileData.isWorker,
           );
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
-      context.go(config.isWorker ? '/worker/profile/setup' : '/employer/home');
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
+      context.go(
+        config.isWorker
+            ? '/worker/profile/setup'
+            : '/employer/home',
+      );
+    } catch (error, stackTrace) {
+      log(
+        'Profile setup failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
 
-      AppSnackbar.error(context, 'Failed to continue: $error');
+      if (!mounted) return;
+
+      AppSnackbar.error(
+        context,
+        'Failed to continue: $error',
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -205,7 +242,11 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
 
-    final authIsLoading = ref.watch(authControllerProvider.select((state) => state.isLoading));
+    final authIsLoading = ref.watch(
+      authControllerProvider.select(
+        (state) => state.isLoading,
+      ),
+    );
 
     final isLoading = _isSubmitting || authIsLoading;
 
@@ -219,19 +260,22 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
             children: [
               Text(
                 'Complete Profile',
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: primaryColor,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineLarge
+                    ?.copyWith(
+                      color: primaryColor,
+                      fontWeight: FontWeight.w800,
+                    ),
               ),
-
               const SizedBox(height: 8),
-
               const Text(
                 'Please provide your details to continue.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 17),
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 17,
+                ),
               ),
-
               const SizedBox(height: 32),
 
               // NAME
@@ -242,7 +286,6 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
                 textInputAction: TextInputAction.next,
                 validator: Validators.required,
               ),
-
               const SizedBox(height: 18),
 
               // EMAIL
@@ -255,7 +298,6 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
                 isReadOnly: _isEmailLocked,
                 validator: Validators.required,
               ),
-
               const SizedBox(height: 18),
 
               // MOBILE
@@ -268,7 +310,6 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
                 isReadOnly: _isPhoneLocked,
                 validator: Validators.required,
               ),
-
               const SizedBox(height: 18),
 
               // ADDRESS 1
@@ -279,7 +320,6 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
                 textInputAction: TextInputAction.next,
                 validator: Validators.required,
               ),
-
               const SizedBox(height: 18),
 
               // ADDRESS 2
@@ -289,7 +329,6 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
                 icon: Icons.location_on_outlined,
                 textInputAction: TextInputAction.next,
               ),
-
               const SizedBox(height: 18),
 
               // PIN CODE
@@ -301,7 +340,6 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
                 textInputAction: TextInputAction.next,
                 validator: Validators.required,
               ),
-
               const SizedBox(height: 18),
 
               // STATE
@@ -312,7 +350,6 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
                 textInputAction: TextInputAction.done,
                 validator: Validators.required,
               ),
-
               const SizedBox(height: 28),
 
               // LOCATION
@@ -324,7 +361,6 @@ class _ProfileDetailsPageState extends ConsumerState<ProfileDetailsPage> {
                   });
                 },
               ),
-
               const SizedBox(height: 30),
 
               // CONTINUE

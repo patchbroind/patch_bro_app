@@ -7,21 +7,37 @@ class AuthUserModel {
     required this.id,
     this.phone,
     this.email,
+    this.contactEmail,
+    this.provider = AuthProviderType.unknown,
   });
 
   final String id;
   final String? phone;
   final String? email;
+  final String? contactEmail;
+  final AuthProviderType provider;
 
   factory AuthUserModel.fromSupabaseUser(User user) {
-    final metadata = user.userMetadata;
+    final appProvider = user.appMetadata['provider']?.toString().toLowerCase();
 
-    final metadataEmail = metadata?['email'] as String?;
+    // Supabase's app_metadata is the primary source for the
+    // account's original provider. Do not use user-editable metadata
+    // to decide which fields are locked.
+    final provider = switch (appProvider) {
+      'phone' => AuthProviderType.phone,
+      'google' => AuthProviderType.google,
+      'apple' => AuthProviderType.apple,
+      _ => AuthProviderType.unknown,
+    };
+
+    final metadataEmail = user.userMetadata?['email']?.toString();
 
     return AuthUserModel(
       id: user.id,
       phone: user.phone,
-      email: user.email ?? metadataEmail,
+      email: user.email,
+      contactEmail: provider == AuthProviderType.phone ? metadataEmail : null,
+      provider: provider,
     );
   }
 
@@ -30,6 +46,8 @@ class AuthUserModel {
       id: id,
       phone: phone,
       email: email,
+      contactEmail: contactEmail,
+      provider: provider,
     );
   }
 }

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
-import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
 import 'package:patch_bro/features/worker/location/presentation/providers/work_location_providers.dart';
 
 import '../providers/worker_aadhaar_providers.dart';

@@ -12,45 +12,25 @@ abstract interface class AuthRepository {
     required String appFlavor,
   });
 
-  Future<AuthUser> verifyOtp({
-    required String phone,
-    required String token,
-  });
+  Future<AuthUser> verifyOtp({required String phone, required String token});
 
-  Future<void> resendOtp({
-    required String phone,
-  });
+  Future<void> resendOtp({required String phone});
 
-  Future<void> sendPasswordResetOtp({
-    required String phone,
-  });
+  Future<void> sendPasswordResetOtp({required String phone});
 
-  Future<AuthUser> verifyPasswordResetOtp({
-    required String phone,
-    required String token,
-  });
+  Future<AuthUser> verifyPasswordResetOtp({required String phone, required String token});
 
-  Future<void> updatePassword({
-    required String password,
-  });
+  Future<void> updatePassword({required String password});
 
-  Future<AuthUser> signIn({
-    required String phone,
-    required String password,
-  });
+  Future<AuthUser> signIn({required String phone, required String password});
 
-  Future<void> signInWithGoogle({
-    required String redirectTo,
-  });
+  Future<void> signInWithGoogle({required String redirectTo});
 
-  Future<void> updatePhone({
-    required String phone,
-  });
+  Future<void> signInWithApple({required String redirectTo});
 
-  Future<AuthUser> verifyPhoneChangeOtp({
-    required String phone,
-    required String token,
-  });
+  Future<void> updatePhone({required String phone});
+
+  Future<AuthUser> verifyPhoneChangeOtp({required String phone, required String token});
 
   Future<void> signOut();
 }

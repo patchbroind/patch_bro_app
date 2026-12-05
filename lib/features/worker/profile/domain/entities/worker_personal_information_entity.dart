@@ -14,6 +14,7 @@ class WorkerPersonalInformationEntity {
     required this.state,
     required this.locationAddress,
     this.location,
+    this.email = ''
   });
 
   final String name;
@@ -24,6 +25,7 @@ class WorkerPersonalInformationEntity {
   final String state;
   final String locationAddress;
   final ProfileLocation? location;
+  final String email;
 
   factory WorkerPersonalInformationEntity.fromMap(
     Map<String, dynamic> map,
@@ -46,6 +48,7 @@ class WorkerPersonalInformationEntity {
       state: map['state']?.toString() ?? '',
       locationAddress: locationAddress,
       location: parsedLocation,
+      email: map['email']?.toString() ?? '',
     );
   }
 
@@ -188,8 +191,8 @@ class WorkerPersonalInformationEntity {
       final geometryType = header.getUint32(1, endian);
 
       // EWKB flags.
-      const hasZFlag = 0x80000000;
-      const hasMFlag = 0x40000000;
+      // const hasZFlag = 0x80000000;
+      // const hasMFlag = 0x40000000;
       const hasSridFlag = 0x20000000;
 
       final hasSrid = (geometryType & hasSridFlag) != 0;
