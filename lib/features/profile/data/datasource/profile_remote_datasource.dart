@@ -47,25 +47,81 @@ class ProfileRemoteDataSource {
   // GET CURRENT PROFILE
   // ================================================================
 
-  Future<Map<String, dynamic>?> getCurrentProfile() async {
-    final response = await _apiClient.get(
-      ApiEndpoints.profile,
-    );
+  // Future<Map<String, dynamic>?> getCurrentProfile() async {
+  //   final response = await _apiClient.get(
+  //     ApiEndpoints.profile,
+  //   );
 
-    final responseData = response.data;
+    
 
-    if (responseData is! Map) {
-      return null;
-    }
+  //   final responseData = response.data;
 
-    final data = responseData['data'];
+  //   if (responseData is! Map) {
+  //     return null;
+  //   }
 
-    if (data is! Map) {
-      return null;
-    }
+  //   final data = responseData['data'];
 
-    return Map<String, dynamic>.from(data);
+  //   if (data is! Map) {
+  //     return null;
+  //   }
+
+  //   return Map<String, dynamic>.from(data);
+  // }
+
+
+
+Future<Map<String, dynamic>?> getCurrentProfile() async {
+  final response = await _apiClient.get(
+    ApiEndpoints.profile,
+  );
+
+  final responseData = response.data;
+
+  if (responseData is! Map) {
+    log('PROFILE DEBUG: Response data is not a Map');
+    log('Response: $responseData');
+    return null;
   }
+
+  final data = responseData['data'];
+
+  if (data is! Map) {
+    log('PROFILE DEBUG: Profile data is not a Map');
+    log('Data: $data');
+    return null;
+  }
+
+  final profileData = Map<String, dynamic>.from(data);
+
+  // ============================================================
+  // PROFILE LOCATION DEBUG
+  // ============================================================
+
+  log('========== PROFILE LOCATION DEBUG ==========');
+
+  log('Full profile response: $profileData');
+
+  log('Raw location: ${profileData['location']}');
+
+  log(
+    'Location type: '
+    '${profileData['location']?.runtimeType}',
+  );
+
+  log(
+    'Location address: '
+    '${profileData['location_address']}',
+  );
+
+  log('Latitude: ${profileData['latitude']}');
+
+  log('Longitude: ${profileData['longitude']}');
+
+  log('============================================');
+
+  return profileData;
+}
 
   // ================================================================
   // UPDATE PROFILE LOCATION

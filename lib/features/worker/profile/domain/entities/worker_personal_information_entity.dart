@@ -1,4 +1,6 @@
+
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
 
@@ -23,12 +25,17 @@ class WorkerPersonalInformationEntity {
   final String locationAddress;
   final ProfileLocation? location;
 
-  factory WorkerPersonalInformationEntity.fromMap(Map<String, dynamic> map) {
-    final locationAddress = map['location_address']?.toString() ?? '';
+  factory WorkerPersonalInformationEntity.fromMap(
+    Map<String, dynamic> map,
+  ) {
+    final locationAddress =
+        map['location_address']?.toString() ?? '';
 
-    final locationData = map['location'];
-
-    final parsedLocation = _parseLocation(locationData, map: map, address: locationAddress);
+    final parsedLocation = _parseLocation(
+      map['location'],
+      map: map,
+      address: locationAddress,
+    );
 
     return WorkerPersonalInformationEntity(
       name: map['name']?.toString() ?? '',
@@ -50,10 +57,22 @@ class WorkerPersonalInformationEntity {
     dynamic parsed = value;
 
     try {
-      // Handle JSON stored as a string.
       if (parsed is String) {
         final trimmed = parsed.trim();
 
+        // Handle PostGIS EWKB hexadecimal representation.
+        final ewkbLocation = _parseEwkbPoint(trimmed);
+
+        if (ewkbLocation != null) {
+          return _buildLocation(
+            latitude: ewkbLocation.latitude,
+            longitude: ewkbLocation.longitude,
+            address: address,
+            map: map,
+          );
+        }
+
+        // Handle JSON stored as a string.
         if (trimmed.startsWith('{')) {
           parsed = jsonDecode(trimmed);
         } else {
@@ -93,7 +112,9 @@ class WorkerPersonalInformationEntity {
 
         final result = _buildLocation(
           latitude: parsed['latitude'] ?? parsed['lat'],
-          longitude: parsed['longitude'] ?? parsed['lng'] ?? parsed['lon'],
+          longitude: parsed['longitude'] ??
+              parsed['lng'] ??
+              parsed['lon'],
           address: address,
           map: map,
           locationData: Map<String, dynamic>.from(parsed),
@@ -102,18 +123,134 @@ class WorkerPersonalInformationEntity {
         if (result != null) return result;
       }
     } catch (_) {
-      // Try the separate latitude and longitude fields below.
+      // Try separate latitude and longitude fields below.
     }
 
-    // IMPORTANT:
-    // Profile API saves latitude and longitude as separate fields.
-    // The old implementation did not read these fields.
+    // Fallback for APIs returning separate coordinate fields.
     return _buildLocation(
-      latitude: map['latitude'] ?? map['location_latitude'] ?? map['work_location_latitude'],
-      longitude: map['longitude'] ?? map['location_longitude'] ?? map['work_location_longitude'],
+      latitude: map['latitude'] ??
+          map['location_latitude'] ??
+          map['work_location_latitude'],
+      longitude: map['longitude'] ??
+          map['location_longitude'] ??
+          map['work_location_longitude'],
       address: address,
       map: map,
     );
+  }
+
+  /// Parses a PostGIS EWKB hexadecimal POINT.
+  ///
+  /// Supports little-endian and big-endian EWKB.
+  /// Coordinates are returned as:
+  /// X = longitude
+  /// Y = latitude
+  static _EwkbPoint? _parseEwkbPoint(String value) {
+    try {
+      final hex = value.startsWith(r'\x')
+          ? value.substring(2)
+          : value;
+
+      // EWKB hex must contain complete bytes.
+      if (hex.isEmpty ||
+          hex.length.isOdd ||
+          !RegExp(r'^[0-9a-fA-F]+$').hasMatch(hex)) {
+        return null;
+      }
+
+      final bytes = Uint8List.fromList(
+        List<int>.generate(
+          hex.length ~/ 2,
+          (index) => int.parse(
+            hex.substring(index * 2, index * 2 + 2),
+            radix: 16,
+          ),
+        ),
+      );
+
+      if (bytes.length < 21) return null;
+
+      // Byte order:
+      // 0 = Big Endian
+      // 1 = Little Endian
+      final byteOrder = bytes[0];
+
+      if (byteOrder != 0 && byteOrder != 1) {
+        return null;
+      }
+
+      final endian = byteOrder == 1
+          ? Endian.little
+          : Endian.big;
+
+      final header = ByteData.sublistView(bytes);
+
+      final geometryType = header.getUint32(1, endian);
+
+      // EWKB flags.
+      const hasZFlag = 0x80000000;
+      const hasMFlag = 0x40000000;
+      const hasSridFlag = 0x20000000;
+
+      final hasSrid = (geometryType & hasSridFlag) != 0;
+
+      // Remove EWKB flags to obtain the geometry type.
+      final baseType = geometryType & 0x0FFFFFFF;
+
+      // We only expect a POINT geometry.
+      if (baseType != 1) return null;
+
+      // Standard EWKB header is 5 bytes.
+      // If SRID is present, it occupies another 4 bytes.
+      var coordinateOffset = 5;
+
+      if (hasSrid) {
+        final srid = header.getUint32(
+          coordinateOffset,
+          endian,
+        );
+
+        coordinateOffset += 4;
+
+        // Your profile uses WGS 84.
+        if (srid != 4326) return null;
+      }
+
+      // First two coordinates are always X and Y.
+      final requiredLength = coordinateOffset + 16;
+
+      if (bytes.length < requiredLength) {
+        return null;
+      }
+
+      final longitude = header.getFloat64(
+        coordinateOffset,
+        endian,
+      );
+
+      final latitude = header.getFloat64(
+        coordinateOffset + 8,
+        endian,
+      );
+
+      if (!longitude.isFinite || !latitude.isFinite) {
+        return null;
+      }
+
+      if (latitude < -90 ||
+          latitude > 90 ||
+          longitude < -180 ||
+          longitude > 180) {
+        return null;
+      }
+
+      return _EwkbPoint(
+        latitude: latitude,
+        longitude: longitude,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   static ProfileLocation? _buildLocation({
@@ -128,7 +265,10 @@ class WorkerPersonalInformationEntity {
 
     if (lat == null || lng == null) return null;
 
-    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    if (lat < -90 ||
+        lat > 90 ||
+        lng < -180 ||
+        lng > 180) {
       return null;
     }
 
@@ -137,25 +277,42 @@ class WorkerPersonalInformationEntity {
     return ProfileLocation(
       latitude: lat,
       longitude: lng,
-      address:
-          _firstNonEmpty([data['formatted_address'], data['address'], address]) ??
+      address: _firstNonEmpty([
+            data['formatted_address'],
+            data['address'],
+            address,
+          ]) ??
           'Selected location',
-      city: _firstNonEmpty([data['city'], data['place_name'], data['locality'], data['town']]),
-      district: _firstNonEmpty([data['district'], data['county']]),
+      city: _firstNonEmpty([
+        data['city'],
+        data['place_name'],
+        data['locality'],
+        data['town'],
+      ]),
+      district: _firstNonEmpty([
+        data['district'],
+        data['county'],
+      ]),
       state: _firstNonEmpty([
         data['location_state'],
         data['state_name'],
         map['location_state'],
         map['location_state_name'],
       ]),
-      postCode: _firstNonEmpty([data['postcode'], data['postal_code'], map['location_postcode']]),
+      postCode: _firstNonEmpty([
+        data['postcode'],
+        data['postal_code'],
+        map['location_postcode'],
+      ]),
     );
   }
 
   static double? _toDouble(dynamic value) {
     if (value == null) return null;
 
-    if (value is num) return value.toDouble();
+    if (value is num) {
+      return value.toDouble();
+    }
 
     return double.tryParse(value.toString());
   }
@@ -171,4 +328,14 @@ class WorkerPersonalInformationEntity {
 
     return null;
   }
+}
+
+class _EwkbPoint {
+  const _EwkbPoint({
+    required this.latitude,
+    required this.longitude,
+  });
+
+  final double latitude;
+  final double longitude;
 }

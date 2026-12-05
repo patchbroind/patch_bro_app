@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,9 +45,7 @@ class _WorkerEditPersonalInformationPageState
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref
-            .read(workerPersonalInformationControllerProvider.notifier)
-            .loadProfile();
+        ref.read(workerPersonalInformationControllerProvider.notifier).loadProfile();
       }
     });
   }
@@ -56,8 +53,7 @@ class _WorkerEditPersonalInformationPageState
   void _populateFields() {
     if (_initialized) return;
 
-    final profile =
-        ref.read(workerPersonalInformationControllerProvider).profile;
+    final profile = ref.read(workerPersonalInformationControllerProvider).profile;
 
     if (profile == null) return;
 
@@ -66,9 +62,7 @@ class _WorkerEditPersonalInformationPageState
     _nameController.text = profile.name;
     _phoneController.text = profile.phone;
 
-    _initialEmail = user?.email?.trim()==null || user?.email?.trim()==''
-        ? 'fdfsd@gmail.com'
-        : user!.email!.trim();
+    _initialEmail = user?.email?.trim() ?? '';
     _emailController.text = _initialEmail;
 
     _address1Controller.text = profile.address1;
@@ -86,9 +80,7 @@ class _WorkerEditPersonalInformationPageState
 
     // Email is optional for accounts created with phone only.
     if (email.isEmpty) {
-      return _initialEmail.isEmpty
-          ? null
-          : 'Email address is required';
+      return _initialEmail.isEmpty ? null : 'Email address is required';
     }
 
     return Validators.email(email);
@@ -119,9 +111,7 @@ class _WorkerEditPersonalInformationPageState
         _isUpdatingEmail = true;
       });
 
-      await ref.read(supabaseClientProvider).auth.updateUser(
-        UserAttributes(email: newEmail),
-      );
+      await ref.read(supabaseClientProvider).auth.updateUser(UserAttributes(email: newEmail));
 
       return true;
     } finally {
@@ -137,10 +127,7 @@ class _WorkerEditPersonalInformationPageState
     if (!_formKey.currentState!.validate()) return;
 
     if (_location == null) {
-      AppSnackbar.error(
-        context,
-        'Please select your location before saving.',
-      );
+      AppSnackbar.error(context, 'Please select your location before saving.');
       return;
     }
 
@@ -154,10 +141,7 @@ class _WorkerEditPersonalInformationPageState
     } catch (error) {
       if (!mounted) return;
 
-      AppSnackbar.error(
-        context,
-        'Unable to update email: $error',
-      );
+      AppSnackbar.error(context, 'Unable to update email: $error');
       return;
     }
 
@@ -184,22 +168,14 @@ class _WorkerEditPersonalInformationPageState
           'Profile updated. Please verify your new email address using the link sent to it.',
         );
       } else {
-        AppSnackbar.success(
-          context,
-          'Personal information updated successfully.',
-        );
+        AppSnackbar.success(context, 'Personal information updated successfully.');
       }
 
       context.pop();
     } else {
-      final error = ref
-          .read(workerPersonalInformationControllerProvider)
-          .errorMessage;
+      final error = ref.read(workerPersonalInformationControllerProvider).errorMessage;
 
-      AppSnackbar.error(
-        context,
-        error ?? 'Unable to update personal information.',
-      );
+      AppSnackbar.error(context, error ?? 'Unable to update personal information.');
     }
   }
 
@@ -211,11 +187,7 @@ class _WorkerEditPersonalInformationPageState
 
     if (state.isLoading && state.profile == null) {
       return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(
-            color: WorkerColors.primary,
-          ),
-        ),
+        body: Center(child: CircularProgressIndicator(color: WorkerColors.primary)),
       );
     }
 
@@ -248,8 +220,7 @@ class _WorkerEditPersonalInformationPageState
                 hintText: 'Full Name',
                 icon: Icons.person_outline,
                 textInputAction: TextInputAction.next,
-                validator: (value) =>
-                    Validators.required(value, fieldName: 'Name'),
+                validator: (value) => Validators.required(value, fieldName: 'Name'),
               ),
               const SizedBox(height: 15),
 
@@ -276,10 +247,7 @@ class _WorkerEditPersonalInformationPageState
                 const SizedBox(height: 7),
                 const Text(
                   'Changing your email requires verification. Your new email will be activated after confirmation.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: WorkerColors.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 11, color: WorkerColors.textSecondary),
                 ),
               ],
 
@@ -300,8 +268,7 @@ class _WorkerEditPersonalInformationPageState
                 hintText: 'Address Line 1',
                 icon: Icons.home_outlined,
                 textInputAction: TextInputAction.next,
-                validator: (value) =>
-                    Validators.required(value, fieldName: 'Address'),
+                validator: (value) => Validators.required(value, fieldName: 'Address'),
               ),
               const SizedBox(height: 15),
 
@@ -328,8 +295,7 @@ class _WorkerEditPersonalInformationPageState
                 hintText: 'State',
                 icon: Icons.map_outlined,
                 textInputAction: TextInputAction.done,
-                validator: (value) =>
-                    Validators.required(value, fieldName: 'State'),
+                validator: (value) => Validators.required(value, fieldName: 'State'),
               ),
               const SizedBox(height: 25),
 
@@ -349,9 +315,7 @@ class _WorkerEditPersonalInformationPageState
                 label: 'Save Changes',
                 backgroundColor: WorkerColors.primary,
                 isLoading: state.isSaving || _isUpdatingEmail,
-                onPressed: state.isSaving || _isUpdatingEmail
-                    ? null
-                    : _save,
+                onPressed: state.isSaving || _isUpdatingEmail ? null : _save,
               ),
             ],
           ),
