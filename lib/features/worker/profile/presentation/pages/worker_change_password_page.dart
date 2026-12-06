@@ -26,7 +26,7 @@ class _WorkerChangePasswordPageState
   final _confirmPasswordController = TextEditingController();
 
   bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
+  final bool _obscureConfirmPassword = true;
 
   @override
   void dispose() {

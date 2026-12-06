@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
@@ -13,10 +13,7 @@ import 'package:patch_bro/features/profile/presentation/providers/profile_provid
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class OtpPage extends ConsumerStatefulWidget {
-  const OtpPage({
-    super.key,
-    required this.request,
-  });
+  const OtpPage({super.key, required this.request});
 
   final OtpVerificationArgs request;
 
@@ -47,26 +44,20 @@ class _OtpPageState extends ConsumerState<OtpPage> {
   // ---------------------------------------------------------------------------
 
   Future<void> _verifyOtp() async {
-    if (ref.read(authControllerProvider).isLoading ||
-        _isResending) {
+    if (ref.read(authControllerProvider).isLoading || _isResending) {
       return;
     }
 
     final token = _otpController.text.trim();
 
     if (token.length != 6) {
-      AppSnackbar.error(
-        context,
-        'Please enter the 6-digit verification code.',
-      );
+      AppSnackbar.error(context, 'Please enter the 6-digit verification code.');
       return;
     }
 
     FocusScope.of(context).unfocus();
 
-    final controller = ref.read(
-      authControllerProvider.notifier,
-    );
+    final controller = ref.read(authControllerProvider.notifier);
 
     try {
       switch (widget.request.type) {
@@ -75,10 +66,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         // ==========================================================
 
         case OtpVerificationType.passwordReset:
-          await controller.verifyPasswordResetOtp(
-            phone: widget.request.phone,
-            token: token,
-          );
+          await controller.verifyPasswordResetOtp(phone: widget.request.phone, token: token);
 
           if (!mounted) {
             return;
@@ -92,23 +80,16 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         // ==========================================================
 
         case OtpVerificationType.phoneChange:
-          await controller.verifyPhoneChangeOtp(
-            phone: widget.request.phone,
-            token: token,
-          );
+          await controller.verifyPhoneChangeOtp(phone: widget.request.phone, token: token);
 
           if (!mounted) {
             return;
           }
 
-          final profileData =
-              widget.request.profileData;
+          final profileData = widget.request.profileData;
 
           if (profileData == null) {
-            AppSnackbar.error(
-              context,
-              'Profile information is missing. Please try again.',
-            );
+            AppSnackbar.error(context, 'Profile information is missing. Please try again.');
             return;
           }
 
@@ -116,31 +97,23 @@ class _OtpPageState extends ConsumerState<OtpPage> {
               .read(profileRepositoryProvider)
               .saveProfile(
                 name: profileData.name,
-                email: profileData.email,
+                email: profileData.contactEmail,
                 phone: profileData.phone,
                 address1: profileData.address1,
                 address2: profileData.address2,
                 pinCode: profileData.pinCode,
                 state: profileData.state,
-                latitude:
-                    profileData.location.latitude,
-                longitude:
-                    profileData.location.longitude,
-                locationAddress:
-                    profileData.location.address,
-                isWorker:
-                    profileData.isWorker,
+                latitude: profileData.location.latitude,
+                longitude: profileData.location.longitude,
+                locationAddress: profileData.location.address,
+                isWorker: profileData.isWorker,
               );
 
           if (!mounted) {
             return;
           }
 
-          context.go(
-            profileData.isWorker
-                ? '/worker/home'
-                : '/employer/home',
-          );
+          context.go(profileData.isWorker ? '/worker/home' : '/employer/home');
 
           return;
 
@@ -149,10 +122,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         // ==========================================================
 
         case OtpVerificationType.signup:
-          await controller.verifyOtp(
-            phone: widget.request.phone,
-            token: token,
-          );
+          await controller.verifyOtp(phone: widget.request.phone, token: token);
 
           if (!mounted) {
             return;
@@ -166,19 +136,13 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         return;
       }
 
-      AppSnackbar.error(
-        context,
-        error.message,
-      );
+      AppSnackbar.error(context, error.message);
     } catch (error) {
       if (!mounted) {
         return;
       }
 
-      AppSnackbar.error(
-        context,
-        'Unable to verify the OTP. Please try again.',
-      );
+      AppSnackbar.error(context, 'Unable to verify the OTP. Please try again.');
     }
   }
 
@@ -187,8 +151,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
   // ---------------------------------------------------------------------------
 
   Future<void> _resendOtp() async {
-    if (_isResending ||
-        ref.read(authControllerProvider).isLoading) {
+    if (_isResending || ref.read(authControllerProvider).isLoading) {
       return;
     }
 
@@ -196,20 +159,13 @@ class _OtpPageState extends ConsumerState<OtpPage> {
       _isResending = true;
     });
 
-    final controller = ref.read(
-      authControllerProvider.notifier,
-    );
+    final controller = ref.read(authControllerProvider.notifier);
 
     try {
-      if (widget.request.type ==
-          OtpVerificationType.passwordReset) {
-        await controller.sendPasswordResetOtp(
-          phone: widget.request.phone,
-        );
+      if (widget.request.type == OtpVerificationType.passwordReset) {
+        await controller.sendPasswordResetOtp(phone: widget.request.phone);
       } else {
-        await controller.resendOtp(
-          phone: widget.request.phone,
-        );
+        await controller.resendOtp(phone: widget.request.phone);
       }
 
       if (!mounted) {
@@ -218,28 +174,19 @@ class _OtpPageState extends ConsumerState<OtpPage> {
 
       _otpController.clear();
 
-      AppSnackbar.success(
-        context,
-        'A new OTP has been sent.',
-      );
+      AppSnackbar.success(context, 'A new OTP has been sent.');
     } on AuthException catch (error) {
       if (!mounted) {
         return;
       }
 
-      AppSnackbar.error(
-        context,
-        error.message,
-      );
+      AppSnackbar.error(context, error.message);
     } catch (_) {
       if (!mounted) {
         return;
       }
 
-      AppSnackbar.error(
-        context,
-        'Unable to resend OTP. Please try again.',
-      );
+      AppSnackbar.error(context, 'Unable to resend OTP. Please try again.');
     } finally {
       if (mounted) {
         setState(() {
@@ -255,54 +202,34 @@ class _OtpPageState extends ConsumerState<OtpPage> {
 
   @override
   Widget build(BuildContext context) {
-    final authIsLoading = ref.watch(
-      authControllerProvider.select(
-        (state) => state.isLoading,
-      ),
-    );
+    final authIsLoading = ref.watch(authControllerProvider.select((state) => state.isLoading));
 
-    final isLoading =
-        authIsLoading || _isResending;
+    final isLoading = authIsLoading || _isResending;
 
     final theme = Theme.of(context);
     final size = MediaQuery.sizeOf(context);
 
     return AuthScaffold(
-      appBar: AppBar(
-        title: const Text('Verification'),
-      ),
+      appBar: AppBar(title: const Text('Verification')),
       child: SafeArea(
         top: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              keyboardDismissBehavior:
-                  ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 12,
-              ),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 24,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight - 24),
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // --------------------------------------------------------
                     // OTP IMAGE
                     // --------------------------------------------------------
 
                     SizedBox(
-                      height: _imageHeight(
-                        size.height,
-                        size.width,
-                      ),
-                      child: Image.asset(
-                        'assets/images/otp_image.png',
-                        fit: BoxFit.contain,
-                      ),
+                      height: _imageHeight(size.height, size.width),
+                      child: Image.asset('assets/images/otp_image.png', fit: BoxFit.contain),
                     ),
 
                     const SizedBox(height: 4),
@@ -310,12 +237,10 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                     // --------------------------------------------------------
                     // TITLE
                     // --------------------------------------------------------
-
                     Text(
                       'Verification Code',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(
+                      style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.primary,
                       ),
@@ -326,20 +251,12 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                     // --------------------------------------------------------
                     // MESSAGE
                     // --------------------------------------------------------
-
                     Text(
                       _message,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         height: 1.45,
-                        color: theme
-                            .textTheme
-                            .bodyMedium
-                            ?.color
-                            ?.withValues(
-                              alpha: 0.7,
-                            ),
+                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
                       ),
                     ),
 
@@ -348,7 +265,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                     // --------------------------------------------------------
                     // OTP INPUT
                     // --------------------------------------------------------
-
                     OtpInput(
                       controller: _otpController,
                       length: 6,
@@ -365,12 +281,10 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                     // --------------------------------------------------------
                     // VERIFY BUTTON
                     // --------------------------------------------------------
-
                     AppPrimaryButton(
                       label: 'Verify',
                       isLoading: isLoading,
-                      onPressed:
-                          isLoading ? null : _verifyOtp,
+                      onPressed: isLoading ? null : _verifyOtp,
                     ),
 
                     const SizedBox(height: 24),
@@ -378,11 +292,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                     // --------------------------------------------------------
                     // RESEND
                     // --------------------------------------------------------
-
-                    OtpResendSection(
-                      onResend: _resendOtp,
-                      enabled: !isLoading,
-                    ),
+                    OtpResendSection(onResend: _resendOtp, enabled: !isLoading),
 
                     const SizedBox(height: 16),
                   ],
@@ -399,29 +309,17 @@ class _OtpPageState extends ConsumerState<OtpPage> {
   // RESPONSIVE IMAGE HEIGHT
   // ---------------------------------------------------------------------------
 
-  double _imageHeight(
-    double screenHeight,
-    double screenWidth,
-  ) {
+  double _imageHeight(double screenHeight, double screenWidth) {
     final calculated = screenWidth * 0.60;
 
     if (screenHeight < 700) {
-      return calculated.clamp(
-        145.0,
-        185.0,
-      );
+      return calculated.clamp(145.0, 185.0);
     }
 
     if (screenHeight < 850) {
-      return calculated.clamp(
-        165.0,
-        215.0,
-      );
+      return calculated.clamp(165.0, 215.0);
     }
 
-    return calculated.clamp(
-      180.0,
-      240.0,
-    );
+    return calculated.clamp(180.0, 240.0);
   }
 }

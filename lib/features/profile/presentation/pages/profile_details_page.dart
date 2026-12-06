@@ -1,10 +1,9 @@
 
 import 'dart:developer';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/utils/phone_utils.dart';
@@ -12,7 +11,6 @@ import 'package:patch_bro/core/validators/validators.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
 import 'package:patch_bro/core/widgets/app_text_field.dart';
 import 'package:patch_bro/core/widgets/auth_scaffold.dart';
-
 import 'package:patch_bro/features/auth/domain/entities/auth_user.dart';
 import 'package:patch_bro/features/auth/presentation/models/otp_verification_args.dart';
 import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
@@ -44,10 +42,8 @@ class _ProfileDetailsPageState
 
   ProfileLocation? _selectedLocation;
 
-  AuthProviderType _authProvider = AuthProviderType.unknown;
-
-  bool _isPhoneLocked = false;
-  bool _isEmailLocked = false;
+  bool _isPhoneLocked = true;
+  bool _isEmailLocked = true;
   bool _isInitialized = false;
   bool _isSubmitting = false;
 
@@ -74,12 +70,11 @@ class _ProfileDetailsPageState
 
     if (user == null) return;
 
-    _authProvider = user.provider;
-
     switch (user.provider) {
       case AuthProviderType.phone:
         // Phone/password account:
-        // Auth phone is locked; PatchBro contact email is editable.
+        // Auth phone is locked.
+        // PatchBro contact email is editable.
         _isPhoneLocked = true;
         _isEmailLocked = false;
 
@@ -90,8 +85,8 @@ class _ProfileDetailsPageState
       case AuthProviderType.google:
       case AuthProviderType.apple:
         // Social account:
-        // Provider identity email is locked.
-        // Mobile number must be verified through OTP.
+        // Provider identity email is read-only.
+        // Phone must be verified through OTP.
         _isEmailLocked = true;
         _isPhoneLocked = false;
 
@@ -100,10 +95,10 @@ class _ProfileDetailsPageState
         break;
 
       case AuthProviderType.unknown:
-        // Do not guess the authentication method.
-        // Keep both fields editable until provider metadata is resolved.
-        _isEmailLocked = false;
-        _isPhoneLocked = false;
+        // Never guess the provider.
+        // Keep identity/contact fields read-only.
+        _isEmailLocked = true;
+        _isPhoneLocked = true;
 
         _emailController.text =
             user.contactEmail?.trim().isNotEmpty == true
@@ -152,6 +147,17 @@ class _ProfileDetailsPageState
       return;
     }
 
+    // Do not continue if the provider could not be identified.
+    final user = ref.read(currentUserProvider);
+
+    if (user == null || user.provider == AuthProviderType.unknown) {
+      AppSnackbar.error(
+        context,
+        'Unable to identify your login method. Please sign in again.',
+      );
+      return;
+    }
+
     setState(() {
       _isSubmitting = true;
     });
@@ -163,9 +169,19 @@ class _ProfileDetailsPageState
     final phone = _mobileController.text.trim();
     final normalizedPhone = normalizePhone(phone);
 
+    final displayedEmail = _emailController.text.trim();
+
+    // Only phone/password accounts can save this field as
+    // the PatchBro contact email.
+    final contactEmail =
+        user.provider == AuthProviderType.phone
+            ? displayedEmail
+            : null;
+
     final profileData = ProfileData(
       name: _nameController.text.trim(),
-      email: _emailController.text.trim(),
+      email: displayedEmail,
+      contactEmail: contactEmail,
       phone: normalizedPhone,
       address1: _address1Controller.text.trim(),
       address2: _address2Controller.text.trim(),
@@ -176,8 +192,9 @@ class _ProfileDetailsPageState
     );
 
     try {
-      // Social accounts must verify their mobile number using OTP.
-      if (!_isPhoneLocked) {
+      // Google/Apple accounts must verify their mobile number.
+      if (user.provider == AuthProviderType.google ||
+          user.provider == AuthProviderType.apple) {
         await ref
             .read(authControllerProvider.notifier)
             .updatePhone(phone: normalizedPhone);
@@ -196,9 +213,10 @@ class _ProfileDetailsPageState
       }
 
       // Phone/password account: phone is already verified.
+      // Save only the PatchBro contact email.
       await ref.read(profileRepositoryProvider).saveProfile(
             name: profileData.name,
-            email: profileData.email,
+            email: profileData.contactEmail,
             phone: profileData.phone,
             address1: profileData.address1,
             address2: profileData.address2,

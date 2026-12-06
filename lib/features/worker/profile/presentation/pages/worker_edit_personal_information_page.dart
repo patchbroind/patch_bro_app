@@ -1,3 +1,4 @@
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,9 +39,11 @@ class _WorkerEditPersonalInformationPageState
 
   ProfileLocation? _location;
 
-  bool _phoneLocked = false;
-  bool _emailLocked = false;
+  bool _phoneLocked = true;
+  bool _emailLocked = true;
   bool _initialized = false;
+
+  AuthProviderType _provider = AuthProviderType.unknown;
 
   @override
   void initState() {
@@ -65,25 +68,34 @@ class _WorkerEditPersonalInformationPageState
 
     final user = ref.read(currentUserProvider);
 
+    _provider = user?.provider ?? AuthProviderType.unknown;
+
     _nameController.text = profile.name;
     _phoneController.text = profile.phone;
-    _emailController.text = profile.email;
 
-    switch (user?.provider ?? AuthProviderType.unknown) {
+    switch (_provider) {
       case AuthProviderType.phone:
+        // Phone is the Supabase Auth identity.
+        // Email is the editable PatchBro contact email.
         _phoneLocked = true;
         _emailLocked = false;
+        _emailController.text = profile.email;
         break;
 
       case AuthProviderType.google:
       case AuthProviderType.apple:
+        // Email belongs to the social identity.
+        // Phone can be changed only after OTP verification.
         _phoneLocked = false;
         _emailLocked = true;
+        _emailController.text = user?.email ?? '';
         break;
 
       case AuthProviderType.unknown:
-        _phoneLocked = false;
-        _emailLocked = false;
+        // Do not allow changes until the provider is resolved.
+        _phoneLocked = true;
+        _emailLocked = true;
+        _emailController.text = profile.email;
         break;
     }
 
@@ -117,6 +129,14 @@ class _WorkerEditPersonalInformationPageState
   }
 
   Future<void> _save() async {
+    if (_provider == AuthProviderType.unknown) {
+      AppSnackbar.error(
+        context,
+        'Unable to identify your sign-in provider. Please sign in again.',
+      );
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) return;
 
     if (_location == null) {
@@ -130,13 +150,21 @@ class _WorkerEditPersonalInformationPageState
     FocusScope.of(context).unfocus();
 
     final user = ref.read(currentUserProvider);
-    final config = ref.read(appConfigProvider);
 
     final phone = normalizePhone(_phoneController.text);
+
+    final isPhoneProvider = _provider == AuthProviderType.phone;
+
+    // Only phone-based accounts can edit the PatchBro contact email.
+    // For Google/Apple, keep the existing contact email unchanged.
+    final contactEmail = isPhoneProvider
+        ? _emailController.text.trim()
+        : null;
 
     final profileData = ProfileData(
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
+      contactEmail: contactEmail,
       phone: phone,
       address1: _address1Controller.text.trim(),
       address2: _address2Controller.text.trim(),
@@ -146,15 +174,15 @@ class _WorkerEditPersonalInformationPageState
       isWorker: true,
     );
 
-    // Google and Apple accounts can update their phone number,
-    // but the new number must be verified before saving the profile.
-    if (!_phoneLocked) {
-      final currentPhone = user?.phone?.trim() ?? '';
-
+    // Google and Apple accounts can change their phone number,
+    // but the new number must be verified before saving.
+    if (!isPhoneProvider) {
       if (phone.isEmpty) {
         AppSnackbar.error(context, 'Please enter a phone number.');
         return;
       }
+
+      final currentPhone = normalizePhone(user?.phone ?? '');
 
       if (phone != currentPhone) {
         try {
@@ -173,7 +201,11 @@ class _WorkerEditPersonalInformationPageState
           );
         } catch (error) {
           if (!mounted) return;
-          AppSnackbar.error(context, 'Unable to update phone: $error');
+
+          AppSnackbar.error(
+            context,
+            'Unable to update phone: $error',
+          );
         }
 
         return;
@@ -184,7 +216,7 @@ class _WorkerEditPersonalInformationPageState
         .read(workerPersonalInformationControllerProvider.notifier)
         .saveProfile(
           name: profileData.name,
-          email: profileData.email,
+          email: profileData.contactEmail,
           phone: profileData.phone,
           address1: profileData.address1,
           address2: profileData.address2,

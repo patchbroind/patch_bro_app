@@ -51,13 +51,13 @@ class WorkerPersonalInformationController
 
   Future<bool> saveProfile({
     required String name,
-    required String phone,    required String address1,
+    required String phone,
+    required String address1,
     required String address2,
     required String pinCode,
     required String stateName,
     required ProfileLocation location,
-    String email = '',
-
+    String? email,
   }) async {
     if (state.isSaving) return false;
 
@@ -68,18 +68,18 @@ class WorkerPersonalInformationController
 
     try {
       await ref.read(profileRepositoryProvider).saveProfile(
-        name: name.trim(),
-        phone: phone.trim(),
-        address1: address1.trim(),
-        address2: address2.trim(),
-        email: email,
-        pinCode: pinCode.trim(),
-        state: stateName.trim(),
-        latitude: location.latitude,
-        longitude: location.longitude,
-        locationAddress: location.address,
-        isWorker: true,
-      );
+            name: name.trim(),
+            phone: phone.trim(),
+            address1: address1.trim(),
+            address2: address2.trim(),
+            email: email?.trim(),
+            pinCode: pinCode.trim(),
+            state: stateName.trim(),
+            latitude: location.latitude,
+            longitude: location.longitude,
+            locationAddress: location.address,
+            isWorker: true,
+          );
 
       final data = await ref
           .read(profileRepositoryProvider)
