@@ -48,12 +48,12 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
 
       final size = await image.length();
 
-      if (size == 0) {
+      if (size == 0 && mounted) {
         AppSnackbar.error(context, 'The selected image is empty.');
         return;
       }
 
-      if (size > 5 * 1024 * 1024) {
+      if (size > 5 * 1024 * 1024 && mounted) {
         AppSnackbar.error(context, 'Image size must be 5 MB or smaller.');
         return;
       }
