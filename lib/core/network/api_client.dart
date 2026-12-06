@@ -70,6 +70,7 @@ class ApiClient {
 
             // Send the Supabase access token to our API.
             options.headers['Authorization'] = 'Bearer ${session.accessToken}';
+            print('access token: ${session.accessToken}');
 
             handler.next(options);
           } catch (error) {

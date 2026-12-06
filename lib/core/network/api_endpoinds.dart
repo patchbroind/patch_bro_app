@@ -1,4 +1,3 @@
-
 abstract final class ApiEndpoints {
   ApiEndpoints._();
 
@@ -29,6 +28,8 @@ abstract final class ApiEndpoints {
   static const workerIdVerification = '/worker/id-verification';
 
   static const workerJobs = '/worker/jobs';
+
+  static const workerEliteProgress = '/worker/elite-progress';
 
   static String workerInvitationMedia(String invitationId) {
     return '/worker/invitations/${Uri.encodeComponent(invitationId)}/media';
