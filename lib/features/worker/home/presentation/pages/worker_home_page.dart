@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/features/notifications/presentation/providers/notifications_providers.dart';
@@ -15,8 +15,8 @@ import 'package:patch_bro/features/worker/invitations/presentation/providers/wor
 import 'package:patch_bro/features/worker/profile/presentation/providers/worker_profile_providers.dart';
 import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
 
+import '../providers/worker_elite_progress_providers.dart';
 import '../providers/worker_home_providers.dart';
-
 
 class WorkerHomePage extends ConsumerStatefulWidget {
   const WorkerHomePage({super.key});
@@ -32,12 +32,15 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
       ref.read(workerHomeControllerProvider.notifier).load();
       ref.read(workerProfileControllerProvider.notifier).loadProfile();
       ref.read(workerInvitationsControllerProvider.notifier).initialize();
       ref.read(workerNotificationsControllerProvider.notifier).initialize();
+
       _loadBasicProfile();
     });
   }
@@ -45,11 +48,14 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
   Future<void> _loadBasicProfile() async {
     try {
       final profile = await ref.read(profileRepositoryProvider).getCurrentProfile();
+
       if (!mounted) return;
+
       setState(() {
         _displayName = (profile?['name'] as String?)?.trim().isNotEmpty == true
             ? profile!['name'].toString()
             : 'Worker';
+
         _avatarUrl = profile?['avatar_url']?.toString();
       });
     } catch (_) {
@@ -59,28 +65,41 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
 
   Future<void> _refresh() async {
     await ref.read(workerHomeControllerProvider.notifier).load();
+
     await ref.read(workerProfileControllerProvider.notifier).loadProfile();
+
     await ref.read(workerInvitationsControllerProvider.notifier).load();
+
     await ref.read(workerNotificationsControllerProvider.notifier).load();
+
     await _loadBasicProfile();
+
+    // Refresh authoritative Elite progress independently
+    // from the assigned jobs list.
+    ref.invalidate(workerEliteProgressProvider);
+
+    try {
+      await ref.read(workerEliteProgressProvider.future);
+    } catch (_) {
+      // The banner displays its own error and retry state.
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final homeState = ref.watch(workerHomeControllerProvider);
+
     final invitationState = ref.watch(workerInvitationsControllerProvider);
+
     final profileState = ref.watch(workerProfileControllerProvider);
+
     final notificationState = ref.watch(workerNotificationsControllerProvider);
 
+    final eliteProgressAsync = ref.watch(workerEliteProgressProvider);
+
     final latestInvitation = _latestInvitation(invitationState.invitations);
+
     final upcomingJobs = _upcomingJobs(homeState.jobs);
-    final completedCount = homeState.jobs
-        .where((job) => job.status.toLowerCase() == 'completed')
-        .length;
-    const eliteTarget = 10;
-    final progress = completedCount >= eliteTarget
-        ? 1.0
-        : (completedCount / eliteTarget).clamp(0.0, 1.0);
 
     return Scaffold(
       backgroundColor: WorkerColors.homeBackground,
@@ -96,14 +115,15 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
               avatarUrl: _avatarUrl ?? profileState.profile?.avatarUrl,
               unreadCount: notificationState.unreadCount,
             ),
+
             const SizedBox(height: 16),
+
             WorkerLatestInvitationSection(
               invitation: latestInvitation,
               isLoading: invitationState.isLoading,
               errorMessage: invitationState.errorMessage,
               onRetry: () => ref.read(workerInvitationsControllerProvider.notifier).retry(),
               respondingInvitationId: invitationState.respondingInvitationId,
-
               respondingAction: invitationState.respondingAction,
               onAccept: (id) async {
                 await ref.read(workerInvitationsControllerProvider.notifier).accept(id);
@@ -115,7 +135,9 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
                 context.pushNamed(RouteNames.workerInvitationDetails, extra: invitation);
               },
             ),
+
             const SizedBox(height: 16),
+
             WorkerUpcomingWorksSection(
               jobs: upcomingJobs,
               isLoading: homeState.isLoading,
@@ -129,13 +151,46 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
                 );
               },
             ),
+
             const SizedBox(height: 16),
-            WorkerEliteProgressBanner(
-              completedCount: completedCount,
-              target: eliteTarget,
-              progress: progress,
+
+            // Elite progress comes directly from the backend.
+            eliteProgressAsync.when(
+              data: (eliteProgress) {
+                if (!eliteProgress.isEnabled) {
+                  return const SizedBox.shrink();
+                }
+
+                return WorkerEliteProgressBanner(
+                  completedCount: eliteProgress.completedJobs,
+                  target: eliteProgress.targetJobs,
+                  progress: eliteProgress.progress,
+                  isElite: eliteProgress.isElite,
+                );
+              },
+              loading: () {
+                return const WorkerEliteProgressBanner(
+                  completedCount: 0,
+                  target: 0,
+                  progress: 0,
+                  isLoading: true,
+                );
+              },
+              error: (error, stackTrace) {
+                return WorkerEliteProgressBanner(
+                  completedCount: 0,
+                  target: 0,
+                  progress: 0,
+                  errorMessage: 'Unable to load Elite progress. Please try again.',
+                  onRetry: () {
+                    ref.invalidate(workerEliteProgressProvider);
+                  },
+                );
+              },
             ),
+
             const SizedBox(height: 16),
+
             const PromotionalAdBanner(),
           ],
         ),
@@ -147,13 +202,17 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
     final eligible = invitations
         .where((item) => item.isPending && item.expiresAt.isAfter(DateTime.now()))
         .toList(growable: false);
+
     if (eligible.isEmpty) return null;
+
     eligible.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
     return eligible.first;
   }
 
   List<WorkerHomeJobEntity> _upcomingJobs(List<WorkerHomeJobEntity> jobs) {
     final today = DateTime.now();
+
     final startOfToday = DateTime(today.year, today.month, today.day);
 
     return jobs.where((job) {

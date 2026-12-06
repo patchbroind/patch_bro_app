@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { handleJobSheetRequest } from "./job_sheet_handler.ts";
 import { handleWorkerIdVerificationRequest } from "./worker_id_verification_handler.ts";
+import { handleWorkerEliteProgressRequest } from "./worker_elite_progress_handler.ts";
 
 const MAX_JOB_SHEET_IMAGES = 5;
 const JOB_MEDIA_BUCKET = "job-media";
@@ -874,6 +875,11 @@ Deno.serve(
         url.pathname.endsWith(
           "/worker/jobs",
         );
+
+      const workerEliteProgressRoute =
+        url.pathname.endsWith(
+          "/worker/elite-progress",
+        );
       
       const workerJobProgressMatch = url.pathname.match(
           /\/worker\/jobs\/([^/]+)\/progress$/,
@@ -938,6 +944,7 @@ Deno.serve(
         !workerProfileRoute &&
         !workerIdVerificationRoute &&
         !workerJobsRoute &&
+        !workerEliteProgressRoute &&
         !workerJobProgressMatch &&
         !workerJobStartMatch &&
         !workerInvitationMediaMatch &&
@@ -1062,6 +1069,19 @@ Deno.serve(
 
       const userId =
         authData.user.id;
+
+      // ============================================================
+      // WORKER ELITE PROGRESS
+      // ============================================================
+          
+      if (workerEliteProgressRoute) {
+        return await handleWorkerEliteProgressRequest({
+          req,
+          userId,
+          supabaseAdmin,
+          jsonCorsResponse,
+        });
+      }
 
       // ============================================================
       // WORKER AADHAAR VERIFICATION
@@ -1683,7 +1703,7 @@ Deno.serve(
         } = await supabaseAdmin
           .from("profiles")
           .select(
-            "id, name, email, phone, address_1, address_2, " +
+            "id, name, phone, address_1, address_2, " +
             "pin_code, state, location, location_address",
           )
           .eq("id", userId)
@@ -1711,7 +1731,6 @@ Deno.serve(
         });
       }
 
-      
       // ============================================================
       // SAVE / UPDATE CURRENT PROFILE
       // ============================================================
@@ -1720,19 +1739,7 @@ Deno.serve(
         req.method === "PUT" &&
         profileRoute
       ) {
-        let body: Record<string, unknown>;
-
-        try {
-          body = await req.json();
-        } catch {
-          return jsonCorsResponse(
-            {
-              success: false,
-              message: "Invalid request body",
-            },
-            400,
-          );
-        }
+        const body = await req.json();
 
         const name =
           typeof body.name === "string"
@@ -1768,43 +1775,6 @@ Deno.serve(
           typeof body.location_address === "string"
             ? body.location_address.trim()
             : "";
-
-        // PatchBro contact email.
-        // This is deliberately separate from Supabase Auth email.
-        const hasEmail =
-          Object.prototype.hasOwnProperty.call(
-            body,
-            "email",
-          );
-
-        let email: string | undefined;
-
-        if (hasEmail) {
-          if (typeof body.email !== "string") {
-            return jsonCorsResponse(
-              {
-                success: false,
-                message: "Invalid email address",
-              },
-              400,
-            );
-          }
-
-          email = body.email.trim().toLowerCase();
-
-          if (
-            email.length > 254 ||
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-          ) {
-            return jsonCorsResponse(
-              {
-                success: false,
-                message: "Please enter a valid email address",
-              },
-              400,
-            );
-          }
-        }
 
         const latitude =
           Number(body.latitude);
@@ -1888,36 +1858,29 @@ Deno.serve(
           );
         }
 
-        // Build the update payload.
-        // When email is omitted, an existing contact email is preserved.
-        const profilePayload: Record<string, unknown> = {
-          name,
-          phone,
-          address_1: address1,
-          address_2:
-            address2 && address2.length > 0
-              ? address2
-              : null,
-          pin_code: pinCode,
-          state,
-          location,
-          location_address: locationAddress,
-        };
-
-        if (hasEmail) {
-          profilePayload.email = email;
-        }
-
         let profile;
         let profileError;
 
         if (existingProfile) {
           const result = await supabaseAdmin
             .from("profiles")
-            .update(profilePayload)
+            .update({
+              name,
+              phone,
+              address_1: address1,
+              address_2:
+                address2 && address2.length > 0
+                  ? address2
+                  : null,
+              pin_code: pinCode,
+              state,
+              location,
+              location_address:
+                locationAddress,
+            })
             .eq("id", userId)
             .select(
-              "id, name, email, phone, address_1, address_2, " +
+              "id, name, phone, address_1, address_2, " +
               "pin_code, state, location, location_address",
             )
             .single();
@@ -1929,10 +1892,21 @@ Deno.serve(
             .from("profiles")
             .insert({
               id: userId,
-              ...profilePayload,
+              name,
+              phone,
+              address_1: address1,
+              address_2:
+                address2 && address2.length > 0
+                  ? address2
+                  : null,
+              pin_code: pinCode,
+              state,
+              location,
+              location_address:
+                locationAddress,
             })
             .select(
-              "id, name, email, phone, address_1, address_2, " +
+              "id, name, phone, address_1, address_2, " +
               "pin_code, state, location, location_address",
             )
             .single();
@@ -1997,11 +1971,11 @@ Deno.serve(
 
         return jsonCorsResponse({
           success: true,
-          message: "Profile saved successfully",
+          message:
+            "Profile saved successfully",
           data: profile,
         });
       }
-
 
       // ============================================================
       // UPDATE PROFILE LOCATION
