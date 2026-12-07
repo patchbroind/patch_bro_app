@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,7 +6,7 @@ import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_error_view.dart';
 
-import '../../domain/entities/worker_notification_entity.dart';
+import '../../domain/entities/notification_entity.dart';
 import '../controllers/worker_notifications_state.dart';
 import '../providers/notifications_providers.dart';
 import '../widgets/worker_notification_tile.dart';
@@ -26,13 +27,17 @@ class _WorkerNotificationsPageState
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(workerNotificationsControllerProvider.notifier).initialize();
+        ref
+            .read(workerNotificationsControllerProvider.notifier)
+            .initialize();
       }
     });
   }
 
   Future<void> _refresh() async {
-    await ref.read(workerNotificationsControllerProvider.notifier).load();
+    await ref
+        .read(workerNotificationsControllerProvider.notifier)
+        .load();
   }
 
   Future<void> _markAllAsRead() async {
@@ -42,19 +47,27 @@ class _WorkerNotificationsPageState
           .markAllAsRead();
     } catch (_) {
       if (mounted) {
-        AppSnackbar.error(context, 'Unable to mark notifications as read.');
+        AppSnackbar.error(
+          context,
+          'Unable to mark notifications as read.',
+        );
       }
     }
   }
 
-  Future<void> _onNotificationTap(WorkerNotificationEntity notification) async {
+  Future<void> _onNotificationTap(
+    NotificationEntity notification,
+  ) async {
     try {
       await ref
           .read(workerNotificationsControllerProvider.notifier)
           .markAsRead(notification.id);
     } catch (_) {
       if (mounted) {
-        AppSnackbar.error(context, 'Unable to update notification.');
+        AppSnackbar.error(
+          context,
+          'Unable to update notification.',
+        );
       }
     }
 
@@ -63,13 +76,8 @@ class _WorkerNotificationsPageState
     }
 
     if (notification.isJobInvitation) {
-      // The existing realtime invitation listener
-      // handles live invitations.
-      //
-      // We will connect notification navigation
-      // to the invitation/job details flow in the
-      // next step once the worker job screen is
-      // implemented.
+      // Notification navigation will be connected
+      // to the invitation/job details flow separately.
       return;
     }
   }
@@ -102,18 +110,22 @@ class _WorkerNotificationsPageState
   Widget _buildBody(WorkerNotificationsState state) {
     if (state.isLoading && !state.hasNotifications) {
       return const Center(
-        child: CircularProgressIndicator(color: WorkerColors.primary),
+        child: CircularProgressIndicator(
+          color: WorkerColors.primary,
+        ),
       );
     }
 
     if (state.isFailure && !state.hasNotifications) {
       return AppErrorView(
         title: 'Unable to load notifications',
-        message:
-            state.errorMessage ?? 'Please check your connection and try again.',
+        message: state.errorMessage ??
+            'Please check your connection and try again.',
         icon: Icons.notifications_off_outlined,
         onRetry: () {
-          ref.read(workerNotificationsControllerProvider.notifier).load();
+          ref
+              .read(workerNotificationsControllerProvider.notifier)
+              .load();
         },
       );
     }
@@ -125,7 +137,9 @@ class _WorkerNotificationsPageState
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            SizedBox(height: MediaQuery.of(context).size.height * 0.30),
+            SizedBox(
+              height: MediaQuery.of(context).size.height * 0.30,
+            ),
             Icon(
               Icons.notifications_none_rounded,
               size: 64,
@@ -135,20 +149,19 @@ class _WorkerNotificationsPageState
             Center(
               child: Text(
                 'No notifications yet',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
               ),
             ),
             const SizedBox(height: 6),
             Center(
               child: Text(
-                'New job invitations and updates\n'
-                'will appear here.',
+                'New job invitations and updates\nwill appear here.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: WorkerColors.textSecondary,
-                ),
+                      color: WorkerColors.textSecondary,
+                    ),
               ),
             ),
           ],

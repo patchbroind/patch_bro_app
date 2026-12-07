@@ -1,24 +1,23 @@
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patch_bro/core/errors/app_error_message.dart';
 
-import '../../domain/entities/worker_notification_entity.dart';
-import '../../domain/repository/worker_notifications_repository.dart';
+import '../../domain/entities/notification_entity.dart';
+import '../../domain/repository/notification_repository.dart';
 import '../providers/notifications_providers.dart';
 import 'worker_notifications_state.dart';
 
 class WorkerNotificationsController
     extends Notifier<WorkerNotificationsState> {
-  late final WorkerNotificationsRepository _repository;
+  late final NotificationRepository _repository;
 
   StreamSubscription<void>? _subscription;
 
   @override
   WorkerNotificationsState build() {
-    _repository = ref.read(
-      workerNotificationsRepositoryProvider,
-    );
+    _repository = ref.read(notificationRepositoryProvider);
 
     ref.onDispose(() {
       _subscription?.cancel();
@@ -32,9 +31,7 @@ class WorkerNotificationsController
 
     await _subscription?.cancel();
 
-    _subscription = _repository
-        .watchNotifications()
-        .listen((_) {
+    _subscription = _repository.watchNotifications().listen((_) {
       load(silent: true);
     });
   }
@@ -50,14 +47,11 @@ class WorkerNotificationsController
     }
 
     try {
-      final notifications =
-          await _repository.getNotifications();
+      final notifications = await _repository.getNotifications();
 
       state = state.copyWith(
         status: WorkerNotificationsStatus.success,
-        notifications: List.unmodifiable(
-          notifications,
-        ),
+        notifications: List.unmodifiable(notifications),
         clearError: true,
       );
     } catch (error) {
@@ -68,9 +62,7 @@ class WorkerNotificationsController
     }
   }
 
-  Future<void> markAsRead(
-    String notificationId,
-  ) async {
+  Future<void> markAsRead(String notificationId) async {
     final index = state.notifications.indexWhere(
       (item) => item.id == notificationId,
     );
@@ -79,44 +71,35 @@ class WorkerNotificationsController
       return;
     }
 
-    final notification =
-        state.notifications[index];
+    final notification = state.notifications[index];
 
     if (notification.isRead) {
       return;
     }
 
-    try {
-      await _repository.markAsRead(
-        notificationId,
-      );
+    await _repository.markAsRead(notificationId);
 
-      final updated =
-          List<WorkerNotificationEntity>.from(
-        state.notifications,
-      );
+    final updated = List<NotificationEntity>.from(
+      state.notifications,
+    );
 
-      updated[index] = WorkerNotificationEntity(
-        id: notification.id,
-        type: notification.type,
-        title: notification.title,
-        message: notification.message,
-        data: notification.data,
-        createdAt: notification.createdAt,
-        readAt: DateTime.now(),
-      );
+    updated[index] = NotificationEntity(
+      id: notification.id,
+      type: notification.type,
+      title: notification.title,
+      message: notification.message,
+      data: notification.data,
+      createdAt: notification.createdAt,
+      readAt: DateTime.now(),
+    );
 
-      state = state.copyWith(
-        notifications: List.unmodifiable(updated),
-      );
-    } catch (_) {
-      rethrow;
-    }
+    state = state.copyWith(
+      notifications: List.unmodifiable(updated),
+    );
   }
 
   Future<void> markAllAsRead() async {
-    if (state.unreadCount == 0 ||
-        state.isMarkingAllRead) {
+    if (state.unreadCount == 0 || state.isMarkingAllRead) {
       return;
     }
 
@@ -129,13 +112,12 @@ class WorkerNotificationsController
 
       final now = DateTime.now();
 
-      final updated =
-          state.notifications.map((item) {
+      final updated = state.notifications.map((item) {
         if (item.isRead) {
           return item;
         }
 
-        return WorkerNotificationEntity(
+        return NotificationEntity(
           id: item.id,
           type: item.type,
           title: item.title,
@@ -147,8 +129,7 @@ class WorkerNotificationsController
       }).toList(growable: false);
 
       state = state.copyWith(
-        notifications:
-            List.unmodifiable(updated),
+        notifications: List.unmodifiable(updated),
         isMarkingAllRead: false,
       );
     } catch (error) {

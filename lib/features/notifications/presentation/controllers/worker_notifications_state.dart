@@ -1,6 +1,7 @@
+
 import 'package:flutter/foundation.dart';
 
-import '../../domain/entities/worker_notification_entity.dart';
+import '../../domain/entities/notification_entity.dart';
 
 enum WorkerNotificationsStatus {
   initial,
@@ -19,7 +20,7 @@ class WorkerNotificationsState {
   });
 
   final WorkerNotificationsStatus status;
-  final List<WorkerNotificationEntity> notifications;
+  final List<NotificationEntity> notifications;
   final String? errorMessage;
   final bool isMarkingAllRead;
 
@@ -36,7 +37,7 @@ class WorkerNotificationsState {
 
   WorkerNotificationsState copyWith({
     WorkerNotificationsStatus? status,
-    List<WorkerNotificationEntity>? notifications,
+    List<NotificationEntity>? notifications,
     String? errorMessage,
     bool? isMarkingAllRead,
     bool clearError = false,
