@@ -5,7 +5,7 @@ import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_error_view.dart';
 
 import '../../domain/repository/notifications_repository.dart';
-import '../controllers/notifications_state.dart';
+import '../controllers/notification_preferences_state.dart';
 import '../providers/notifications_providers.dart';
 import '../widgets/notification_master_card.dart';
 import '../widgets/notification_types_card.dart';
@@ -66,7 +66,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     );
   }
 
-  Widget _buildBody(NotificationsState state) {
+  Widget _buildBody(NotificationPreferencesState state) {
     if (state.isLoading && !state.hasPreferences) {
       return const Center(child: CircularProgressIndicator(color: AppColors.employerPrimary));
     }

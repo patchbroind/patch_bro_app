@@ -4,16 +4,16 @@ import 'package:patch_bro/core/errors/app_error_message.dart';
 import '../../domain/entities/notification_preferences.dart';
 import '../../domain/repository/notifications_repository.dart';
 import '../providers/notifications_providers.dart';
-import 'notifications_state.dart';
+import 'notification_preferences_state.dart';
 
-class NotificationsController extends Notifier<NotificationsState> {
+class NotificationPreferenceController extends Notifier<NotificationPreferencesState> {
   NotificationsRepository get _repository {
     return ref.read(notificationsRepositoryProvider);
   }
 
   @override
-  NotificationsState build() {
-    return const NotificationsState();
+  NotificationPreferencesState build() {
+    return const NotificationPreferencesState();
   }
 
   Future<void> loadNotificationPreferences() async {

@@ -11,8 +11,8 @@ import '../../data/repository/worker_notifications_repository_impl.dart';
 import '../../domain/repository/notification_repository.dart';
 import '../../domain/repository/notifications_repository.dart';
 import '../../domain/repository/worker_notifications_repository.dart';
-import '../controllers/notifications_controller.dart';
-import '../controllers/notifications_state.dart';
+import '../controllers/notification_preferences_controller.dart';
+import '../controllers/notification_preferences_state.dart';
 import '../controllers/worker_notifications_controller.dart';
 import '../controllers/worker_notifications_state.dart';
 
@@ -31,8 +31,8 @@ final notificationsRepositoryProvider =
 });
 
 final notificationsControllerProvider =
-    NotifierProvider<NotificationsController, NotificationsState>(
-  NotificationsController.new,
+    NotifierProvider<NotificationPreferenceController, NotificationPreferencesState>(
+  NotificationPreferenceController.new,
 );
 
 // ============================================================
