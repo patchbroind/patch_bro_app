@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patch_bro/core/errors/app_error_message.dart';
+import 'package:patch_bro/features/notifications/presentation/controllers/notification_inbox_state.dart';
 
 import '../../domain/entities/notification_entity.dart';
 import '../../domain/repository/notification_repository.dart';
 import '../providers/notifications_providers.dart';
 
-class NotificationInboxController extends Notifier<NotificationState> {
+class NotificationInboxController extends Notifier<NotificationInboxState> {
   late final NotificationRepository _repository;
 
   StreamSubscription<void>? _subscription;
@@ -16,14 +17,14 @@ class NotificationInboxController extends Notifier<NotificationState> {
   int _loadRequestId = 0;
 
   @override
-  NotificationState build() {
+  NotificationInboxState build() {
     _repository = ref.read(notificationRepositoryProvider);
 
     ref.onDispose(() {
       _subscription?.cancel();
     });
 
-    return const NotificationState();
+    return const NotificationInboxState();
   }
 
   /// Loads notifications and starts the realtime listener.
