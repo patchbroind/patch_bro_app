@@ -60,7 +60,7 @@ class NotificationInboxController extends Notifier<NotificationInboxState> {
 
     if (!silent) {
       state = state.copyWith(
-        status: NotificationStatus.loading,
+        status: NotificationInboxStatus.loading,
         clearError: true,
       );
     }
@@ -72,7 +72,7 @@ class NotificationInboxController extends Notifier<NotificationInboxState> {
       if (requestId != _loadRequestId) return;
 
       state = state.copyWith(
-        status: NotificationStatus.success,
+        status: NotificationInboxStatus.success,
         notifications: List.unmodifiable(notifications),
         clearError: true,
       );
@@ -80,7 +80,7 @@ class NotificationInboxController extends Notifier<NotificationInboxState> {
       if (requestId != _loadRequestId) return;
 
       state = state.copyWith(
-        status: NotificationStatus.failure,
+        status: NotificationInboxStatus.failure,
         errorMessage: AppErrorMessage.from(error),
       );
     }

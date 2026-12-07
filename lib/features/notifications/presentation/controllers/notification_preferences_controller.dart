@@ -6,7 +6,7 @@ import '../../domain/repository/notifications_repository.dart';
 import '../providers/notifications_providers.dart';
 import 'notification_preferences_state.dart';
 
-class NotificationPreferenceController extends Notifier<NotificationPreferencesState> {
+class NotificationPreferencesController extends Notifier<NotificationPreferencesState> {
   NotificationsRepository get _repository {
     return ref.read(notificationsRepositoryProvider);
   }

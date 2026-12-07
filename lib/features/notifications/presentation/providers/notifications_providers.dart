@@ -11,10 +11,16 @@ import '../../data/repository/worker_notifications_repository_impl.dart';
 import '../../domain/repository/notification_repository.dart';
 import '../../domain/repository/notifications_repository.dart';
 import '../../domain/repository/worker_notifications_repository.dart';
+import '../controllers/notification_inbox_controller.dart';
+import '../controllers/notification_inbox_state.dart';
 import '../controllers/notification_preferences_controller.dart';
 import '../controllers/notification_preferences_state.dart';
 import '../controllers/worker_notifications_controller.dart';
 import '../controllers/worker_notifications_state.dart';
+
+// ============================================================
+// NOTIFICATION PREFERENCES
+// ============================================================
 
 final notificationsDataSourceProvider =
     Provider<NotificationsLocalDataSource>((ref) {
@@ -30,9 +36,10 @@ final notificationsRepositoryProvider =
   );
 });
 
-final notificationsControllerProvider =
-    NotifierProvider<NotificationPreferenceController, NotificationPreferencesState>(
-  NotificationPreferenceController.new,
+final notificationsControllerProvider = NotifierProvider<
+    NotificationPreferencesController,
+    NotificationPreferencesState>(
+  NotificationPreferencesController.new,
 );
 
 // ============================================================
@@ -53,12 +60,20 @@ final notificationRepositoryProvider =
   );
 });
 
+final notificationInboxControllerProvider = NotifierProvider<
+    NotificationInboxController,
+    NotificationInboxState>(
+  NotificationInboxController.new,
+);
+
 // ============================================================
-// WORKER NOTIFICATIONS
+// LEGACY WORKER NOTIFICATIONS
 // ============================================================
 
-// Retained temporarily because WorkerNotificationRealtimeListener
-// still uses this datasource.
+// Keep these temporarily because the worker home screen and
+// WorkerNotificationRealtimeListener may still depend on them.
+// We will remove them after migrating those references.
+
 final workerNotificationsRemoteDataSourceProvider =
     Provider<WorkerNotificationsRemoteDataSource>((ref) {
   return WorkerNotificationsRemoteDataSource(
@@ -66,7 +81,6 @@ final workerNotificationsRemoteDataSourceProvider =
   );
 });
 
-// Retained temporarily for compatibility with existing code.
 final workerNotificationsRepositoryProvider =
     Provider<WorkerNotificationsRepository>((ref) {
   return WorkerNotificationsRepositoryImpl(
@@ -74,10 +88,8 @@ final workerNotificationsRepositoryProvider =
   );
 });
 
-final workerNotificationsControllerProvider =
-    NotifierProvider<
-      WorkerNotificationsController,
-      WorkerNotificationsState
-    >(
-      WorkerNotificationsController.new,
-    );
+final workerNotificationsControllerProvider = NotifierProvider<
+    WorkerNotificationsController,
+    WorkerNotificationsState>(
+  WorkerNotificationsController.new,
+);

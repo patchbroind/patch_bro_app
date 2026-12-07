@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/notification_entity.dart';
 
-enum NotificationStatus {
+enum NotificationInboxStatus {
   initial,
   loading,
   success,
@@ -12,20 +12,20 @@ enum NotificationStatus {
 @immutable
 class NotificationInboxState {
   const NotificationInboxState({
-    this.status = NotificationStatus.initial,
+    this.status = NotificationInboxStatus.initial,
     this.notifications = const [],
     this.errorMessage,
     this.isMarkingAllRead = false,
   });
 
-  final NotificationStatus status;
+  final NotificationInboxStatus status;
   final List<NotificationEntity> notifications;
   final String? errorMessage;
   final bool isMarkingAllRead;
 
-  bool get isLoading => status == NotificationStatus.loading;
+  bool get isLoading => status == NotificationInboxStatus.loading;
 
-  bool get isFailure => status == NotificationStatus.failure;
+  bool get isFailure => status == NotificationInboxStatus.failure;
 
   bool get hasNotifications => notifications.isNotEmpty;
 
@@ -33,7 +33,7 @@ class NotificationInboxState {
       notifications.where((notification) => !notification.isRead).length;
 
   NotificationInboxState copyWith({
-    NotificationStatus? status,
+    NotificationInboxStatus? status,
     List<NotificationEntity>? notifications,
     String? errorMessage,
     bool? isMarkingAllRead,

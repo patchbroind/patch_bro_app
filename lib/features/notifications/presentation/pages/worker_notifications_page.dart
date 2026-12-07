@@ -1,13 +1,12 @@
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_error_view.dart';
 
 import '../../domain/entities/notification_entity.dart';
-import '../controllers/worker_notifications_state.dart';
+import '../controllers/notification_inbox_state.dart';
 import '../providers/notifications_providers.dart';
 import '../widgets/worker_notification_tile.dart';
 
@@ -26,32 +25,32 @@ class _WorkerNotificationsPageState
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        ref
-            .read(workerNotificationsControllerProvider.notifier)
-            .initialize();
-      }
+      if (!mounted) return;
+
+      ref
+          .read(notificationInboxControllerProvider.notifier)
+          .initialize();
     });
   }
 
   Future<void> _refresh() async {
     await ref
-        .read(workerNotificationsControllerProvider.notifier)
+        .read(notificationInboxControllerProvider.notifier)
         .load();
   }
 
   Future<void> _markAllAsRead() async {
     try {
       await ref
-          .read(workerNotificationsControllerProvider.notifier)
+          .read(notificationInboxControllerProvider.notifier)
           .markAllAsRead();
     } catch (_) {
-      if (mounted) {
-        AppSnackbar.error(
-          context,
-          'Unable to mark notifications as read.',
-        );
-      }
+      if (!mounted) return;
+
+      AppSnackbar.error(
+        context,
+        'Unable to mark notifications as read.',
+      );
     }
   }
 
@@ -60,31 +59,29 @@ class _WorkerNotificationsPageState
   ) async {
     try {
       await ref
-          .read(workerNotificationsControllerProvider.notifier)
+          .read(notificationInboxControllerProvider.notifier)
           .markAsRead(notification.id);
     } catch (_) {
-      if (mounted) {
-        AppSnackbar.error(
-          context,
-          'Unable to update notification.',
-        );
-      }
+      if (!mounted) return;
+
+      AppSnackbar.error(
+        context,
+        'Unable to update notification.',
+      );
     }
 
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     if (notification.isJobInvitation) {
-      // Notification navigation will be connected
-      // to the invitation/job details flow separately.
+      // TODO: Connect notification navigation to the
+      // worker invitation/job details flow.
       return;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(workerNotificationsControllerProvider);
+    final state = ref.watch(notificationInboxControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -92,12 +89,15 @@ class _WorkerNotificationsPageState
         actions: [
           if (state.unreadCount > 0)
             TextButton(
-              onPressed: state.isMarkingAllRead ? null : _markAllAsRead,
+              onPressed:
+                  state.isMarkingAllRead ? null : _markAllAsRead,
               child: state.isMarkingAllRead
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
                     )
                   : const Text('Read all'),
             ),
@@ -107,7 +107,7 @@ class _WorkerNotificationsPageState
     );
   }
 
-  Widget _buildBody(WorkerNotificationsState state) {
+  Widget _buildBody(NotificationInboxState state) {
     if (state.isLoading && !state.hasNotifications) {
       return const Center(
         child: CircularProgressIndicator(
@@ -124,7 +124,7 @@ class _WorkerNotificationsPageState
         icon: Icons.notifications_off_outlined,
         onRetry: () {
           ref
-              .read(workerNotificationsControllerProvider.notifier)
+              .read(notificationInboxControllerProvider.notifier)
               .load();
         },
       );
