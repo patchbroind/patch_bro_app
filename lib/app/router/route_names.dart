@@ -1,4 +1,3 @@
-
 abstract final class RouteNames {
   RouteNames._();
 
@@ -24,15 +23,11 @@ abstract final class RouteNames {
   static const workerProfileSetup = 'worker-profile-setup';
   static const workerIdVerification = 'worker-id-verification';
 
-  static const workerPersonalInformation =
-      'worker-personal-information';
-  static const workerEditPersonalInformation =
-      'worker-edit-personal-information';
+  static const workerPersonalInformation = 'worker-personal-information';
+  static const workerEditPersonalInformation = 'worker-edit-personal-information';
 
-  static const workerProfessionalInformation =
-      'worker-professional-information';
-  static const workerEditProfessionalInformation =
-      'worker-edit-professional-information';
+  static const workerProfessionalInformation = 'worker-professional-information';
+  static const workerEditProfessionalInformation = 'worker-edit-professional-information';
 
   static const workerSettings = 'worker-settings';
   static const workerChangePassword = 'worker-change-password';
@@ -63,9 +58,9 @@ abstract final class RouteNames {
   static const employerTrust = 'employer-trust';
   static const employerBenefit = 'employer-benefit';
   static const employerFavouriteWorkers = 'employer-favourite-workers';
-  static const employerPersonalInformation =
-      'employer-personal-information';
+  static const employerPersonalInformation = 'employer-personal-information';
   static const employerAddresses = 'employer-addresses';
   static const employerNotifications = 'employer-notifications';
+  static const employerNotificationInbox = 'employer-notification-inbox';
   static const employerSettings = 'employer-settings';
 }

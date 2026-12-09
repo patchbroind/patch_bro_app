@@ -21,6 +21,7 @@ import 'package:patch_bro/features/employer/workers/presentation/pages/employer_
 import 'package:patch_bro/features/employer/workers/presentation/pages/employer_workers_page.dart';
 import 'package:patch_bro/features/navigation/presentation/pages/main_navigation_page.dart';
 import 'package:patch_bro/features/navigation/presentation/widgets/app_bottom_nav_bar.dart';
+import 'package:patch_bro/features/notifications/presentation/pages/employer_notifications_page.dart';
 import 'package:patch_bro/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:patch_bro/features/notifications/presentation/pages/worker_notifications_page.dart';
 import 'package:patch_bro/features/notifications/presentation/widgets/worker_notification_realtime_listener.dart';
@@ -461,6 +462,14 @@ class AppRouter {
           name: RouteNames.employerNotifications,
           builder: (context, state) {
             return const NotificationsPage();
+          },
+        ),
+
+        GoRoute(
+          path: '/employer/notification-inbox',
+          name: RouteNames.employerNotificationInbox,
+          builder: (context, state) {
+            return const EmployerNotificationsPage();
           },
         ),
 
