@@ -12,6 +12,7 @@ class WorkTimeSlotGrid extends StatelessWidget {
     this.readOnly = false,
     this.color = AppColors.employerPrimary,
     this.statusCardHeight = 220,
+    this.selectionCardHeight = 100,
   });
 
   final Set<String> selectedSlotIds;
@@ -21,6 +22,7 @@ class WorkTimeSlotGrid extends StatelessWidget {
   final bool readOnly;
   final Color color;
   final double statusCardHeight;
+  final double selectionCardHeight;
 
   String _statusLabel(WorkerSlotAvailability availability) {
     return switch (availability) {
@@ -139,7 +141,7 @@ class WorkTimeSlotGrid extends StatelessWidget {
           itemCount: WorkTimeSlot.values.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            mainAxisExtent: hasStatusControls ? statusCardHeight : 80,
+            mainAxisExtent: hasStatusControls ? statusCardHeight : selectionCardHeight,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
           ),
@@ -191,7 +193,7 @@ class WorkTimeSlotGrid extends StatelessWidget {
                           size: 18,
                           color: _statusColor(availability),
                         )
-                      else
+                      else if (readOnly)
                         Icon(
                           selected ? Icons.check_circle : Icons.circle_outlined,
                           color: selected ? color : AppColors.textSecondary,
@@ -219,12 +221,14 @@ class WorkTimeSlotGrid extends StatelessWidget {
                     const Spacer(),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: IconButton(
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => onSlotToggled!.call(slot.id),
-                        icon: Icon(
+                      child: InkWell(
+                        onTap: readOnly || hasStatusControls || onSlotToggled == null
+                            ? null
+                            : () => onSlotToggled!.call(slot.id),
+                        child: Icon(
                           selected ? Icons.check_circle : Icons.circle_outlined,
                           color: selected ? color : AppColors.textSecondary,
+                          size: 20,
                         ),
                       ),
                     ),
