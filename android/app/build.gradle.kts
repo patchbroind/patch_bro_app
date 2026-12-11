@@ -90,7 +90,7 @@ if (localPropertiesFile.exists()) {
 val mapsApiKey = localProperties.getProperty("MAPS_API_KEY") ?: ""
 
 android {
-    namespace = "com.example.patch_bro"
+    namespace = "com.patchbro"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
