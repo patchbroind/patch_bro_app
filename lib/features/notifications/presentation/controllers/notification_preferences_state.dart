@@ -6,8 +6,8 @@ import '../../domain/repository/notifications_repository.dart';
 enum NotificationsStatus { initial, loading, success, failure }
 
 @immutable
-class NotificationsState {
-  const NotificationsState({
+class NotificationPreferencesState {
+  const NotificationPreferencesState({
     this.status = NotificationsStatus.initial,
     this.preferences,
     this.errorMessage,
@@ -23,7 +23,7 @@ class NotificationsState {
   bool get isFailure => status == NotificationsStatus.failure;
   bool get hasPreferences => preferences != null;
 
-  NotificationsState copyWith({
+  NotificationPreferencesState copyWith({
     NotificationsStatus? status,
     NotificationPreferences? preferences,
     String? errorMessage,
@@ -31,7 +31,7 @@ class NotificationsState {
     bool clearError = false,
     bool clearUpdatingSetting = false,
   }) {
-    return NotificationsState(
+    return NotificationPreferencesState(
       status: status ?? this.status,
       preferences: preferences ?? this.preferences,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,

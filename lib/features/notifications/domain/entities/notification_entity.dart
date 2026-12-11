@@ -1,8 +1,9 @@
+
 import 'package:flutter/foundation.dart';
 
 @immutable
-class WorkerNotificationEntity {
-  const WorkerNotificationEntity({
+class NotificationEntity {
+  const NotificationEntity({
     required this.id,
     required this.type,
     required this.title,

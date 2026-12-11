@@ -1,8 +1,9 @@
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 
-import '../../domain/entities/worker_notification_entity.dart';
+import '../../domain/entities/notification_entity.dart';
 
 class WorkerNotificationTile extends StatelessWidget {
   const WorkerNotificationTile({
@@ -11,7 +12,7 @@ class WorkerNotificationTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final WorkerNotificationEntity notification;
+  final NotificationEntity notification;
   final VoidCallback onTap;
 
   @override
@@ -22,14 +23,15 @@ class WorkerNotificationTile extends StatelessWidget {
         ? Theme.of(context).cardColor
         : primaryColor.withValues(alpha: 0.06);
 
-    final iconData = _icon;
-
     return Material(
       color: backgroundColor,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -40,7 +42,7 @@ class WorkerNotificationTile extends StatelessWidget {
                   color: primaryColor.withValues(alpha: 0.10),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(iconData, color: primaryColor),
+                child: Icon(_icon, color: primaryColor),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -53,7 +55,9 @@ class WorkerNotificationTile extends StatelessWidget {
                         Expanded(
                           child: Text(
                             notification.title,
-                            style: Theme.of(context).textTheme.titleSmall
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
                                 ?.copyWith(
                                   fontWeight: notification.isRead
                                       ? FontWeight.w600
@@ -65,7 +69,10 @@ class WorkerNotificationTile extends StatelessWidget {
                           Container(
                             width: 8,
                             height: 8,
-                            margin: const EdgeInsets.only(top: 5, left: 8),
+                            margin: const EdgeInsets.only(
+                              top: 5,
+                              left: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: primaryColor,
                               shape: BoxShape.circle,
@@ -77,15 +84,15 @@ class WorkerNotificationTile extends StatelessWidget {
                     Text(
                       notification.message,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: WorkerColors.textSecondary,
-                      ),
+                            color: WorkerColors.textSecondary,
+                          ),
                     ),
                     const SizedBox(height: 7),
                     Text(
                       _formatDate(notification.createdAt),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: WorkerColors.textSecondary,
-                      ),
+                            color: WorkerColors.textSecondary,
+                          ),
                     ),
                   ],
                 ),
@@ -101,16 +108,12 @@ class WorkerNotificationTile extends StatelessWidget {
     switch (notification.type) {
       case 'job_invitation':
         return Icons.work_outline_rounded;
-
       case 'job_cancelled':
         return Icons.cancel_outlined;
-
       case 'message':
         return Icons.chat_bubble_outline_rounded;
-
       case 'payment':
         return Icons.account_balance_wallet_outlined;
-
       default:
         return Icons.notifications_none_rounded;
     }

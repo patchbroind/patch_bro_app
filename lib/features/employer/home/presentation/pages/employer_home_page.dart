@@ -1,12 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 import 'package:patch_bro/core/utils/app_dialog.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_error_view.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/providers/post_job_providers.dart';
+import 'package:patch_bro/features/notifications/presentation/providers/notifications_providers.dart';
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
 import 'package:patch_bro/features/profile/presentation/pages/location_picker_page.dart';
 
@@ -42,6 +43,12 @@ class _EmployerHomePageState extends ConsumerState<EmployerHomePage> {
     });
 
     ref.read(employerHomeControllerProvider.notifier).loadCategories();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkLocationRequirement();
+
+      ref.read(notificationInboxControllerProvider.notifier).initialize();
+    });
   }
 
   @override
@@ -187,7 +194,7 @@ class _EmployerHomePageState extends ConsumerState<EmployerHomePage> {
   }
 
   void _onNotificationTap() {
-    AppSnackbar.success(context, 'Notifications');
+    context.pushNamed(RouteNames.employerNotificationInbox);
   }
 
   // ================================================================
@@ -197,7 +204,10 @@ class _EmployerHomePageState extends ConsumerState<EmployerHomePage> {
   @override
   Widget build(BuildContext context) {
     final homeAsync = ref.watch(employerHomeProvider);
-    final categories = ref.watch(employerHomeControllerProvider.select((state) => state.categories));
+    final categories = ref.watch(
+      employerHomeControllerProvider.select((state) => state.categories),
+    );
+    final notificationState = ref.watch(notificationInboxControllerProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -237,6 +247,7 @@ class _EmployerHomePageState extends ConsumerState<EmployerHomePage> {
                       data: homeData,
                       onLocationTap: _openLocationPicker,
                       onNotificationTap: _onNotificationTap,
+                      unreadCount: notificationState.unreadCount,
                     ),
 
                     const SizedBox(height: 20),

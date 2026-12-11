@@ -1,3 +1,4 @@
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,9 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
       ref.read(workerHomeControllerProvider.notifier).load();
       ref.read(workerProfileControllerProvider.notifier).loadProfile();
       ref.read(workerInvitationsControllerProvider.notifier).initialize();
-      ref.read(workerNotificationsControllerProvider.notifier).initialize();
+
+      // Initialize the shared notification inbox.
+      ref.read(notificationInboxControllerProvider.notifier).initialize();
 
       _loadBasicProfile();
     });
@@ -70,7 +73,8 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
 
     await ref.read(workerInvitationsControllerProvider.notifier).load();
 
-    await ref.read(workerNotificationsControllerProvider.notifier).load();
+    // Refresh notifications through the shared inbox controller.
+    await ref.read(notificationInboxControllerProvider.notifier).load();
 
     await _loadBasicProfile();
 
@@ -93,7 +97,8 @@ class _WorkerHomePageState extends ConsumerState<WorkerHomePage> {
 
     final profileState = ref.watch(workerProfileControllerProvider);
 
-    final notificationState = ref.watch(workerNotificationsControllerProvider);
+    // Read unread count from the shared notification inbox.
+    final notificationState = ref.watch(notificationInboxControllerProvider);
 
     final eliteProgressAsync = ref.watch(workerEliteProgressProvider);
 

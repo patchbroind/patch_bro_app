@@ -1,4 +1,6 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/widgets/profile_avatar_widget.dart';
 import 'package:patch_bro/features/worker/home/presentation/widgets/worker_icon_badge.dart';
@@ -89,30 +91,28 @@ class WorkerHomeHeaderSection extends StatelessWidget {
                     children: [
                       Text(
                         'Hello,',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: WorkerColors.textSecondary,
-                              fontWeight: FontWeight.w500,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: WorkerColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: WorkerColors.textPrimary,
-                              fontSize: 26,
-                            ),
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: WorkerColors.textPrimary,
+                          fontSize: 26,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Have a great day! 👋',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: WorkerColors.textSecondary,
-                        ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: WorkerColors.textSecondary),
                       ),
                     ],
                   ),
@@ -129,6 +129,9 @@ class WorkerHomeHeaderSection extends StatelessWidget {
                       icon: Icons.notifications_none_rounded,
                       badgeCount: unreadCount,
                       color: WorkerColors.surface,
+                      onTap: () {
+                        context.pushNamed(RouteNames.workerNotifications);
+                      },
                     ),
                   ],
                 ),
