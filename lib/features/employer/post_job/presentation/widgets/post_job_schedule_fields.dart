@@ -34,15 +34,14 @@ class PostJobScheduleFields extends StatelessWidget {
           selectedSlotIds: selectedSlotIds,
           onSlotToggled: onSlotToggled,
           color: AppColors.employerPrimary,
+          selectionCardHeight: 88,
         ),
         const SizedBox(height: 12),
         Text(
           '${selectedSlotIds.length} time slot${selectedSlotIds.length == 1 ? '' : 's'} selected'
           '${selectedSlotIds.isNotEmpty ? ' · ${selectedSlotIds.length * 2} working hours' : ''}'
           ' (lunch break is 12–1 PM)',
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );
