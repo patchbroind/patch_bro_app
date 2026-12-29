@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
+import 'package:patch_bro/core/widgets/chat_button.dart';
+import 'package:patch_bro/features/chat/presentation/providers/chat_providers.dart';
 import 'package:patch_bro/features/employer/invitations/presentation/widgets/employer_job_invitations_sections.dart';
 import 'package:patch_bro/features/employer/jobs/presentation/providers/employer_jobs_providers.dart';
 import 'package:patch_bro/features/employer/jobs/presentation/widgets/employer_job_sheet_review_section.dart';
@@ -74,6 +76,17 @@ class _EmployerJobDetailsPageState extends ConsumerState<EmployerJobDetailsPage>
   Widget build(BuildContext context) {
     final horizontalPadding = MediaQuery.sizeOf(context).width >= 700 ? 28.0 : 16.0;
 
+    final chatConversationAsync =
+    ref.watch(chatConversationByJobIdProvider(_job.id));
+
+final hasActiveChat =
+    chatConversationAsync.asData?.value?.isActive == true;
+
+final canShowChat =
+    _job.status != EmployerJobStatus.completed &&
+    _job.status != EmployerJobStatus.cancelled &&
+    hasActiveChat;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Job Details'), centerTitle: false),
@@ -101,6 +114,8 @@ class _EmployerJobDetailsPageState extends ConsumerState<EmployerJobDetailsPage>
                   if (_job.hasImage) JobDetailImagesCard(imageUrl: _job.imageUrl!),
 
                   JobDetailInformationCard(job: _job),
+
+                if (canShowChat)  ChatButton(jobId: _job.id, color:Theme.of(context).colorScheme.primary),
 
                   const SizedBox(height: 16),
 

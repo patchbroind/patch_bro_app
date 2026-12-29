@@ -63,4 +63,10 @@ abstract final class RouteNames {
   static const employerNotifications = 'employer-notifications';
   static const employerNotificationInbox = 'employer-notification-inbox';
   static const employerSettings = 'employer-settings';
+
+  // ============================================================
+  // Chat
+  // ============================================================
+
+  static const chat = 'chat';
 }

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
+import 'package:patch_bro/core/widgets/chat_button.dart';
+import 'package:patch_bro/features/chat/presentation/providers/chat_providers.dart';
 import 'package:patch_bro/features/job_sheets/presentation/pages/job_sheet_view_page.dart';
 import 'package:patch_bro/features/job_sheets/presentation/pages/worker_create_job_sheet_page.dart';
 import 'package:patch_bro/features/job_sheets/presentation/providers/job_sheet_providers.dart';
@@ -177,6 +179,10 @@ class _WorkerJobDetailsPageState extends ConsumerState<WorkerJobDetailsPage> {
 
     final completionAsync = ref.watch(workCompletionSheetProvider(job.id));
 
+    final chatConversationAsync = ref.watch(chatConversationByJobIdProvider(job.id));
+
+    final hasActiveChat = chatConversationAsync.asData?.value?.isActive == true;
+
     final confirmationSheet = confirmationAsync.asData?.value;
 
     final completionSheet = completionAsync.asData?.value;
@@ -236,6 +242,15 @@ class _WorkerJobDetailsPageState extends ConsumerState<WorkerJobDetailsPage> {
                   ],
 
                   _buildInformation(context),
+
+                  // ------------------------------------------------
+                  // JOB CHAT
+                  // ------------------------------------------------
+                  if (_isJobActive && hasActiveChat) ...[
+                    const SizedBox(height: 20),
+
+                    ChatButton(jobId: job.id),
+                  ],
 
                   // ------------------------------------------------
                   // JOB WORKFLOW ACTION
@@ -677,3 +692,4 @@ class _WorkerJobDetailsPageState extends ConsumerState<WorkerJobDetailsPage> {
     );
   }
 }
+
