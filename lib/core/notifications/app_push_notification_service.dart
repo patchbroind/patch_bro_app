@@ -356,6 +356,24 @@ class AppPushNotificationService {
 
     final type = data['type']?.toString().toLowerCase() ?? '';
 
+    // Open the relevant job chat directly.
+    if (type == 'message_chat') {
+      final jobId = data['job_id']?.toString();
+
+      if (jobId != null && jobId.isNotEmpty) {
+        debugPrint('PUSH: opening chat for job $jobId.');
+
+        router.pushNamed(RouteNames.chat, pathParameters: {'jobId': jobId});
+        return;
+      }
+
+      debugPrint(
+        'PUSH: chat notification has no job_id. '
+        'Opening notification inbox instead.',
+      );
+    }
+
+    // Existing notification routing.
     final hasNotificationRoute =
         type.startsWith('job_') ||
         type.startsWith('invitation_') ||
@@ -368,7 +386,6 @@ class AppPushNotificationService {
 
     if (!hasNotificationRoute) {
       debugPrint('PUSH: no app route for notification type "$type".');
-
       return;
     }
 
