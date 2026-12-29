@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:io';
 
@@ -10,10 +9,7 @@ import '../../domain/entities/chat_message.dart';
 import '../providers/chat_providers.dart';
 import 'chat_state.dart';
 
-final chatControllerProvider =
-    NotifierProvider<ChatController, ChatState>(
-  ChatController.new,
-);
+final chatControllerProvider = NotifierProvider<ChatController, ChatState>(ChatController.new);
 
 class ChatController extends Notifier<ChatState> {
   late ChatRepository _repository;
@@ -36,38 +32,24 @@ class ChatController extends Notifier<ChatState> {
   }
 
   Future<void> loadConversation(String jobId) async {
-    state = state.copyWith(
-      isLoadingConversation: true,
-      clearError: true,
-    );
+    state = state.copyWith(isLoadingConversation: true, clearError: true);
 
     try {
-      final conversation =
-          await _repository.getConversationByJobId(jobId);
+      final conversation = await _repository.getConversationByJobId(jobId);
 
       if (conversation == null || !conversation.isActive) {
-        state = state.copyWith(
-          isLoadingConversation: false,
-          clearConversation: true,
-          messages: [],
-        );
+        state = state.copyWith(isLoadingConversation: false, clearConversation: true, messages: []);
         return;
       }
 
-      state = state.copyWith(
-        conversation: conversation,
-        isLoadingConversation: false,
-      );
+      state = state.copyWith(conversation: conversation, isLoadingConversation: false);
 
       await loadMessages();
 
       _subscribeToMessages(conversation.id);
       _subscribeToConversation(conversation.id);
     } catch (error) {
-      state = state.copyWith(
-        isLoadingConversation: false,
-        errorMessage: error.toString(),
-      );
+      state = state.copyWith(isLoadingConversation: false, errorMessage: error.toString());
     }
   }
 
@@ -92,10 +74,7 @@ class ChatController extends Notifier<ChatState> {
 
       await _repository.markMessagesAsRead(conversation.id);
     } catch (error) {
-      state = state.copyWith(
-        isLoadingMessages: false,
-        errorMessage: error.toString(),
-      );
+      state = state.copyWith(isLoadingMessages: false, errorMessage: error.toString());
     }
   }
 
@@ -124,10 +103,7 @@ class ChatController extends Notifier<ChatState> {
         hasMoreMessages: olderMessages.length == _pageSize,
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoadingMessages: false,
-        errorMessage: error.toString(),
-      );
+      state = state.copyWith(isLoadingMessages: false, errorMessage: error.toString());
     }
   }
 
@@ -145,10 +121,7 @@ class ChatController extends Notifier<ChatState> {
       return;
     }
 
-    state = state.copyWith(
-      isSendingMessage: true,
-      clearError: true,
-    );
+    state = state.copyWith(isSendingMessage: true, clearError: true);
 
     try {
       final sentMessage = await _repository.sendTextMessage(
@@ -161,10 +134,7 @@ class ChatController extends Notifier<ChatState> {
 
       state = state.copyWith(isSendingMessage: false);
     } catch (error) {
-      state = state.copyWith(
-        isSendingMessage: false,
-        errorMessage: error.toString(),
-      );
+      state = state.copyWith(isSendingMessage: false, errorMessage: error.toString());
     }
   }
 
@@ -189,14 +159,9 @@ class ChatController extends Notifier<ChatState> {
 
       await recorder.startRecording(conversation.id);
 
-      state = state.copyWith(
-        isRecordingVoiceMessage: true,
-      );
+      state = state.copyWith(isRecordingVoiceMessage: true);
     } catch (error) {
-      state = state.copyWith(
-        isRecordingVoiceMessage: false,
-        errorMessage: error.toString(),
-      );
+      state = state.copyWith(isRecordingVoiceMessage: false, errorMessage: error.toString());
     }
   }
 
@@ -217,21 +182,14 @@ class ChatController extends Notifier<ChatState> {
 
       final recording = await recorder.stopRecording();
 
-      state = state.copyWith(
-        isRecordingVoiceMessage: false,
-      );
+      state = state.copyWith(isRecordingVoiceMessage: false);
 
       if (recording == null) {
-        state = state.copyWith(
-          errorMessage: 'Voice recording is empty.',
-        );
+        state = state.copyWith(errorMessage: 'Voice recording is empty.');
         return;
       }
 
-      state = state.copyWith(
-        isSendingMessage: true,
-        clearError: true,
-      );
+      state = state.copyWith(isSendingMessage: true, clearError: true);
 
       try {
         final sentMessage = await _repository.sendVoiceMessage(
@@ -267,14 +225,9 @@ class ChatController extends Notifier<ChatState> {
 
       await recorder.cancelRecording();
 
-      state = state.copyWith(
-        isRecordingVoiceMessage: false,
-      );
+      state = state.copyWith(isRecordingVoiceMessage: false);
     } catch (error) {
-      state = state.copyWith(
-        isRecordingVoiceMessage: false,
-        errorMessage: error.toString(),
-      );
+      state = state.copyWith(isRecordingVoiceMessage: false, errorMessage: error.toString());
     }
   }
 
@@ -285,51 +238,46 @@ class ChatController extends Notifier<ChatState> {
   void _subscribeToMessages(String conversationId) {
     _messageSubscription?.cancel();
 
-    _messageSubscription =
-        _repository.watchMessages(conversationId).listen(
-      (message) {
-        _addMessageIfMissing(message);
+    _messageSubscription = _repository
+        .watchMessages(conversationId)
+        .listen(
+          (message) {
+            _addMessageIfMissing(message);
 
-        final currentUserId = ref.read(chatCurrentUserIdProvider);
+            final currentUserId = ref.read(chatCurrentUserIdProvider);
 
-        if (currentUserId != null &&
-            message.senderId != currentUserId) {
-          _repository.markMessagesAsRead(conversationId);
-        }
-      },
-      onError: (Object error) {
-        state = state.copyWith(
-          errorMessage: error.toString(),
+            if (currentUserId != null && message.senderId != currentUserId) {
+              _repository.markMessagesAsRead(conversationId);
+            }
+          },
+          onError: (Object error) {
+            state = state.copyWith(errorMessage: error.toString());
+          },
         );
-      },
-    );
   }
 
   void _subscribeToConversation(String conversationId) {
     _conversationSubscription?.cancel();
 
-    _conversationSubscription =
-        _repository.watchConversation(conversationId).listen(
-      (conversation) {
-        if (!conversation.isActive) {
-          clearChat();
-          return;
-        }
+    _conversationSubscription = _repository
+        .watchConversation(conversationId)
+        .listen(
+          (conversation) {
+            if (!conversation.isActive) {
+              clearChat();
+              return;
+            }
 
-        state = state.copyWith(conversation: conversation);
-      },
-      onError: (Object error) {
-        state = state.copyWith(
-          errorMessage: error.toString(),
+            state = state.copyWith(conversation: conversation);
+          },
+          onError: (Object error) {
+            state = state.copyWith(errorMessage: error.toString());
+          },
         );
-      },
-    );
   }
 
   void _addMessageIfMissing(ChatMessage message) {
-    final alreadyExists = state.messages.any(
-      (item) => item.id == message.id,
-    );
+    final alreadyExists = state.messages.any((item) => item.id == message.id);
 
     if (alreadyExists) return;
 
@@ -347,5 +295,9 @@ class ChatController extends Notifier<ChatState> {
     _conversationSubscription = null;
 
     state = const ChatState();
+  }
+
+  void clearError() {
+    state = state.copyWith(clearError: true);
   }
 }

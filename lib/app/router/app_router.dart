@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/features/auth/presentation/models/otp_verification_args.dart';
+import 'package:patch_bro/features/chat/presentation/pages/chat_screen.dart';
 import 'package:patch_bro/features/employer/addresses/presentation/pages/employer_addresses_page.dart';
 import 'package:patch_bro/features/employer/benefit/presentation/pages/employer_benefit_page.dart';
 import 'package:patch_bro/features/employer/favourite_workers/presentation/pages/employer_favourite_workers_page.dart';
@@ -385,6 +386,26 @@ class AppRouter {
             }
 
             return WorkerJobDetailsPage(job: job);
+          },
+        ),
+
+        // ==========================================================
+        // SHARED JOB CHAT
+        //
+        // Available to both Worker and Employer applications.
+        // Full-screen route outside both navigation shells.
+        // ==========================================================
+        GoRoute(
+          path: '/chat/:jobId',
+          name: RouteNames.chat,
+          builder: (context, state) {
+            final jobId = state.pathParameters['jobId'];
+
+            if (jobId == null || jobId.isEmpty) {
+              return const Scaffold(body: Center(child: Text('Invalid chat request.')));
+            }
+
+            return ChatScreen(jobId: jobId);
           },
         ),
 
