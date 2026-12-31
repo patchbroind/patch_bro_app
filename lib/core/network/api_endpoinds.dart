@@ -96,4 +96,12 @@ abstract final class ApiEndpoints {
   // ================================================================
 
   static const notifications = '/notifications';
+
+  // ================================================================
+  // MASTER DATA
+  // ================================================================
+
+  static const categories = '/categories';
+
+  static const skills = '/skills';
 }
