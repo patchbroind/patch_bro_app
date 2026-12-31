@@ -2,11 +2,6 @@ import 'dart:io';
 
 enum PostJobStatus { initial, submitting, success, failure }
 
-/// Represents an image that already exists on the server.
-///
-/// [url] is used to display the image.
-/// [storagePath] is sent back to the backend when the image
-/// needs to be deleted.
 class PostJobExistingImage {
   final String url;
   final String storagePath;
@@ -34,30 +29,19 @@ class PostJobExistingImage {
 class PostJobState {
   final PostJobStatus status;
   final String? errorMessage;
-
-  /// Zero-based step used by the create-job wizard. Edit mode continues to
-  /// render the original, single-page form.
   final int currentStep;
-
-  /// Job ID is retained after successful creation to prevent duplicate
-  /// submissions while invitations are being resolved.
   final String? createdJobId;
 
-  /// Selected worker IDs and card position are kept in the wizard state so
-  /// returning from Worker Details preserves the selection experience.
   final List<String> selectedWorkerIds;
   final int activeWorkerCardIndex;
-
-  /// Changes whenever a fresh create flow begins. The persistent shell uses
-  /// this to recreate only its text controllers, not the shared form state.
   final int createSessionId;
-
-  /// Null when creating a new job.
-  /// Contains the job ID when editing an existing job.
   final String? editingJobId;
 
   final String category;
   final String skill;
+
+  final List<String> selectedSkillIds;
+  final List<String> selectedSkillNames;
 
   final DateTime? selectedDate;
   final DateTime? selectedTime;
@@ -68,33 +52,18 @@ class PostJobState {
   final String? locationAddress;
 
   final String description;
-
-  /// New audio selected/recorded locally.
   final File? voiceRecording;
-
-  /// Existing audio URL from the backend.
   final String? existingAudioUrl;
-
-  /// Existing audio storage path.
-  ///
-  /// This is required by the backend when deleting/replacing
-  /// the existing audio.
   final String? existingAudioPath;
-
-  /// Whether the existing server-side audio should be deleted.
   final bool removeExistingAudio;
 
   final Duration recordingDuration;
   final bool isRecording;
 
-  /// New images selected locally.
   final List<File> images;
 
-  /// Images that already exist on the server.
   final List<PostJobExistingImage> existingImages;
 
-  /// Storage paths of existing images that the user removed
-  /// while editing the job.
   final List<String> deletedImagePaths;
 
   const PostJobState({
@@ -110,6 +79,8 @@ class PostJobState {
 
     this.category = '',
     this.skill = '',
+    this.selectedSkillIds = const [],
+    this.selectedSkillNames = const [],
 
     this.selectedDate,
     this.selectedTime,
@@ -136,27 +107,19 @@ class PostJobState {
     this.deletedImagePaths = const [],
   });
 
-  /// Whether this state represents an existing job being edited.
   bool get isEditMode => editingJobId != null;
 
-  /// Number of images currently displayed/kept in the form.
   int get totalImageCount => existingImages.length + images.length;
 
-  /// Maximum number of additional local images that can be added.
   int get remainingImageSlots {
     final remaining = 2 - totalImageCount;
     return remaining < 0 ? 0 : remaining;
   }
 
-  /// Whether the form can still accept another image.
   bool get canAddImage => totalImageCount < 2;
 
-  /// Whether there is an existing server-side audio
-  /// that has not been removed.
   bool get hasExistingAudio => existingAudioUrl != null && !removeExistingAudio;
 
-  /// Whether the job currently has any audio attached
-  /// or being added.
   bool get hasAnyAudio => voiceRecording != null || hasExistingAudio;
 
   PostJobState copyWith({
@@ -175,6 +138,9 @@ class PostJobState {
 
     String? category,
     String? skill,
+    List<String>? selectedSkillIds,
+    List<String>? selectedSkillNames,
+    bool clearSelectedSkills = false,
 
     DateTime? selectedDate,
     DateTime? selectedTime,
@@ -230,6 +196,13 @@ class PostJobState {
 
       category: category ?? this.category,
       skill: skill ?? this.skill,
+      selectedSkillIds: clearSelectedSkills
+          ? const []
+          : selectedSkillIds ?? this.selectedSkillIds,
+
+      selectedSkillNames: clearSelectedSkills
+          ? const []
+          : selectedSkillNames ?? this.selectedSkillNames,
 
       selectedDate: selectedDate ?? this.selectedDate,
 

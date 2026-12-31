@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/features/employer/invitations/domain/repository/employer_invitations_repository.dart';
 import 'package:patch_bro/features/employer/invitations/presentation/providers/employer_invitations_providers.dart';
 import 'package:patch_bro/features/employer/jobs/domain/entities/employer_job_entity.dart';
@@ -509,16 +509,17 @@ class _FakePostJobRepository implements PostJobRepository {
   @override
   Future<String?> createJob({
     required String category,
-    required String skill,
-    required DateTime date,
-    required DateTime time,
-    required List<String> slotIds,
-    required double latitude,
-    required double longitude,
-    required String locationAddress,
-    required String description,
-    required File? voiceRecording,
-    required List<File> images,
+  required String skill,
+  required List<String> skillIds,
+  required DateTime date,
+  required DateTime time,
+  required List<String> slotIds,
+  required double latitude,
+  required double longitude,
+  required String locationAddress,
+  required String description,
+  required File? voiceRecording,
+  required List<File> images,
   }) async {
     calls.add('create-job');
     return createdJobId;
@@ -527,20 +528,21 @@ class _FakePostJobRepository implements PostJobRepository {
   @override
   Future<EmployerJobEntity> updateJob({
     required String jobId,
-    required String category,
-    required String skill,
-    required DateTime date,
-    required DateTime time,
-    required List<String> slotIds,
-    required double latitude,
-    required double longitude,
-    required String locationAddress,
-    required String description,
-    required List<String> keepImagePaths,
-    required List<File> newImages,
-    required String? existingAudioPath,
-    required bool removeExistingAudio,
-    required File? newAudio,
+  required String category,
+  required String skill,
+  required List<String> skillIds,
+  required DateTime date,
+  required DateTime time,
+  required List<String> slotIds,
+  required double latitude,
+  required double longitude,
+  required String locationAddress,
+  required String description,
+  required List<String> keepImagePaths,
+  required List<File> newImages,
+  required String? existingAudioPath,
+  required bool removeExistingAudio,
+  required File? newAudio,
   }) async {
     calls.add('update-job');
     final now = DateTime.now();

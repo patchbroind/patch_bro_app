@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 
-class SelectionTile
-    extends StatelessWidget {
-  const SelectionTile({super.key, 
+class SelectionTile extends StatelessWidget {
+  const SelectionTile({
+    super.key,
     required this.icon,
     required this.title,
     required this.value,
@@ -16,28 +16,18 @@ class SelectionTile
   final VoidCallback onTap;
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-    final isSelected =
-        !value.startsWith(
-      'Select',
-    );
+  Widget build(BuildContext context) {
+    final isSelected = !value.startsWith('Select');
 
     return InkWell(
       onTap: onTap,
-      borderRadius:
-          BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding:
-            const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius:
-              BorderRadius.circular(14),
-          border: Border.all(
-            color: AppColors.border,
-          ),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -45,55 +35,32 @@ class SelectionTile
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color:
-                    AppColors.employerLight,
-                borderRadius:
-                    BorderRadius.circular(
-                  11,
-                ),
+                color: AppColors.employerLight,
+                borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(
-                icon,
-                color:
-                    AppColors.employerPrimary,
-                size: 20,
-              ),
+              child: Icon(icon, color: AppColors.employerPrimary, size: 20),
             ),
-            const SizedBox(
-              width: 10,
-            ),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(
-                          color:
-                              AppColors.textSecondary,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                  const SizedBox(
-                    height: 2,
-                  ),
+                  const SizedBox(height: 2),
                   Text(
                     value,
-                    overflow:
-                        TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(
-                          color: isSelected
-                              ? AppColors.textPrimary
-                              : AppColors.textHint,
-                          fontWeight:
-                              FontWeight.w600,
-                        ),
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: isSelected
+                          ? AppColors.textPrimary
+                          : AppColors.textHint,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),

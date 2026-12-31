@@ -21,6 +21,7 @@ class PostJobRemoteDataSource {
   Future<String> createJob({
     required String category,
     required String skill,
+    required List<String> skillIds,
     required DateTime date,
     required DateTime time,
     required List<String> slotIds,
@@ -37,6 +38,7 @@ class PostJobRemoteDataSource {
       formData,
       category: category,
       skill: skill,
+      skillIds: skillIds,
       date: date,
       time: time,
       slotIds: slotIds,
@@ -126,6 +128,7 @@ class PostJobRemoteDataSource {
     required String jobId,
     required String category,
     required String skill,
+    required List<String> skillIds,
     required DateTime date,
     required DateTime time,
     required List<String> slotIds,
@@ -145,6 +148,7 @@ class PostJobRemoteDataSource {
       formData,
       category: category,
       skill: skill,
+      skillIds: skillIds,
       date: date,
       time: time,
       slotIds: slotIds,
@@ -314,6 +318,7 @@ class PostJobRemoteDataSource {
     FormData formData, {
     required String category,
     required String skill,
+    required List<String> skillIds,
     required DateTime date,
     required DateTime time,
     required List<String> slotIds,
@@ -325,6 +330,8 @@ class PostJobRemoteDataSource {
     formData.fields.add(MapEntry('category', category));
 
     formData.fields.add(MapEntry('skill', skill));
+
+    formData.fields.add(MapEntry('skill_ids', jsonEncode(skillIds)));
 
     formData.fields.add(MapEntry('scheduled_date', _formatDate(date)));
 

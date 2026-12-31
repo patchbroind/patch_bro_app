@@ -37,12 +37,17 @@ class PostJobImagePicker extends StatelessWidget {
       children: [
         Text(
           'Images',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
 
         const SizedBox(height: 8),
 
-        Text('Add up to 2 images', style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          'Add up to 2 images',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
 
         const SizedBox(height: 12),
 
@@ -50,7 +55,6 @@ class PostJobImagePicker extends StatelessWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
- 
             // EXISTING SERVER IMAGES
 
             ...List.generate(existingImages.length, (index) {
@@ -64,7 +68,9 @@ class PostJobImagePicker extends StatelessWidget {
                   existingImages[index],
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
-                    return const Center(child: Icon(Icons.broken_image_outlined));
+                    return const Center(
+                      child: Icon(Icons.broken_image_outlined),
+                    );
                   },
                 ),
               );

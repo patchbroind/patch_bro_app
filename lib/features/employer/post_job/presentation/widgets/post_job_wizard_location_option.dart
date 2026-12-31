@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 
 class PostJobWizardLocationOption extends StatelessWidget {
-  const PostJobWizardLocationOption({super.key, 
+  const PostJobWizardLocationOption({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -23,7 +24,9 @@ class PostJobWizardLocationOption extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        border: Border.all(color: selected ? AppColors.employerPrimary : AppColors.border),
+        border: Border.all(
+          color: selected ? AppColors.employerPrimary : AppColors.border,
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -40,7 +43,8 @@ class PostJobWizardLocationOption extends StatelessWidget {
               ],
             ),
           ),
-          if (selected) const Icon(Icons.check_circle, color: AppColors.employerPrimary),
+          if (selected)
+            const Icon(Icons.check_circle, color: AppColors.employerPrimary),
         ],
       ),
     ),

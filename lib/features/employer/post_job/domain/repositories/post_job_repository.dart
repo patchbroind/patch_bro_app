@@ -6,6 +6,7 @@ abstract class PostJobRepository {
   Future<String?> createJob({
     required String category,
     required String skill,
+    required List<String> skillIds,
     required DateTime date,
     required DateTime time,
     required List<String> slotIds,
@@ -21,6 +22,7 @@ abstract class PostJobRepository {
     required String jobId,
     required String category,
     required String skill,
+    required List<String> skillIds,
     required DateTime date,
     required DateTime time,
     required List<String> slotIds,

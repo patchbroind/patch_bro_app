@@ -21,7 +21,9 @@ class PostJobWorkerSelectionTimeSlot extends ConsumerWidget {
             label: Text(
               jobState.selectedDate == null
                   ? 'Choose date'
-                  : MaterialLocalizations.of(context).formatMediumDate(jobState.selectedDate!),
+                  : MaterialLocalizations.of(
+                      context,
+                    ).formatMediumDate(jobState.selectedDate!),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -30,7 +32,9 @@ class PostJobWorkerSelectionTimeSlot extends ConsumerWidget {
         Expanded(
           child: PopupMenuButton<String>(
             tooltip: 'Change time slots',
-            onSelected: ref.read(postJobControllerProvider.notifier).toggleTimeSlot,
+            onSelected: ref
+                .read(postJobControllerProvider.notifier)
+                .toggleTimeSlot,
             itemBuilder: (context) => WorkTimeSlot.values
                 .map((slot) {
                   final selected = jobState.selectedSlotIds.contains(slot.id);
@@ -39,8 +43,12 @@ class PostJobWorkerSelectionTimeSlot extends ConsumerWidget {
                     child: Row(
                       children: [
                         Icon(
-                          selected ? Icons.check_box : Icons.check_box_outline_blank,
-                          color: selected ? AppColors.employerPrimary : AppColors.textSecondary,
+                          selected
+                              ? Icons.check_box
+                              : Icons.check_box_outline_blank,
+                          color: selected
+                              ? AppColors.employerPrimary
+                              : AppColors.textSecondary,
                           size: 20,
                         ),
                         const SizedBox(width: 8),
@@ -60,14 +68,18 @@ class PostJobWorkerSelectionTimeSlot extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.arrow_drop_down, color: AppColors.textSecondary, size: 20),
+                  const Icon(
+                    Icons.arrow_drop_down,
+                    color: AppColors.textSecondary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       'Change your slots',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.labelLarge?.copyWith(color: AppColors.textPrimary),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       softWrap: false,

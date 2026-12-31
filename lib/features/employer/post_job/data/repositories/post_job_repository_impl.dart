@@ -13,6 +13,7 @@ class PostJobRepositoryImpl implements PostJobRepository {
   Future<String?> createJob({
     required String category,
     required String skill,
+    required List<String> skillIds,
     required DateTime date,
     required DateTime time,
     required List<String> slotIds,
@@ -26,6 +27,7 @@ class PostJobRepositoryImpl implements PostJobRepository {
     return _remoteDataSource.createJob(
       category: category,
       skill: skill,
+      skillIds: skillIds,
       date: date,
       time: time,
       slotIds: slotIds,
@@ -43,6 +45,7 @@ class PostJobRepositoryImpl implements PostJobRepository {
     required String jobId,
     required String category,
     required String skill,
+    required List<String> skillIds,
     required DateTime date,
     required DateTime time,
     required List<String> slotIds,
@@ -60,6 +63,7 @@ class PostJobRepositoryImpl implements PostJobRepository {
       jobId: jobId,
       category: category,
       skill: skill,
+      skillIds: skillIds,
       date: date,
       time: time,
       slotIds: slotIds,

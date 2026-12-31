@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
-import 'package:patch_bro/features/employer/home/presentation/providers/employer_home_provider.dart';
 import 'package:patch_bro/features/employer/jobs/domain/entities/employer_job_entity.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/controllers/post_job_state.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/pages/employer_post_job_wizard.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_category_skill_fields.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_description_fields.dart';
-import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_section.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_schedule_fields.dart';
+import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_section.dart';
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
 import 'package:patch_bro/features/profile/presentation/pages/location_picker_page.dart';
+import 'package:patch_bro/shared/skills/presentation/providers/skillproviders.dart';
 
 import '../providers/post_job_providers.dart';
 import '../widgets/edit_job_sub_header.dart';
@@ -35,7 +35,6 @@ class EmployerEditJobPage extends ConsumerStatefulWidget {
 }
 
 class _EmployerEditJobPageState extends ConsumerState<EmployerEditJobPage> {
-  late final TextEditingController _skillController;
   late final TextEditingController _descriptionController;
   late final ValueNotifier<String?> _categoryValueNotifier;
 
@@ -47,7 +46,6 @@ class _EmployerEditJobPageState extends ConsumerState<EmployerEditJobPage> {
   void initState() {
     super.initState();
 
-    _skillController = TextEditingController();
 
     _descriptionController = TextEditingController();
     _categoryValueNotifier = ValueNotifier<String?>(null);
@@ -75,7 +73,6 @@ class _EmployerEditJobPageState extends ConsumerState<EmployerEditJobPage> {
 
     controller.initializeForEdit(job);
 
-    _skillController.text = job.skill;
 
     _descriptionController.text = job.description;
   }
@@ -84,7 +81,6 @@ class _EmployerEditJobPageState extends ConsumerState<EmployerEditJobPage> {
   void dispose() {
     _recordingTimer?.cancel();
 
-    _skillController.dispose();
     _descriptionController.dispose();
     _categoryValueNotifier.dispose();
 
@@ -93,7 +89,6 @@ class _EmployerEditJobPageState extends ConsumerState<EmployerEditJobPage> {
   // RESE====================
 
   void _resetForm() {
-    _skillController.clear();
     _descriptionController.clear();
 
     _recordingTimer?.cancel();
@@ -312,11 +307,8 @@ class _EmployerEditJobPageState extends ConsumerState<EmployerEditJobPage> {
         _categoryValueNotifier.value = next.isEmpty ? null : next;
       },
     );
-    final categories = ref.watch(
-      employerHomeControllerProvider.select(
-        (homeState) => homeState.categories,
-      ),
-    );
+    final categoriesAsync = ref.watch(categoriesProvider);
+final categories = categoriesAsync.value ?? [];
 
     final isSubmitting = state.status == PostJobStatus.submitting;
 
@@ -367,19 +359,20 @@ class _EmployerEditJobPageState extends ConsumerState<EmployerEditJobPage> {
                         title: 'Job Details',
                         subtitle: 'Tell workers what kind of work you need.',
                         child: PostJobCategorySkillFields(
-                          categories: categories,
-                          selectedCategory: state.category,
-                          categoryValueNotifier: _categoryValueNotifier,
-                          skillController: _skillController,
-                          onCategoryChanged: ref
-                              .read(postJobControllerProvider.notifier)
-                              .setCategory,
-                          onSkillChanged: ref
-                              .read(postJobControllerProvider.notifier)
-                              .setSkill,
-                          categoryHintText: 'Enter job category',
-                          validateCategory: true,
-                        ),
+  categories: categories,
+  selectedCategory: state.category,
+  categoryValueNotifier: _categoryValueNotifier,
+  selectedSkillIds: state.selectedSkillIds,
+  selectedSkillNames: state.selectedSkillNames,
+  onCategoryChanged: ref
+      .read(postJobControllerProvider.notifier)
+      .setCategory,
+  onSkillsChanged: ref
+      .read(postJobControllerProvider.notifier)
+      .setSelectedSkills,
+  categoryHintText: 'Select job category',
+  validateCategory: true,
+),
                       ),
 
                       const SizedBox(height: 24),

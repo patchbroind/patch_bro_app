@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 
-
 class PostJobVoiceRecorder extends StatelessWidget {
   final bool isRecording;
   final Duration duration;
@@ -21,11 +20,9 @@ class PostJobVoiceRecorder extends StatelessWidget {
   });
 
   String _formatDuration(Duration value) {
-    final minutes =
-        value.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final minutes = value.inMinutes.remainder(60).toString().padLeft(2, '0');
 
-    final seconds =
-        value.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final seconds = value.inSeconds.remainder(60).toString().padLeft(2, '0');
 
     return '$minutes:$seconds';
   }
@@ -35,14 +32,10 @@ class PostJobVoiceRecorder extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.employerLight.withValues(
-          alpha: 0.45,
-        ),
+        color: AppColors.employerLight.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.employerPrimary.withValues(
-            alpha: 0.18,
-          ),
+          color: AppColors.employerPrimary.withValues(alpha: 0.18),
         ),
       ),
       child: Row(
@@ -57,9 +50,7 @@ class PostJobVoiceRecorder extends StatelessWidget {
             child: IconButton(
               onPressed: isRecording ? onStop : onStart,
               icon: Icon(
-                isRecording
-                    ? Icons.stop
-                    : Icons.mic_none,
+                isRecording ? Icons.stop : Icons.mic_none,
                 color: Colors.white,
                 size: 22,
               ),
@@ -68,35 +59,28 @@ class PostJobVoiceRecorder extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   isRecording
                       ? 'Recording...'
                       : hasRecording
-                          ? 'Voice description added'
-                          : 'Add voice description',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      ? 'Voice description added'
+                      : 'Add voice description',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   isRecording
                       ? _formatDuration(duration)
                       : hasRecording
-                          ? 'Tap remove to record again'
-                          : 'Describe the job using your voice',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                      ? 'Tap remove to record again'
+                      : 'Describe the job using your voice',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -105,10 +89,7 @@ class PostJobVoiceRecorder extends StatelessWidget {
             IconButton(
               onPressed: onRemove,
               tooltip: 'Remove recording',
-              icon: const Icon(
-                Icons.delete_outline,
-                color: AppColors.error,
-              ),
+              icon: const Icon(Icons.delete_outline, color: AppColors.error),
             ),
         ],
       ),

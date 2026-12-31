@@ -8,7 +8,14 @@ class PostJobWizardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = (step + 1) / 6;
-    final labels = ['Category', 'Schedule', 'Location', 'Description', 'Images', 'Workers'];
+    final labels = [
+      'Category',
+      'Schedule',
+      'Location',
+      'Description',
+      'Images',
+      'Workers',
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: Column(

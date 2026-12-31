@@ -17,12 +17,12 @@ class PostJobWizardImagesStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PostJobSection(
-        title: 'Add job images',
-        subtitle: 'Images are optional. You can add up to two.',
-        child: PostJobImagePicker(
-          images: state.images,
-          onAdd: onAdd,
-          onRemove: onRemove,
-        ),
-      );
+    title: 'Add job images',
+    subtitle: 'Images are optional. You can add up to two.',
+    child: PostJobImagePicker(
+      images: state.images,
+      onAdd: onAdd,
+      onRemove: onRemove,
+    ),
+  );
 }

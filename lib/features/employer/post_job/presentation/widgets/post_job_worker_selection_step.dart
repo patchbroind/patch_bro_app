@@ -194,7 +194,7 @@ class _PostJobWorkerSelectionStepState extends ConsumerState<PostJobWorkerSelect
     final normalizedCategory = _normalize(category);
     final normalizedSkill = _normalize(skill);
 
-    if (normalizedCategory.isEmpty || normalizedSkill.isEmpty || date == null || slotIds.isEmpty) {
+    if (normalizedCategory.isEmpty || date == null || slotIds.isEmpty) {
       return const [];
     }
 
@@ -208,9 +208,9 @@ class _PostJobWorkerSelectionStepState extends ConsumerState<PostJobWorkerSelect
           final matchesCategory = _normalize(worker.profession) == normalizedCategory;
 
           // 2. Match the required job skill with worker skills.
-          final matchesSkill = worker.skills.any(
-            (workerSkill) => _normalize(workerSkill) == normalizedSkill,
-          );
+          final matchesSkill =
+              normalizedSkill.isEmpty ||
+              worker.skills.any((workerSkill) => _normalize(workerSkill) == normalizedSkill);
 
           // 3. Read the worker's schedule.
           //
