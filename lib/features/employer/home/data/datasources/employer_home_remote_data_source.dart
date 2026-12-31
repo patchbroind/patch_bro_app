@@ -71,7 +71,7 @@ class EmployerHomeRemoteDataSource {
 //FETCH CATEGORIES
 //===============================================================
 Future<List<CategoryModel>> getCategories() async {
-    final response = await _apiClient.get('/categories');
+    final response = await _apiClient.get(ApiEndpoints.categories);
 
     final data = response.data;
 

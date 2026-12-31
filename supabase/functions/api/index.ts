@@ -859,6 +859,11 @@ Deno.serve(
           "/categories",
         );
 
+      const skillsRoute =
+        url.pathname.endsWith(
+          "/skills",
+        );
+
       const workerProfileRoute =
         url.pathname.endsWith(
           "/worker/profile",
@@ -941,6 +946,7 @@ Deno.serve(
         !workerWorkLocationRoute &&
         !employerHomeRoute &&
         !categoriesRoute &&
+        !skillsRoute &&
         !workerProfileRoute &&
         !workerIdVerificationRoute &&
         !workerJobsRoute &&
@@ -1292,6 +1298,67 @@ Deno.serve(
           message:
             "Categories fetched successfully",
           data: categories ?? [],
+        });
+      }
+
+
+      // ============================================================
+      // GET SKILLS BY CATEGORY
+      // ============================================================
+          
+      if (
+        req.method === "GET" &&
+        skillsRoute
+      ) {
+        const categoryId =
+          url.searchParams
+            .get("category_id")
+            ?.trim();
+      
+        if (!categoryId) {
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Category ID is required",
+            },
+            400,
+          );
+        }
+      
+        const {
+          data: skills,
+          error: skillsError,
+        } = await supabaseAdmin
+          .from("skills")
+          .select(
+            "id, category_id, name, code, description, " +
+            "base_hourly_rate, is_active",
+          )
+          .eq("category_id", categoryId)
+          .eq("is_active", true)
+          .order("name", {
+            ascending: true,
+          });
+        
+        if (skillsError) {
+          console.error(
+            "Skills fetch failed:",
+            skillsError,
+          );
+        
+          return jsonCorsResponse(
+            {
+              success: false,
+              message: "Failed to fetch skills",
+            },
+            500,
+          );
+        }
+      
+        return jsonCorsResponse({
+          success: true,
+          message: "Skills fetched successfully",
+          data: skills ?? [],
         });
       }
 
