@@ -3,10 +3,7 @@ import 'package:patch_bro/core/theme/app_colors.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/controllers/post_job_state.dart';
 
 class PostJobSelectedWorkersCount extends StatelessWidget {
-  const PostJobSelectedWorkersCount({
-    super.key,
-    required this.jobState,
-  });
+  const PostJobSelectedWorkersCount({super.key, required this.jobState});
 
   final PostJobState jobState;
 

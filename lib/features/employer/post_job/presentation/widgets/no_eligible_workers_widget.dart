@@ -11,7 +11,11 @@ class NoEligibleWorkersWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.people_outline_rounded, size: 42, color: AppColors.employerPrimary),
+          Icon(
+            Icons.people_outline_rounded,
+            size: 42,
+            color: AppColors.employerPrimary,
+          ),
           const SizedBox(height: 12),
           Text(
             'No eligible workers found',
@@ -24,7 +28,9 @@ class NoEligibleWorkersWidget extends StatelessWidget {
           Text(
             'Try adjusting the selected category or required skill.',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),

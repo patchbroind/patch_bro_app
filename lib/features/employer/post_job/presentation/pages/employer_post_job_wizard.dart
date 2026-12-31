@@ -1,15 +1,14 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/app/router/route_names.dart';
 import 'package:patch_bro/core/errors/app_error_message.dart';
 import 'package:patch_bro/core/location/location_service.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
-import 'package:patch_bro/features/employer/home/domain/entities/category_entity.dart';
 import 'package:patch_bro/features/employer/home/presentation/providers/employer_home_provider.dart';
 import 'package:patch_bro/features/employer/jobs/presentation/providers/employer_jobs_providers.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/controllers/post_job_state.dart';
@@ -23,18 +22,18 @@ import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_j
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_worker_selection_step.dart';
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
 import 'package:patch_bro/features/profile/presentation/pages/location_picker_page.dart';
+import 'package:patch_bro/shared/skills/domain/entities/category_entity.dart';
+import 'package:patch_bro/shared/skills/presentation/providers/skillproviders.dart';
 
-/// Create-only job flow. The edit screen deliberately remains the original
-/// single-page form in [EmployerPostJobPage].
 class EmployerPostJobWizard extends ConsumerStatefulWidget {
   const EmployerPostJobWizard({super.key});
 
   @override
-  ConsumerState<EmployerPostJobWizard> createState() => _EmployerPostJobWizardState();
+  ConsumerState<EmployerPostJobWizard> createState() =>
+      _EmployerPostJobWizardState();
 }
 
 class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
-  late final TextEditingController _skillController;
   late final TextEditingController _descriptionController;
   late final ValueNotifier<String?> _categoryValueNotifier;
   Timer? _recordingTimer;
@@ -42,17 +41,16 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
   @override
   void initState() {
     super.initState();
-    ref.read(employerHomeControllerProvider.notifier).loadCategories();
     final state = ref.read(postJobControllerProvider);
-    _skillController = TextEditingController(text: state.skill);
     _descriptionController = TextEditingController(text: state.description);
-    _categoryValueNotifier = ValueNotifier<String?>(state.category.isEmpty ? null : state.category);
+    _categoryValueNotifier = ValueNotifier<String?>(
+      state.category.isEmpty ? null : state.category,
+    );
   }
 
   @override
   void dispose() {
     _recordingTimer?.cancel();
-    _skillController.dispose();
     _descriptionController.dispose();
     _categoryValueNotifier.dispose();
     super.dispose();
@@ -134,7 +132,9 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
         _recordingTimer?.cancel();
         return;
       }
-      controller.updateRecordingDuration(state.recordingDuration + const Duration(seconds: 1));
+      controller.updateRecordingDuration(
+        state.recordingDuration + const Duration(seconds: 1),
+      );
     });
   }
 
@@ -145,7 +145,9 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    final jobId = await ref.read(postJobControllerProvider.notifier).submitJob();
+    final jobId = await ref
+        .read(postJobControllerProvider.notifier)
+        .submitJob();
     if (!mounted) return;
     if (jobId == null || jobId.isEmpty) {
       final error = ref.read(postJobControllerProvider).errorMessage;
@@ -167,7 +169,9 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
   }
 
   void _next() {
-    final advanced = ref.read(postJobControllerProvider.notifier).goToNextStep();
+    final advanced = ref
+        .read(postJobControllerProvider.notifier)
+        .goToNextStep();
     if (!advanced && mounted) {
       final error = ref.read(postJobControllerProvider).errorMessage;
       if (error != null) AppSnackbar.error(context, error);
@@ -177,15 +181,14 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(postJobControllerProvider);
-    ref.listen<String>(postJobControllerProvider.select((state) => state.category), (
-      previous,
-      next,
-    ) {
-      _categoryValueNotifier.value = next.isEmpty ? null : next;
-    });
-    final categories = ref.watch(
-      employerHomeControllerProvider.select((homeState) => homeState.categories),
+    ref.listen<String>(
+      postJobControllerProvider.select((state) => state.category),
+      (previous, next) {
+        _categoryValueNotifier.value = next.isEmpty ? null : next;
+      },
     );
+    final categoriesAsync = ref.watch(categoriesProvider);
+final categories = categoriesAsync.value ?? [];
     final isSubmitting = state.status == PostJobStatus.submitting;
 
     return PopScope(
@@ -218,7 +221,9 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
                         child: OutlinedButton(
                           onPressed: isSubmitting
                               ? null
-                              : ref.read(postJobControllerProvider.notifier).goToPreviousStep,
+                              : ref
+                                    .read(postJobControllerProvider.notifier)
+                                    .goToPreviousStep,
                           child: const Text('Back'),
                         ),
                       ),
@@ -230,9 +235,13 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
                         label: state.currentStep == 5 ? 'Post Job' : 'Next',
                         isLoading: isSubmitting,
                         leadingIcon: Icon(
-                          state.currentStep == 5 ? Icons.add_circle_outline : Icons.arrow_forward,
+                          state.currentStep == 5
+                              ? Icons.add_circle_outline
+                              : Icons.arrow_forward,
                         ),
-                        onPressed: isSubmitting ? null : (state.currentStep == 5 ? _submit : _next),
+                        onPressed: isSubmitting
+                            ? null
+                            : (state.currentStep == 5 ? _submit : _next),
                       ),
                     ),
                   ],
@@ -246,23 +255,25 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
   }
 
   Widget _buildStep(PostJobState state, List<CategoryEntity> categories) {
-    final controller = ref.read(postJobControllerProvider.notifier);
-    return switch (state.currentStep) {
-      0 => PostJobWizardCategoryStep(
+  final controller = ref.read(postJobControllerProvider.notifier);
+
+  return switch (state.currentStep) {
+    0 => PostJobWizardCategoryStep(
         categories: categories,
         selectedCategory: state.category,
         categoryValueNotifier: _categoryValueNotifier,
-        skillController: _skillController,
+        selectedSkillIds: state.selectedSkillIds,
+        selectedSkillNames: state.selectedSkillNames,
         onCategoryChanged: controller.setCategory,
-        onSkillChanged: controller.setSkill,
+        onSkillsChanged: controller.setSelectedSkills,
       ),
-      1 => PostJobWizardScheduleStep(
+    1 => PostJobWizardScheduleStep(
         state: state,
         onSelectDate: _selectDate,
         onSlotToggled: controller.toggleTimeSlot,
       ),
-      2 => _buildLocationStep(state),
-      3 => PostJobWizardDescriptionStep(
+    2 => _buildLocationStep(state),
+    3 => PostJobWizardDescriptionStep(
         state: state,
         descriptionController: _descriptionController,
         onDescriptionChanged: controller.setDescription,
@@ -270,14 +281,14 @@ class _EmployerPostJobWizardState extends ConsumerState<EmployerPostJobWizard> {
         onStopRecording: _stopRecording,
         onRemoveRecording: controller.removeVoiceRecording,
       ),
-      4 => PostJobWizardImagesStep(
+    4 => PostJobWizardImagesStep(
         state: state,
         onAdd: controller.pickImages,
         onRemove: controller.removeImage,
       ),
-      _ => PostJobWorkerSelectionStep(),
-    };
-  }
+    _ => PostJobWorkerSelectionStep(),
+  };
+}
 
   Widget _buildLocationStep(PostJobState state) {
     final savedLocation = ref.watch(employerHomeProvider).value?.location;

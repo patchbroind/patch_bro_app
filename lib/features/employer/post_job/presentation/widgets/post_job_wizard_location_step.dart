@@ -26,7 +26,8 @@ class PostJobWizardLocationStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasSelectedLocation = selectedAddress?.trim().isNotEmpty == true;
-    final isSavedSelected = savedLocation != null &&
+    final isSavedSelected =
+        savedLocation != null &&
         latitude == savedLocation!.latitude &&
         longitude == savedLocation!.longitude;
 

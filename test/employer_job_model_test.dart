@@ -1,16 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/features/employer/jobs/data/models/employer_job_model.dart';
 import 'package:patch_bro/features/employer/jobs/presentation/widgets/job_detail_schedule_card.dart';
 
 void main() {
   test('parses scheduled slots from API arrays and encoded JSON strings', () {
-    final fromList = EmployerJobModel.fromJson(
-      _jobJson(['morning_1', 'afternoon_2']),
-    );
-    final fromJsonString = EmployerJobModel.fromJson(
-      _jobJson('["morning_1","afternoon_2"]'),
-    );
+    final fromList = EmployerJobModel.fromJson(_jobJson(['morning_1', 'afternoon_2']));
+    final fromJsonString = EmployerJobModel.fromJson(_jobJson('["morning_1","afternoon_2"]'));
 
     expect(fromList.scheduledSlotIds, ['morning_1', 'afternoon_2']);
     expect(fromJsonString.scheduledSlotIds, ['morning_1', 'afternoon_2']);
@@ -22,9 +18,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final job = EmployerJobModel.fromJson(
-      _jobJson(['morning_1', 'afternoon_2']),
-    ).toEntity();
+    final job = EmployerJobModel.fromJson(_jobJson(['morning_1', 'afternoon_2'])).toEntity();
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: JobDetailScheduleCard(job: job)),
@@ -34,16 +28,14 @@ void main() {
     expect(find.text('8:00 AM – 10:00 AM'), findsOneWidget);
     expect(find.text('3:00 PM – 5:00 PM'), findsOneWidget);
     expect(find.text('Time'), findsNothing);
-    final slotCards = find.byType(InkWell);
-    expect(slotCards, findsNWidgets(4));
-    expect(
-      tester.getTopLeft(slotCards.at(0)).dy,
-      tester.getTopLeft(slotCards.at(1)).dy,
-    );
-    expect(
-      tester.getTopLeft(slotCards.at(1)).dx,
-      greaterThan(tester.getTopLeft(slotCards.at(0)).dx),
-    );
+    // All four schedule slots should be displayed in read-only mode.
+    expect(find.text('Morning'), findsOneWidget);
+    expect(find.text('Afternoon'), findsOneWidget);
+    expect(find.text('8:00 AM – 10:00 AM'), findsOneWidget);
+    expect(find.text('3:00 PM – 5:00 PM'), findsOneWidget);
+
+    // The schedule must not expose interactive slot controls.
+    expect(find.byType(InkWell), findsNothing);
   });
 }
 

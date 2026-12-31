@@ -40,9 +40,9 @@ class PostJobInvitationFailureDialog extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   'Workers who were not invited:',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 ...failedWorkerNames.map(
@@ -50,7 +50,11 @@ class PostJobInvitationFailureDialog extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Row(
                       children: [
-                        const Icon(Icons.person_outline_rounded, size: 18, color: AppColors.error),
+                        const Icon(
+                          Icons.person_outline_rounded,
+                          size: 18,
+                          color: AppColors.error,
+                        ),
                         const SizedBox(width: 7),
                         Expanded(child: Text(name)),
                       ],
@@ -63,12 +67,16 @@ class PostJobInvitationFailureDialog extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(FailedInvitationAction.notNow),
+            onPressed: () =>
+                Navigator.of(context).pop(FailedInvitationAction.notNow),
             child: const Text('Not Now'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.employerPrimary),
-            onPressed: () => Navigator.of(context).pop(FailedInvitationAction.reinvite),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.employerPrimary,
+            ),
+            onPressed: () =>
+                Navigator.of(context).pop(FailedInvitationAction.reinvite),
             child: const Text('Re invite'),
           ),
         ],

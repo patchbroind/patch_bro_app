@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:patch_bro/core/scheduling/work_time_slot.dart';
 import 'package:patch_bro/features/employer/invitations/presentation/providers/employer_invitations_providers.dart';
 import 'package:patch_bro/features/employer/jobs/domain/entities/employer_job_entity.dart';
 import 'package:patch_bro/features/employer/workers/domain/entity/employer_worker_entity.dart';
+import 'package:patch_bro/shared/skills/domain/entities/skill_entity.dart';
 import 'package:record/record.dart';
-import 'package:patch_bro/core/scheduling/work_time_slot.dart';
 
 import '../../../../profile/domain/entities/profile_location.dart';
 import '../../domain/repositories/post_job_repository.dart';
@@ -44,21 +45,40 @@ class PostJobController extends Notifier<PostJobState> {
     return const PostJobState();
   }
 
-  // ---------------------------------------------------------------------------
-  // FORM FIELDS
-  // ---------------------------------------------------------------------------
-
   void setCategory(String value) {
     state = state.copyWith(
       category: value,
+      skill: '',
+      clearSelectedSkills: true,
       status: PostJobStatus.initial,
       clearError: true,
     );
   }
 
+  /// Legacy single-skill setter.
+  /// Kept temporarily for existing call sites.
   void setSkill(String value) {
+    final trimmedValue = value.trim();
+
     state = state.copyWith(
-      skill: value,
+      skill: trimmedValue,
+      selectedSkillIds: const [],
+      selectedSkillNames: trimmedValue.isEmpty ? const [] : [trimmedValue],
+      status: PostJobStatus.initial,
+      clearError: true,
+    );
+  }
+
+  /// Updates the selected skills from the shared skills catalogue.
+  void setSelectedSkills(List<SkillEntity> skills) {
+    final selected = skills
+        .where((skill) => skill.id.trim().isNotEmpty)
+        .toList(growable: false);
+
+    state = state.copyWith(
+      selectedSkillIds: selected.map((skill) => skill.id).toList(),
+      selectedSkillNames: selected.map((skill) => skill.name).toList(),
+      skill: selected.isEmpty ? '' : selected.first.name,
       status: PostJobStatus.initial,
       clearError: true,
     );
@@ -251,6 +271,10 @@ class PostJobController extends Notifier<PostJobState> {
       editingJobId: job.id,
       category: job.category,
       skill: job.skill,
+      selectedSkillIds: const [],
+      selectedSkillNames: job.skill.trim().isEmpty
+          ? const []
+          : [job.skill.trim()],
       selectedDate: job.date,
       selectedTime: job.time,
       selectedSlotIds: effectiveWorkTimeSlotIds(
@@ -486,8 +510,8 @@ class PostJobController extends Notifier<PostJobState> {
         }
         // The current API stores one required-skill string; do not fabricate a
         // multi-skill payload until the backend supplies that contract.
-        if (state.skill.trim().isEmpty) {
-          return 'Please enter the required skill.';
+        if (state.selectedSkillNames.isEmpty && state.skill.trim().isEmpty) {
+          return 'Please select at least one skill.';
         }
         return null;
       case 1:
@@ -588,6 +612,7 @@ class PostJobController extends Notifier<PostJobState> {
           jobId: state.editingJobId!,
           category: state.category.trim(),
           skill: state.skill.trim(),
+          skillIds: state.selectedSkillIds,
           date: state.selectedDate!,
           time: state.selectedTime!,
           slotIds: state.selectedSlotIds,
@@ -629,6 +654,7 @@ class PostJobController extends Notifier<PostJobState> {
       final jobId = await _repository.createJob(
         category: state.category.trim(),
         skill: state.skill.trim(),
+        skillIds: state.selectedSkillIds,
         date: state.selectedDate!,
         time: state.selectedTime!,
         slotIds: state.selectedSlotIds,

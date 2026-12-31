@@ -1,4 +1,3 @@
-
 import '../../domain/entities/skill_entity.dart';
 
 class SkillModel extends SkillEntity {
@@ -19,8 +18,7 @@ class SkillModel extends SkillEntity {
       name: json['name']?.toString() ?? '',
       code: json['code']?.toString(),
       description: json['description']?.toString(),
-      baseHourlyRate:
-          (json['base_hourly_rate'] as num?)?.toDouble(),
+      baseHourlyRate: (json['base_hourly_rate'] as num?)?.toDouble(),
       isActive: json['is_active'] as bool? ?? true,
     );
   }

@@ -1,5 +1,7 @@
+
 import 'package:material_ui/material_ui.dart';
-import 'package:patch_bro/features/employer/home/domain/entities/category_entity.dart';
+import 'package:patch_bro/shared/skills/domain/entities/category_entity.dart';
+import 'package:patch_bro/shared/skills/domain/entities/skill_entity.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_category_skill_fields.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_section.dart';
 
@@ -9,31 +11,33 @@ class PostJobWizardCategoryStep extends StatelessWidget {
     required this.categories,
     required this.selectedCategory,
     required this.categoryValueNotifier,
-    required this.skillController,
+    required this.selectedSkillIds,
+    required this.selectedSkillNames,
     required this.onCategoryChanged,
-    required this.onSkillChanged,
+    required this.onSkillsChanged,
   });
 
   final List<CategoryEntity> categories;
   final String selectedCategory;
   final ValueNotifier<String?> categoryValueNotifier;
-  final TextEditingController skillController;
+  final List<String> selectedSkillIds;
+  final List<String> selectedSkillNames;
   final ValueChanged<String> onCategoryChanged;
-  final ValueChanged<String> onSkillChanged;
+  final ValueChanged<List<SkillEntity>> onSkillsChanged;
 
   @override
   Widget build(BuildContext context) {
     return PostJobSection(
-      title: 'Category and required skill',
-      subtitle: 'Choose the work type and the primary skill you need.',
+      title: 'Category and required skills',
+      subtitle: 'Choose the work type and the skills you need.',
       child: PostJobCategorySkillFields(
         categories: categories,
         selectedCategory: selectedCategory,
         categoryValueNotifier: categoryValueNotifier,
-        skillController: skillController,
+        selectedSkillIds: selectedSkillIds,
+        selectedSkillNames: selectedSkillNames,
         onCategoryChanged: onCategoryChanged,
-        onSkillChanged: onSkillChanged,
-        showSkillHint: true,
+        onSkillsChanged: onSkillsChanged,
         retainLegacyCategory: false,
       ),
     );

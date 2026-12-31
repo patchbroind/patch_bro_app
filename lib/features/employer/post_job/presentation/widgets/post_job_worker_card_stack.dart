@@ -47,10 +47,14 @@ class _PostJobWorkerCardStackState extends State<PostJobWorkerCardStack> {
   Widget build(BuildContext context) {
     if (widget.workers.isEmpty) return const SizedBox.shrink();
 
-    final index = widget.activeIndex.clamp(0, widget.workers.length - 1).toInt();
+    final index = widget.activeIndex
+        .clamp(0, widget.workers.length - 1)
+        .toInt();
     final activeWorker = widget.workers[index];
     final previousWorker = index > 0 ? widget.workers[index - 1] : null;
-    final nextWorker = index < widget.workers.length - 1 ? widget.workers[index + 1] : null;
+    final nextWorker = index < widget.workers.length - 1
+        ? widget.workers[index + 1]
+        : null;
     final cardHeight = widget.height - 42;
 
     return SizedBox(
@@ -60,7 +64,8 @@ class _PostJobWorkerCardStackState extends State<PostJobWorkerCardStack> {
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onHorizontalDragUpdate: (details) => _dragDistance += details.delta.dx,
+              onHorizontalDragUpdate: (details) =>
+                  _dragDistance += details.delta.dx,
               onHorizontalDragEnd: (details) {
                 final velocity = details.primaryVelocity ?? 0;
                 if (_dragDistance < -35 || velocity < -250) {
@@ -82,7 +87,9 @@ class _PostJobWorkerCardStackState extends State<PostJobWorkerCardStack> {
                       child: _CardPreview(
                         worker: nextWorker,
                         height: cardHeight,
-                        selected: widget.selectedWorkerIds.contains(nextWorker.id),
+                        selected: widget.selectedWorkerIds.contains(
+                          nextWorker.id,
+                        ),
                         canSelect:
                             widget.allowIneligibleSelection ||
                             widget.eligibleWorkerIds.contains(nextWorker.id),
@@ -97,10 +104,14 @@ class _PostJobWorkerCardStackState extends State<PostJobWorkerCardStack> {
                       child: _CardPreview(
                         worker: previousWorker,
                         height: cardHeight,
-                        selected: widget.selectedWorkerIds.contains(previousWorker.id),
+                        selected: widget.selectedWorkerIds.contains(
+                          previousWorker.id,
+                        ),
                         canSelect:
                             widget.allowIneligibleSelection ||
-                            widget.eligibleWorkerIds.contains(previousWorker.id),
+                            widget.eligibleWorkerIds.contains(
+                              previousWorker.id,
+                            ),
                       ),
                     ),
                   Positioned(
@@ -128,12 +139,18 @@ class _PostJobWorkerCardStackState extends State<PostJobWorkerCardStack> {
                         child: PostJobWorkerCard(
                           key: ValueKey('active-${activeWorker.id}'),
                           worker: activeWorker,
-                          isSelected: widget.selectedWorkerIds.contains(activeWorker.id),
+                          isSelected: widget.selectedWorkerIds.contains(
+                            activeWorker.id,
+                          ),
                           canSelect:
                               widget.allowIneligibleSelection ||
-                              widget.eligibleWorkerIds.contains(activeWorker.id),
-                          onToggleSelected: () => widget.onToggleSelected(activeWorker.id),
-                          onMoreDetails: () => widget.onMoreDetails(activeWorker),
+                              widget.eligibleWorkerIds.contains(
+                                activeWorker.id,
+                              ),
+                          onToggleSelected: () =>
+                              widget.onToggleSelected(activeWorker.id),
+                          onMoreDetails: () =>
+                              widget.onMoreDetails(activeWorker),
                         ),
                       ),
                     ),
@@ -161,7 +178,9 @@ class _PostJobWorkerCardStackState extends State<PostJobWorkerCardStack> {
                   ),
                 ),
                 IconButton(
-                  onPressed: index < widget.workers.length - 1 ? () => _moveBy(1) : null,
+                  onPressed: index < widget.workers.length - 1
+                      ? () => _moveBy(1)
+                      : null,
                   tooltip: 'Next worker',
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.chevron_right_rounded),

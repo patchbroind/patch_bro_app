@@ -1,4 +1,3 @@
-
 class SkillEntity {
   const SkillEntity({
     required this.id,

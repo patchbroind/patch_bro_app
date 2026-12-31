@@ -2,7 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
 
 class PostJobWorkerLoadError extends StatelessWidget {
-  const PostJobWorkerLoadError({super.key, required this.message, required this.onRetry});
+  const PostJobWorkerLoadError({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
 
   final String message;
   final VoidCallback onRetry;
