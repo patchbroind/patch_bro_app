@@ -1,23 +1,21 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/core/utils/app_snackbar.dart';
 import 'package:patch_bro/core/validators/validators.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
 import 'package:patch_bro/core/widgets/app_text_field.dart';
 import 'package:patch_bro/features/worker/profile/presentation/widgets/worker_profile_section_widget.dart';
+import 'package:patch_bro/shared/skills/presentation/providers/skillproviders.dart';
+import 'package:patch_bro/shared/skills/presentation/widgets/multi_select_skill_chips.dart';
 
 import '../providers/worker_profile_providers.dart';
 import '../widgets/worker_profile_about.dart';
 import '../widgets/worker_profile_header.dart';
 import '../widgets/worker_profile_profession.dart';
-import '../widgets/worker_profile_skills.dart';
 
-class WorkerEditProfessionalInformationPage
-    extends ConsumerStatefulWidget {
+class WorkerEditProfessionalInformationPage extends ConsumerStatefulWidget {
   const WorkerEditProfessionalInformationPage({super.key});
 
   @override
@@ -28,46 +26,13 @@ class WorkerEditProfessionalInformationPage
 class _WorkerEditProfessionalInformationPageState
     extends ConsumerState<WorkerEditProfessionalInformationPage> {
   final _formKey = GlobalKey<FormState>();
-
   final _aboutController = TextEditingController();
   final _experienceController = TextEditingController();
 
-  static const _professions = [
-    'Plumber',
-    'Electrician',
-    'Carpenter',
-    'Painter',
-    'AC Technician',
-    'Mason',
-    'Welder',
-    'Tile Worker',
-    'Gardener',
-    'Cleaner',
-    'Mechanic',
-    'Other',
-  ];
-
-  static const _skills = [
-    'Pipe Repair',
-    'Bathroom',
-    'Water Tank',
-    'Wiring',
-    'Fan Installation',
-    'Switch Repair',
-    'Furniture',
-    'Wood Work',
-    'Door Repair',
-    'Interior Painting',
-    'Exterior Painting',
-    'Wall Finishing',
-    'AC Repair',
-    'AC Installation',
-    'General Maintenance',
-  ];
-
-  String _profession = _professions.first;
-
+  String _profession = '';
   final Set<String> _selectedSkills = {};
+
+  bool _profilePopulated = false;
 
   @override
   void initState() {
@@ -88,15 +53,12 @@ class _WorkerEditProfessionalInformationPageState
   }
 
   void _populateProfile() {
+    if (_profilePopulated) return;
+
     final profile = ref.read(workerProfileControllerProvider).profile;
+    if (profile == null) return;
 
-    if (profile == null || _experienceController.text.isNotEmpty) {
-      return;
-    }
-
-    _profession = _professions.contains(profile.profession)
-        ? profile.profession
-        : 'Other';
+    _profession = profile.profession;
 
     _selectedSkills
       ..clear()
@@ -104,6 +66,30 @@ class _WorkerEditProfessionalInformationPageState
 
     _aboutController.text = profile.about;
     _experienceController.text = profile.experienceYears.toString();
+
+    _profilePopulated = true;
+  }
+
+  void _onProfessionChanged(String value) {
+    if (value == _profession) return;
+
+    setState(() {
+      _profession = value;
+
+      // Skills belong to a category. Clear the previous category's
+      // selections when the category changes.
+      _selectedSkills.clear();
+    });
+  }
+
+  void _onSkillChanged(String skill, bool selected) {
+    setState(() {
+      if (selected) {
+        _selectedSkills.add(skill);
+      } else {
+        _selectedSkills.remove(skill);
+      }
+    });
   }
 
   Future<void> _save() async {
@@ -121,9 +107,7 @@ class _WorkerEditProfessionalInformationPageState
       return;
     }
 
-    // Preserve the existing availability configuration.
-    final existingProfile =
-        ref.read(workerProfileControllerProvider).profile;
+    final existingProfile = ref.read(workerProfileControllerProvider).profile;
 
     final success = await ref
         .read(workerProfileControllerProvider.notifier)
@@ -132,8 +116,7 @@ class _WorkerEditProfessionalInformationPageState
           skills: _selectedSkills.toList(),
           about: _aboutController.text.trim(),
           experienceYears: experience,
-          availabilityDays:
-              existingProfile?.availabilityDays ?? const [],
+          availabilityDays: existingProfile?.availabilityDays ?? const [],
           availableToday: existingProfile?.availableToday ?? false,
           availableTomorrow: existingProfile?.availableTomorrow ?? false,
           availabilitySchedule:
@@ -143,8 +126,7 @@ class _WorkerEditProfessionalInformationPageState
     if (!mounted) return;
 
     if (!success) {
-      final error =
-          ref.read(workerProfileControllerProvider).errorMessage;
+      final error = ref.read(workerProfileControllerProvider).errorMessage;
 
       AppSnackbar.error(
         context,
@@ -153,47 +135,59 @@ class _WorkerEditProfessionalInformationPageState
       return;
     }
 
-    AppSnackbar.success(
-      context,
-      'Professional information updated.',
-    );
+    AppSnackbar.success(context, 'Professional information updated.');
 
     context.pop();
   }
 
-  void _onProfessionChanged(String value) {
-    setState(() {
-      _profession = value;
-    });
-  }
-
-  void _onSkillChanged(String skill, bool selected) {
-    setState(() {
-      if (selected) {
-        _selectedSkills.add(skill);
-      } else {
-        _selectedSkills.remove(skill);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(workerProfileControllerProvider);
+    final profileState = ref.watch(workerProfileControllerProvider);
+    final categoriesAsync = ref.watch(categoriesProvider);
 
-    if (state.isLoading) {
+    if (profileState.isLoading) {
       return const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(
-            color: WorkerColors.primary,
-          ),
+          child: CircularProgressIndicator(color: WorkerColors.primary),
         ),
       );
     }
 
-    if (state.hasProfile) {
+    if (profileState.hasProfile) {
       _populateProfile();
     }
+
+    final categories = categoriesAsync.value ?? [];
+
+    final categoryNames = categories
+        .where((category) => category.isActive)
+        .map((category) => category.name)
+        .toList();
+
+    // Preserve an existing profession if it is no longer in the
+    // active catalogue. The user can select a current category.
+    if (_profession.isNotEmpty && !categoryNames.contains(_profession)) {
+      categoryNames.insert(0, _profession);
+    }
+
+    final selectedCategory = categories
+        .where((category) => category.name == _profession)
+        .firstOrNull;
+
+    final skillsAsync = selectedCategory == null
+        ? null
+        : ref.watch(skillsByCategoryProvider(selectedCategory.id));
+
+    final availableSkills = skillsAsync?.value ?? [];
+
+    final selectedSkillIds = availableSkills
+        .where((skill) => _selectedSkills.contains(skill.name))
+        .map((skill) => skill.id)
+        .toSet();
+
+    final legacySelectedSkills = _selectedSkills
+        .where((name) => !availableSkills.any((skill) => skill.name == name))
+        .toList();
 
     return Scaffold(
       backgroundColor: WorkerColors.background,
@@ -212,18 +206,114 @@ class _WorkerEditProfessionalInformationPageState
               WorkerProfileHeader(isSetup: false),
               const SizedBox(height: 24),
 
-              WorkerProfileProfession(
-                profession: _profession,
-                professions: _professions,
-                onChanged: _onProfessionChanged,
-              ),
+              if (categoriesAsync.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: CircularProgressIndicator(
+                      color: WorkerColors.primary,
+                    ),
+                  ),
+                )
+              else if (categoriesAsync.hasError)
+                WorkerProfileSection(
+                  title: 'Profession',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Unable to load categories.'),
+                      TextButton(
+                        onPressed: () => ref.invalidate(categoriesProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                )
+              else if (categoryNames.isNotEmpty)
+                WorkerProfileProfession(
+                  profession: _profession,
+                  professions: categoryNames,
+                  onChanged: _onProfessionChanged,
+                )
+              else
+                const WorkerProfileSection(
+                  title: 'Profession',
+                  child: Text('No active categories available.'),
+                ),
+
               const SizedBox(height: 24),
 
-              WorkerProfileSkills(
-                skills: _skills,
-                selectedSkills: _selectedSkills,
-                onSkillChanged: _onSkillChanged,
+              WorkerProfileSection(
+                title: 'Skills',
+                subtitle: 'Select all the services you can provide.',
+                child: selectedCategory == null
+                    ? const Text('Select a category to view its skills.')
+                    : skillsAsync!.isLoading
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: CircularProgressIndicator(
+                            color: WorkerColors.primary,
+                          ),
+                        ),
+                      )
+                    : skillsAsync.hasError
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Unable to load skills.'),
+                          TextButton(
+                            onPressed: () => ref.invalidate(
+                              skillsByCategoryProvider(selectedCategory.id),
+                            ),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          MultiSelectSkillChips(
+                            skills: availableSkills,
+                            selectedSkillIds: selectedSkillIds,
+                            onSkillChanged: (skill) {
+                              _onSkillChanged(
+                                skill.name,
+                                !_selectedSkills.contains(skill.name),
+                              );
+                            },
+                          ),
+
+                          if (legacySelectedSkills.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            const Text(
+                              'Previously saved skills not in the current catalogue:',
+                              style: TextStyle(
+                                color: WorkerColors.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: legacySelectedSkills.map((name) {
+                                return FilterChip(
+                                  label: Text(name),
+                                  selected: true,
+                                  onSelected: (_) {
+                                    _onSkillChanged(name, false);
+                                  },
+                                  selectedColor: WorkerColors.primaryLight,
+                                  checkmarkColor: WorkerColors.primary,
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ],
+                      ),
               ),
+
               const SizedBox(height: 24),
 
               WorkerProfileSection(
@@ -237,18 +327,18 @@ class _WorkerEditProfessionalInformationPageState
                   validator: Validators.required,
                 ),
               ),
+
               const SizedBox(height: 24),
 
-              WorkerProfileAbout(
-                controller: _aboutController,
-              ),
+              WorkerProfileAbout(controller: _aboutController),
+
               const SizedBox(height: 32),
 
               AppPrimaryButton(
                 label: 'Save Changes',
-                isLoading: state.isSaving,
+                isLoading: profileState.isSaving,
                 backgroundColor: WorkerColors.primary,
-                onPressed: state.isSaving ? null : _save,
+                onPressed: profileState.isSaving ? null : _save,
               ),
             ],
           ),
