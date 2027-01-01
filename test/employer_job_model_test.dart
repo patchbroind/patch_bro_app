@@ -19,22 +19,27 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final job = EmployerJobModel.fromJson(_jobJson(['morning_1', 'afternoon_2'])).toEntity();
+
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: JobDetailScheduleCard(job: job)),
       ),
     );
 
-    expect(find.text('8:00 AM – 10:00 AM'), findsOneWidget);
-    expect(find.text('3:00 PM – 5:00 PM'), findsOneWidget);
-    expect(find.text('Time'), findsNothing);
-    // All four schedule slots should be displayed in read-only mode.
-    expect(find.text('Morning'), findsOneWidget);
-    expect(find.text('Afternoon'), findsOneWidget);
+    // Both selected time slots must be displayed.
+    expect(find.text('8–10 AM'), findsOneWidget);
+    expect(find.text('3–5 PM'), findsOneWidget);
     expect(find.text('8:00 AM – 10:00 AM'), findsOneWidget);
     expect(find.text('3:00 PM – 5:00 PM'), findsOneWidget);
 
-    // The schedule must not expose interactive slot controls.
+    // Unselected slots are also displayed in the read-only grid.
+    expect(find.text('10 AM–12 PM'), findsOneWidget);
+    expect(find.text('1–3 PM'), findsOneWidget);
+
+    // Legacy single-time label should not appear.
+    expect(find.text('Time'), findsNothing);
+
+    // Read-only schedule must not expose interactive slot controls.
     expect(find.byType(InkWell), findsNothing);
   });
 }
