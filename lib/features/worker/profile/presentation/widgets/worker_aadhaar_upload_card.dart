@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -89,17 +88,11 @@ class WorkerAadhaarUploadCard extends StatelessWidget {
                   ),
                 ),
                 if (hasImage)
-                  const Icon(
-                    Icons.check_circle,
-                    color: WorkerColors.success,
-                  ),
+                  const Icon(Icons.check_circle, color: WorkerColors.success),
               ],
             ),
             const SizedBox(height: 14),
-            if (hasImage)
-              _buildImagePreview()
-            else
-              _buildUploadPlaceholder(),
+            if (hasImage) _buildImagePreview() else _buildUploadPlaceholder(),
           ],
         ),
       ),
@@ -113,9 +106,7 @@ class WorkerAadhaarUploadCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: WorkerColors.surfaceSecondary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: WorkerColors.border,
-        ),
+        border: Border.all(color: WorkerColors.border),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -137,10 +128,7 @@ class WorkerAadhaarUploadCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Tap to select from gallery',
-            style: TextStyle(
-              fontSize: 12,
-              color: WorkerColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: WorkerColors.textSecondary),
           ),
         ],
       ),
@@ -182,11 +170,7 @@ class WorkerAadhaarUploadCard extends StatelessWidget {
                   customBorder: const CircleBorder(),
                   child: const Padding(
                     padding: EdgeInsets.all(8),
-                    child: Icon(
-                      Icons.close,
-                      size: 18,
-                      color: Colors.white,
-                    ),
+                    child: Icon(Icons.close, size: 18, color: Colors.white),
                   ),
                 ),
               ),
@@ -206,11 +190,7 @@ class WorkerAadhaarUploadCard extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.check_circle,
-                      size: 14,
-                      color: Colors.white,
-                    ),
+                    Icon(Icons.check_circle, size: 14, color: Colors.white),
                     SizedBox(width: 5),
                     Text(
                       'Image selected',

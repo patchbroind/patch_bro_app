@@ -30,7 +30,13 @@ class _WorkerEditProfessionalInformationPageState
   final _experienceController = TextEditingController();
 
   String _profession = '';
-  final Set<String> _selectedSkills = {};
+  String? _categoryId;
+
+  // UUIDs are now the primary selection state.
+  final Set<String> _selectedSkillIds = {};
+
+  // Old skill names that cannot be mapped to the active catalogue.
+  final Set<String> _legacySelectedSkills = {};
 
   bool _profilePopulated = false;
 
@@ -59,8 +65,15 @@ class _WorkerEditProfessionalInformationPageState
     if (profile == null) return;
 
     _profession = profile.profession;
+    _categoryId = profile.categoryId;
 
-    _selectedSkills
+    _selectedSkillIds
+      ..clear()
+      ..addAll(profile.skillIds);
+
+    // Keep legacy names temporarily. Once the catalogue loads, names
+    // that match active skills are converted to their UUID selections.
+    _legacySelectedSkills
       ..clear()
       ..addAll(profile.skills);
 
@@ -70,35 +83,68 @@ class _WorkerEditProfessionalInformationPageState
     _profilePopulated = true;
   }
 
-  void _onProfessionChanged(String value) {
-    if (value == _profession) return;
+  void _onProfessionChanged(String value, String? categoryId) {
+    if (value == _profession && categoryId == _categoryId) return;
 
     setState(() {
       _profession = value;
+      _categoryId = categoryId;
 
-      // Skills belong to a category. Clear the previous category's
-      // selections when the category changes.
-      _selectedSkills.clear();
+      // Skills belong to a category. Clear previous selections.
+      _selectedSkillIds.clear();
+      _legacySelectedSkills.clear();
     });
   }
 
-  void _onSkillChanged(String skill, bool selected) {
+  void _onSkillChanged(String skillId, bool currentlySelected, String skillName) {
     setState(() {
-      if (selected) {
-        _selectedSkills.add(skill);
+      if (currentlySelected) {
+        _selectedSkillIds.remove(skillId);
       } else {
-        _selectedSkills.remove(skill);
+        _selectedSkillIds.add(skillId);
       }
+
+      _legacySelectedSkills.remove(skillName);
     });
   }
 
-  Future<void> _save() async {
+  Future<void> _save({required List<dynamic> availableSkills, required String? categoryId}) async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedSkills.isEmpty) {
+    if (categoryId == null || categoryId.isEmpty) {
+      AppSnackbar.error(context, 'Please select a profession.');
+      return;
+    }
+
+    // Find legacy skill names that no longer exist in the catalogue.
+    final availableSkillNames = availableSkills.map((skill) => skill.name as String).toSet();
+
+    final unmatchedLegacySkills = _legacySelectedSkills
+        .where((name) => !availableSkillNames.contains(name))
+        .toList();
+
+    if (unmatchedLegacySkills.isNotEmpty) {
+      AppSnackbar.error(
+        context,
+        'Some previously saved skills are no longer available. '
+        'Please remove those skills before saving.',
+      );
+      return;
+    }
+
+    // Include both newly selected UUIDs and valid legacy skill names.
+    final selectedSkills = availableSkills.where((skill) {
+      return _selectedSkillIds.contains(skill.id) || _legacySelectedSkills.contains(skill.name);
+    }).toList();
+
+    if (selectedSkills.isEmpty) {
       AppSnackbar.error(context, 'Please select at least one skill.');
       return;
     }
+
+    final selectedSkillIds = selectedSkills.map((skill) => skill.id as String).toList();
+
+    final selectedSkillNames = selectedSkills.map((skill) => skill.name as String).toList();
 
     final experience = int.tryParse(_experienceController.text.trim());
 
@@ -113,14 +159,15 @@ class _WorkerEditProfessionalInformationPageState
         .read(workerProfileControllerProvider.notifier)
         .saveProfile(
           profession: _profession,
-          skills: _selectedSkills.toList(),
+          skills: selectedSkillNames,
+          categoryId: categoryId,
+          skillIds: selectedSkillIds,
           about: _aboutController.text.trim(),
           experienceYears: experience,
           availabilityDays: existingProfile?.availabilityDays ?? const [],
           availableToday: existingProfile?.availableToday ?? false,
           availableTomorrow: existingProfile?.availableTomorrow ?? false,
-          availabilitySchedule:
-              existingProfile?.availabilitySchedule ?? const {},
+          availabilitySchedule: existingProfile?.availabilitySchedule ?? const {},
         );
 
     if (!mounted) return;
@@ -128,10 +175,7 @@ class _WorkerEditProfessionalInformationPageState
     if (!success) {
       final error = ref.read(workerProfileControllerProvider).errorMessage;
 
-      AppSnackbar.error(
-        context,
-        error ?? 'Unable to save professional information.',
-      );
+      AppSnackbar.error(context, error ?? 'Unable to save professional information.');
       return;
     }
 
@@ -147,9 +191,7 @@ class _WorkerEditProfessionalInformationPageState
 
     if (profileState.isLoading) {
       return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(color: WorkerColors.primary),
-        ),
+        body: Center(child: CircularProgressIndicator(color: WorkerColors.primary)),
       );
     }
 
@@ -159,20 +201,27 @@ class _WorkerEditProfessionalInformationPageState
 
     final categories = categoriesAsync.value ?? [];
 
-    final categoryNames = categories
-        .where((category) => category.isActive)
-        .map((category) => category.name)
-        .toList();
+    final activeCategories = categories.where((category) => category.isActive).toList();
 
-    // Preserve an existing profession if it is no longer in the
-    // active catalogue. The user can select a current category.
+    final categoryNames = activeCategories.map((category) => category.name).toList();
+
+    // Preserve an old profession in the dropdown if it is no longer
+    // available in the active catalogue.
     if (_profession.isNotEmpty && !categoryNames.contains(_profession)) {
       categoryNames.insert(0, _profession);
     }
 
-    final selectedCategory = categories
-        .where((category) => category.name == _profession)
-        .firstOrNull;
+    // Prefer category UUID. Fall back to the legacy profession name
+    // for profiles that have not yet been mapped.
+    final selectedCategory = activeCategories.where((category) {
+      if (_categoryId != null && _categoryId!.isNotEmpty) {
+        return category.id == _categoryId;
+      }
+
+      return category.name == _profession;
+    }).firstOrNull;
+
+    final effectiveCategoryId = selectedCategory?.id;
 
     final skillsAsync = selectedCategory == null
         ? null
@@ -180,12 +229,19 @@ class _WorkerEditProfessionalInformationPageState
 
     final availableSkills = skillsAsync?.value ?? [];
 
-    final selectedSkillIds = availableSkills
-        .where((skill) => _selectedSkills.contains(skill.name))
-        .map((skill) => skill.id)
-        .toSet();
+    // Restore legacy name selections using exact catalogue matches.
+    // This is only a migration fallback; all current selections are
+    // maintained by UUID from this point onward.
+    final matchedLegacySkills = availableSkills
+        .where((skill) => _legacySelectedSkills.contains(skill.name))
+        .toList();
 
-    final legacySelectedSkills = _selectedSkills
+    final selectedSkillIds = <String>{
+      ..._selectedSkillIds,
+      ...matchedLegacySkills.map((skill) => skill.id),
+    };
+
+    final unmatchedLegacySkills = _legacySelectedSkills
         .where((name) => !availableSkills.any((skill) => skill.name == name))
         .toList();
 
@@ -204,15 +260,14 @@ class _WorkerEditProfessionalInformationPageState
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
               WorkerProfileHeader(isSetup: false),
+
               const SizedBox(height: 24),
 
               if (categoriesAsync.isLoading)
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(16),
-                    child: CircularProgressIndicator(
-                      color: WorkerColors.primary,
-                    ),
+                    child: CircularProgressIndicator(color: WorkerColors.primary),
                   ),
                 )
               else if (categoriesAsync.hasError)
@@ -223,7 +278,9 @@ class _WorkerEditProfessionalInformationPageState
                     children: [
                       const Text('Unable to load categories.'),
                       TextButton(
-                        onPressed: () => ref.invalidate(categoriesProvider),
+                        onPressed: () {
+                          ref.invalidate(categoriesProvider);
+                        },
                         child: const Text('Retry'),
                       ),
                     ],
@@ -233,7 +290,13 @@ class _WorkerEditProfessionalInformationPageState
                 WorkerProfileProfession(
                   profession: _profession,
                   professions: categoryNames,
-                  onChanged: _onProfessionChanged,
+                  onChanged: (value) {
+                    final category = activeCategories
+                        .where((item) => item.name == value)
+                        .firstOrNull;
+
+                    _onProfessionChanged(value, category?.id);
+                  },
                 )
               else
                 const WorkerProfileSection(
@@ -252,9 +315,7 @@ class _WorkerEditProfessionalInformationPageState
                     ? const Center(
                         child: Padding(
                           padding: EdgeInsets.all(16),
-                          child: CircularProgressIndicator(
-                            color: WorkerColors.primary,
-                          ),
+                          child: CircularProgressIndicator(color: WorkerColors.primary),
                         ),
                       )
                     : skillsAsync.hasError
@@ -263,9 +324,9 @@ class _WorkerEditProfessionalInformationPageState
                         children: [
                           const Text('Unable to load skills.'),
                           TextButton(
-                            onPressed: () => ref.invalidate(
-                              skillsByCategoryProvider(selectedCategory.id),
-                            ),
+                            onPressed: () {
+                              ref.invalidate(skillsByCategoryProvider(selectedCategory.id));
+                            },
                             child: const Text('Retry'),
                           ),
                         ],
@@ -278,31 +339,32 @@ class _WorkerEditProfessionalInformationPageState
                             selectedSkillIds: selectedSkillIds,
                             onSkillChanged: (skill) {
                               _onSkillChanged(
+                                skill.id,
+                                selectedSkillIds.contains(skill.id),
                                 skill.name,
-                                !_selectedSkills.contains(skill.name),
                               );
                             },
                           ),
 
-                          if (legacySelectedSkills.isNotEmpty) ...[
+                          if (unmatchedLegacySkills.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             const Text(
-                              'Previously saved skills not in the current catalogue:',
-                              style: TextStyle(
-                                color: WorkerColors.textSecondary,
-                                fontSize: 12,
-                              ),
+                              'Previously saved skills not in the current catalogue. '
+                              'Remove these before saving your updated skills:',
+                              style: TextStyle(color: WorkerColors.textSecondary, fontSize: 12),
                             ),
                             const SizedBox(height: 8),
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
-                              children: legacySelectedSkills.map((name) {
+                              children: unmatchedLegacySkills.map((name) {
                                 return FilterChip(
                                   label: Text(name),
                                   selected: true,
                                   onSelected: (_) {
-                                    _onSkillChanged(name, false);
+                                    setState(() {
+                                      _legacySelectedSkills.remove(name);
+                                    });
                                   },
                                   selectedColor: WorkerColors.primaryLight,
                                   checkmarkColor: WorkerColors.primary,
@@ -338,7 +400,15 @@ class _WorkerEditProfessionalInformationPageState
                 label: 'Save Changes',
                 isLoading: profileState.isSaving,
                 backgroundColor: WorkerColors.primary,
-                onPressed: profileState.isSaving ? null : _save,
+                onPressed:
+                    profileState.isSaving ||
+                        skillsAsync == null ||
+                        skillsAsync.isLoading ||
+                        skillsAsync.hasError
+                    ? null
+                    : () {
+                        _save(availableSkills: availableSkills, categoryId: effectiveCategoryId);
+                      },
               ),
             ],
           ),

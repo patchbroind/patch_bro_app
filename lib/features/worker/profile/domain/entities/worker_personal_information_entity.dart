@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -14,7 +13,7 @@ class WorkerPersonalInformationEntity {
     required this.state,
     required this.locationAddress,
     this.location,
-    this.email = ''
+    this.email = '',
   });
 
   final String name;
@@ -27,11 +26,8 @@ class WorkerPersonalInformationEntity {
   final ProfileLocation? location;
   final String email;
 
-  factory WorkerPersonalInformationEntity.fromMap(
-    Map<String, dynamic> map,
-  ) {
-    final locationAddress =
-        map['location_address']?.toString() ?? '';
+  factory WorkerPersonalInformationEntity.fromMap(Map<String, dynamic> map) {
+    final locationAddress = map['location_address']?.toString() ?? '';
 
     final parsedLocation = _parseLocation(
       map['location'],
@@ -115,9 +111,7 @@ class WorkerPersonalInformationEntity {
 
         final result = _buildLocation(
           latitude: parsed['latitude'] ?? parsed['lat'],
-          longitude: parsed['longitude'] ??
-              parsed['lng'] ??
-              parsed['lon'],
+          longitude: parsed['longitude'] ?? parsed['lng'] ?? parsed['lon'],
           address: address,
           map: map,
           locationData: Map<String, dynamic>.from(parsed),
@@ -131,10 +125,12 @@ class WorkerPersonalInformationEntity {
 
     // Fallback for APIs returning separate coordinate fields.
     return _buildLocation(
-      latitude: map['latitude'] ??
+      latitude:
+          map['latitude'] ??
           map['location_latitude'] ??
           map['work_location_latitude'],
-      longitude: map['longitude'] ??
+      longitude:
+          map['longitude'] ??
           map['location_longitude'] ??
           map['work_location_longitude'],
       address: address,
@@ -150,9 +146,7 @@ class WorkerPersonalInformationEntity {
   /// Y = latitude
   static _EwkbPoint? _parseEwkbPoint(String value) {
     try {
-      final hex = value.startsWith(r'\x')
-          ? value.substring(2)
-          : value;
+      final hex = value.startsWith(r'\x') ? value.substring(2) : value;
 
       // EWKB hex must contain complete bytes.
       if (hex.isEmpty ||
@@ -164,10 +158,8 @@ class WorkerPersonalInformationEntity {
       final bytes = Uint8List.fromList(
         List<int>.generate(
           hex.length ~/ 2,
-          (index) => int.parse(
-            hex.substring(index * 2, index * 2 + 2),
-            radix: 16,
-          ),
+          (index) =>
+              int.parse(hex.substring(index * 2, index * 2 + 2), radix: 16),
         ),
       );
 
@@ -182,9 +174,7 @@ class WorkerPersonalInformationEntity {
         return null;
       }
 
-      final endian = byteOrder == 1
-          ? Endian.little
-          : Endian.big;
+      final endian = byteOrder == 1 ? Endian.little : Endian.big;
 
       final header = ByteData.sublistView(bytes);
 
@@ -208,10 +198,7 @@ class WorkerPersonalInformationEntity {
       var coordinateOffset = 5;
 
       if (hasSrid) {
-        final srid = header.getUint32(
-          coordinateOffset,
-          endian,
-        );
+        final srid = header.getUint32(coordinateOffset, endian);
 
         coordinateOffset += 4;
 
@@ -226,15 +213,9 @@ class WorkerPersonalInformationEntity {
         return null;
       }
 
-      final longitude = header.getFloat64(
-        coordinateOffset,
-        endian,
-      );
+      final longitude = header.getFloat64(coordinateOffset, endian);
 
-      final latitude = header.getFloat64(
-        coordinateOffset + 8,
-        endian,
-      );
+      final latitude = header.getFloat64(coordinateOffset + 8, endian);
 
       if (!longitude.isFinite || !latitude.isFinite) {
         return null;
@@ -247,10 +228,7 @@ class WorkerPersonalInformationEntity {
         return null;
       }
 
-      return _EwkbPoint(
-        latitude: latitude,
-        longitude: longitude,
-      );
+      return _EwkbPoint(latitude: latitude, longitude: longitude);
     } catch (_) {
       return null;
     }
@@ -268,10 +246,7 @@ class WorkerPersonalInformationEntity {
 
     if (lat == null || lng == null) return null;
 
-    if (lat < -90 ||
-        lat > 90 ||
-        lng < -180 ||
-        lng > 180) {
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
       return null;
     }
 
@@ -280,7 +255,8 @@ class WorkerPersonalInformationEntity {
     return ProfileLocation(
       latitude: lat,
       longitude: lng,
-      address: _firstNonEmpty([
+      address:
+          _firstNonEmpty([
             data['formatted_address'],
             data['address'],
             address,
@@ -292,10 +268,7 @@ class WorkerPersonalInformationEntity {
         data['locality'],
         data['town'],
       ]),
-      district: _firstNonEmpty([
-        data['district'],
-        data['county'],
-      ]),
+      district: _firstNonEmpty([data['district'], data['county']]),
       state: _firstNonEmpty([
         data['location_state'],
         data['state_name'],
@@ -334,10 +307,7 @@ class WorkerPersonalInformationEntity {
 }
 
 class _EwkbPoint {
-  const _EwkbPoint({
-    required this.latitude,
-    required this.longitude,
-  });
+  const _EwkbPoint({required this.latitude, required this.longitude});
 
   final double latitude;
   final double longitude;

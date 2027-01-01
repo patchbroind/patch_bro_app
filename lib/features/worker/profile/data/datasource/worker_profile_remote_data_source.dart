@@ -7,35 +7,25 @@ class WorkerProfileRemoteDataSource {
 
   final ApiClient _apiClient;
 
-  // ============================================================
-  // GET CURRENT WORKER PROFILE
-  // ============================================================
-
   Future<WorkerProfileModel?> getCurrentProfile() async {
     final response = await _apiClient.get(ApiEndpoints.workerProfile);
 
     final responseData = response.data;
 
-    if (responseData is! Map) {
-      return null;
-    }
+    if (responseData is! Map) return null;
 
     final data = responseData['data'];
 
-    if (data is! Map) {
-      return null;
-    }
+    if (data is! Map) return null;
 
     return WorkerProfileModel.fromMap(Map<String, dynamic>.from(data));
   }
 
-  // ============================================================
-  // SAVE WORKER PROFILE
-  // ============================================================
-
   Future<void> saveProfile({
     required String profession,
     required List<String> skills,
+    required String? categoryId,
+    required List<String> skillIds,
     required String about,
     required int experienceYears,
     required List<String> availabilityDays,
@@ -48,6 +38,8 @@ class WorkerProfileRemoteDataSource {
       data: {
         'profession': profession.trim(),
         'skills': skills,
+        'category_id': categoryId,
+        'skill_ids': skillIds,
         'about': about.trim(),
         'experience_years': experienceYears,
         'availability_days': availabilityDays,

@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:patch_bro/core/network/network_providers.dart';
@@ -12,13 +11,12 @@ import '../controllers/worker_aadhaar_state.dart';
 
 final workerAadhaarRemoteDataSourceProvider =
     Provider<WorkerAadhaarRemoteDataSource>((ref) {
-  return WorkerAadhaarRemoteDataSource(
-    ref.read(apiClientProvider),
-  );
-});
+      return WorkerAadhaarRemoteDataSource(ref.read(apiClientProvider));
+    });
 
-final workerAadhaarRepositoryProvider =
-    Provider<WorkerAadhaarRepository>((ref) {
+final workerAadhaarRepositoryProvider = Provider<WorkerAadhaarRepository>((
+  ref,
+) {
   return WorkerAadhaarRepositoryImpl(
     ref.read(workerAadhaarRemoteDataSourceProvider),
   );
@@ -26,5 +24,5 @@ final workerAadhaarRepositoryProvider =
 
 final workerAadhaarControllerProvider =
     NotifierProvider<WorkerAadhaarController, WorkerAadhaarState>(
-  WorkerAadhaarController.new,
-);
+      WorkerAadhaarController.new,
+    );

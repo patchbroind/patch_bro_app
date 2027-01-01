@@ -1,4 +1,3 @@
-
 import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,25 +20,21 @@ class WorkerAvatarRemoteDataSource {
         '$userId/${DateTime.now().microsecondsSinceEpoch}.$extension';
 
     // 1. Upload the new image.
-    await _supabase.storage.from(_bucket).uploadBinary(
-      storagePath,
-      bytes,
-      fileOptions: FileOptions(
-        contentType: contentType,
-        upsert: false,
-      ),
-    );
+    await _supabase.storage
+        .from(_bucket)
+        .uploadBinary(
+          storagePath,
+          bytes,
+          fileOptions: FileOptions(contentType: contentType, upsert: false),
+        );
 
-    final publicUrl =
-        _supabase.storage.from(_bucket).getPublicUrl(storagePath);
+    final publicUrl = _supabase.storage.from(_bucket).getPublicUrl(storagePath);
 
     try {
       // 2. Save the new URL in worker_profiles.
       final updated = await _supabase
           .from('worker_profiles')
-          .update({
-            'avatar_url': publicUrl,
-          })
+          .update({'avatar_url': publicUrl})
           .eq('id', userId)
           .select('id')
           .maybeSingle();
@@ -83,9 +78,7 @@ class WorkerAvatarRemoteDataSource {
     // Clear the database first.
     await _supabase
         .from('worker_profiles')
-        .update({
-          'avatar_url': null,
-        })
+        .update({'avatar_url': null})
         .eq('id', userId);
 
     // Then delete the stored image.
@@ -111,15 +104,11 @@ class WorkerAvatarRemoteDataSource {
 
       final bucketIndex = segments.indexOf(_bucket);
 
-      if (bucketIndex == -1 ||
-          bucketIndex + 1 >= segments.length) {
+      if (bucketIndex == -1 || bucketIndex + 1 >= segments.length) {
         return null;
       }
 
-      return segments
-          .skip(bucketIndex + 1)
-          .map(Uri.decodeComponent)
-          .join('/');
+      return segments.skip(bucketIndex + 1).map(Uri.decodeComponent).join('/');
     } catch (_) {
       return null;
     }

@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
@@ -23,10 +22,7 @@ class WorkerHelpSupportPage extends StatelessWidget {
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [
-                  Color(0xFFFFEDD5),
-                  Color(0xFFFFF7ED),
-                ],
+                colors: [Color(0xFFFFEDD5), Color(0xFFFFF7ED)],
               ),
               borderRadius: BorderRadius.circular(20),
             ),
@@ -83,8 +79,7 @@ class WorkerHelpSupportPage extends StatelessWidget {
           ),
           const _FaqTile(
             question: 'How can I change my password?',
-            answer:
-                'Open Profile, go to Settings, and select Change Password.',
+            answer: 'Open Profile, go to Settings, and select Change Password.',
           ),
           const _FaqTile(
             question: 'How can I update my work location?',
@@ -103,10 +98,7 @@ class WorkerHelpSupportPage extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Icon(
-                  Icons.info_outline,
-                  color: WorkerColors.primary,
-                ),
+                Icon(Icons.info_outline, color: WorkerColors.primary),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -128,10 +120,7 @@ class WorkerHelpSupportPage extends StatelessWidget {
 }
 
 class _FaqTile extends StatelessWidget {
-  const _FaqTile({
-    required this.question,
-    required this.answer,
-  });
+  const _FaqTile({required this.question, required this.answer});
 
   final String question;
   final String answer;

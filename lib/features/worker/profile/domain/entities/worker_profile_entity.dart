@@ -11,13 +11,22 @@ class WorkerProfileEntity {
     required this.availabilityDays,
     required this.availableToday,
     required this.availableTomorrow,
+    this.categoryId,
+    this.skillIds = const [],
     this.availabilitySchedule = const {},
     this.avatarUrl,
   });
 
   final String id;
+
+  // Legacy display and compatibility fields.
   final String profession;
   final List<String> skills;
+
+  // UUID-based category and skill selections.
+  final String? categoryId;
+  final List<String> skillIds;
+
   final String about;
   final int experienceYears;
   final List<String> availabilityDays;
@@ -30,6 +39,9 @@ class WorkerProfileEntity {
     String? id,
     String? profession,
     List<String>? skills,
+    String? categoryId,
+    bool clearCategoryId = false,
+    List<String>? skillIds,
     String? about,
     int? experienceYears,
     List<String>? availabilityDays,
@@ -42,6 +54,8 @@ class WorkerProfileEntity {
       id: id ?? this.id,
       profession: profession ?? this.profession,
       skills: skills ?? this.skills,
+      categoryId: clearCategoryId ? null : (categoryId ?? this.categoryId),
+      skillIds: skillIds ?? this.skillIds,
       about: about ?? this.about,
       experienceYears: experienceYears ?? this.experienceYears,
       availabilityDays: availabilityDays ?? this.availabilityDays,

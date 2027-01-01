@@ -32,7 +32,11 @@ class WorkerProfileMenuCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(17),
             border: Border.all(color: WorkerColors.border),
             boxShadow: const [
-              BoxShadow(color: WorkerColors.cardShadow, blurRadius: 10, offset: Offset(0, 3)),
+              BoxShadow(
+                color: WorkerColors.cardShadow,
+                blurRadius: 10,
+                offset: Offset(0, 3),
+              ),
             ],
           ),
           child: Row(
@@ -66,7 +70,10 @@ class WorkerProfileMenuCard extends StatelessWidget {
 
                     Text(
                       subtitle,
-                      style: const TextStyle(fontSize: 11, color: WorkerColors.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: WorkerColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -74,7 +81,11 @@ class WorkerProfileMenuCard extends StatelessWidget {
 
               if (trailing != null) ...[trailing!, const SizedBox(width: 6)],
 
-              const Icon(Icons.chevron_right_rounded, color: WorkerColors.textMuted, size: 23),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: WorkerColors.textMuted,
+                size: 23,
+              ),
             ],
           ),
         ),

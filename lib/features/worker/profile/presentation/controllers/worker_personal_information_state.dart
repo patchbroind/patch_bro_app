@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/worker_personal_information_entity.dart';
@@ -23,11 +22,9 @@ class WorkerPersonalInformationState {
   final WorkerPersonalInformationEntity? profile;
   final String? errorMessage;
 
-  bool get isLoading =>
-      status == WorkerPersonalInformationStatus.loading;
+  bool get isLoading => status == WorkerPersonalInformationStatus.loading;
 
-  bool get isSaving =>
-      status == WorkerPersonalInformationStatus.saving;
+  bool get isSaving => status == WorkerPersonalInformationStatus.saving;
 
   WorkerPersonalInformationState copyWith({
     WorkerPersonalInformationStatus? status,

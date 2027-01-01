@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -34,10 +33,7 @@ class WorkerAvatarController extends Notifier<WorkerAvatarState> {
 
       if (pickedFile == null) return false;
 
-      final extension = pickedFile.name
-          .split('.')
-          .last
-          .toLowerCase();
+      final extension = pickedFile.name.split('.').last.toLowerCase();
 
       const supportedTypes = {
         'jpg': 'image/jpeg',
@@ -79,13 +75,15 @@ class WorkerAvatarController extends Notifier<WorkerAvatarState> {
         throw StateError('Your session has expired. Please log in again.');
       }
 
-      await ref.read(workerAvatarRepositoryProvider).uploadAvatar(
-        userId: userId,
-        bytes: bytes,
-        extension: extension == 'jpeg' ? 'jpg' : extension,
-        contentType: contentType,
-        previousAvatarUrl: currentAvatarUrl,
-      );
+      await ref
+          .read(workerAvatarRepositoryProvider)
+          .uploadAvatar(
+            userId: userId,
+            bytes: bytes,
+            extension: extension == 'jpeg' ? 'jpg' : extension,
+            contentType: contentType,
+            previousAvatarUrl: currentAvatarUrl,
+          );
 
       state = state.copyWith(
         isUploading: false,
@@ -105,16 +103,11 @@ class WorkerAvatarController extends Notifier<WorkerAvatarState> {
     }
   }
 
-  Future<bool> removeAvatar({
-    required String? currentAvatarUrl,
-  }) async {
+  Future<bool> removeAvatar({required String? currentAvatarUrl}) async {
     if (state.isUploading) return false;
 
     try {
-      state = state.copyWith(
-        isUploading: true,
-        clearError: true,
-      );
+      state = state.copyWith(isUploading: true, clearError: true);
 
       final supabase = ref.read(supabaseClientProvider);
       final userId = supabase.auth.currentUser?.id;
@@ -123,10 +116,9 @@ class WorkerAvatarController extends Notifier<WorkerAvatarState> {
         throw StateError('Your session has expired. Please log in again.');
       }
 
-      await ref.read(workerAvatarRepositoryProvider).removeAvatar(
-        userId: userId,
-        avatarUrl: currentAvatarUrl,
-      );
+      await ref
+          .read(workerAvatarRepositoryProvider)
+          .removeAvatar(userId: userId, avatarUrl: currentAvatarUrl);
 
       state = state.copyWith(
         isUploading: false,

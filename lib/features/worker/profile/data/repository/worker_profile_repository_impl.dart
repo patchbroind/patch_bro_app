@@ -16,6 +16,8 @@ class WorkerProfileRepositoryImpl implements WorkerProfileRepository {
   Future<void> saveProfile({
     required String profession,
     required List<String> skills,
+    required String? categoryId,
+    required List<String> skillIds,
     required String about,
     required int experienceYears,
     required List<String> availabilityDays,
@@ -26,6 +28,8 @@ class WorkerProfileRepositoryImpl implements WorkerProfileRepository {
     return _remoteDataSource.saveProfile(
       profession: profession,
       skills: skills,
+      categoryId: categoryId,
+      skillIds: skillIds,
       about: about,
       experienceYears: experienceYears,
       availabilityDays: availabilityDays,
