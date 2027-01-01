@@ -1,4 +1,3 @@
-
 class WorkerAadhaarVerificationEntity {
   const WorkerAadhaarVerificationEntity({
     required this.status,
@@ -23,8 +22,6 @@ class WorkerAadhaarVerificationEntity {
   bool get isRejected => status == 'rejected';
 
   factory WorkerAadhaarVerificationEntity.notSubmitted() {
-    return const WorkerAadhaarVerificationEntity(
-      status: 'not_submitted',
-    );
+    return const WorkerAadhaarVerificationEntity(status: 'not_submitted');
   }
 }

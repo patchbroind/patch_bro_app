@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,8 +60,9 @@ class _WorkerEditPersonalInformationPageState
   void _populateFields() {
     if (_initialized) return;
 
-    final profile =
-        ref.read(workerPersonalInformationControllerProvider).profile;
+    final profile = ref
+        .read(workerPersonalInformationControllerProvider)
+        .profile;
 
     if (profile == null) return;
 
@@ -140,10 +140,7 @@ class _WorkerEditPersonalInformationPageState
     if (!_formKey.currentState!.validate()) return;
 
     if (_location == null) {
-      AppSnackbar.error(
-        context,
-        'Please select your location before saving.',
-      );
+      AppSnackbar.error(context, 'Please select your location before saving.');
       return;
     }
 
@@ -157,9 +154,7 @@ class _WorkerEditPersonalInformationPageState
 
     // Only phone-based accounts can edit the PatchBro contact email.
     // For Google/Apple, keep the existing contact email unchanged.
-    final contactEmail = isPhoneProvider
-        ? _emailController.text.trim()
-        : null;
+    final contactEmail = isPhoneProvider ? _emailController.text.trim() : null;
 
     final profileData = ProfileData(
       name: _nameController.text.trim(),
@@ -202,10 +197,7 @@ class _WorkerEditPersonalInformationPageState
         } catch (error) {
           if (!mounted) return;
 
-          AppSnackbar.error(
-            context,
-            'Unable to update phone: $error',
-          );
+          AppSnackbar.error(context, 'Unable to update phone: $error');
         }
 
         return;
@@ -234,8 +226,9 @@ class _WorkerEditPersonalInformationPageState
       );
       context.pop();
     } else {
-      final error =
-          ref.read(workerPersonalInformationControllerProvider).errorMessage;
+      final error = ref
+          .read(workerPersonalInformationControllerProvider)
+          .errorMessage;
 
       AppSnackbar.error(
         context,
@@ -253,9 +246,7 @@ class _WorkerEditPersonalInformationPageState
     if (state.isLoading && state.profile == null) {
       return const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(
-            color: WorkerColors.primary,
-          ),
+          child: CircularProgressIndicator(color: WorkerColors.primary),
         ),
       );
     }

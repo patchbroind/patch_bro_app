@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -27,10 +26,7 @@ class WorkerAadhaarController extends Notifier<WorkerAadhaarState> {
   Future<void> loadStatus() async {
     if (state.isLoading || state.isSubmitting) return;
 
-    state = state.copyWith(
-      isLoading: true,
-      clearError: true,
-    );
+    state = state.copyWith(isLoading: true, clearError: true);
 
     try {
       final verification = await _repository.getVerificationStatus();
@@ -53,10 +49,7 @@ class WorkerAadhaarController extends Notifier<WorkerAadhaarState> {
   // ============================================================
 
   void setFrontImage(XFile image) {
-    state = state.copyWith(
-      frontImage: image,
-      clearError: true,
-    );
+    state = state.copyWith(frontImage: image, clearError: true);
   }
 
   // ============================================================
@@ -64,10 +57,7 @@ class WorkerAadhaarController extends Notifier<WorkerAadhaarState> {
   // ============================================================
 
   void setBackImage(XFile image) {
-    state = state.copyWith(
-      backImage: image,
-      clearError: true,
-    );
+    state = state.copyWith(backImage: image, clearError: true);
   }
 
   // ============================================================
@@ -75,17 +65,11 @@ class WorkerAadhaarController extends Notifier<WorkerAadhaarState> {
   // ============================================================
 
   void removeFrontImage() {
-    state = state.copyWith(
-      clearFrontImage: true,
-      clearError: true,
-    );
+    state = state.copyWith(clearFrontImage: true, clearError: true);
   }
 
   void removeBackImage() {
-    state = state.copyWith(
-      clearBackImage: true,
-      clearError: true,
-    );
+    state = state.copyWith(clearBackImage: true, clearError: true);
   }
 
   // ============================================================
@@ -109,10 +93,7 @@ class WorkerAadhaarController extends Notifier<WorkerAadhaarState> {
       return false;
     }
 
-    state = state.copyWith(
-      isSubmitting: true,
-      clearError: true,
-    );
+    state = state.copyWith(isSubmitting: true, clearError: true);
 
     try {
       final frontSize = await frontImage.length();

@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,12 +21,10 @@ class WorkerAvatarEditor extends ConsumerStatefulWidget {
   final double size;
 
   @override
-  ConsumerState<WorkerAvatarEditor> createState() =>
-      _WorkerAvatarEditorState();
+  ConsumerState<WorkerAvatarEditor> createState() => _WorkerAvatarEditorState();
 }
 
-class _WorkerAvatarEditorState
-    extends ConsumerState<WorkerAvatarEditor> {
+class _WorkerAvatarEditorState extends ConsumerState<WorkerAvatarEditor> {
   Future<void> _showOptions() async {
     final avatarState = ref.read(workerAvatarControllerProvider);
 
@@ -37,9 +34,7 @@ class _WorkerAvatarEditorState
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(22),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -60,10 +55,7 @@ class _WorkerAvatarEditorState
 
                 const Text(
                   'Profile Picture',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                 ),
 
                 const SizedBox(height: 18),
@@ -92,8 +84,7 @@ class _WorkerAvatarEditorState
                   },
                 ),
 
-                if (widget.imageUrl != null &&
-                    widget.imageUrl!.isNotEmpty)
+                if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
                   ListTile(
                     leading: const Icon(
                       Icons.delete_outline,
@@ -119,24 +110,18 @@ class _WorkerAvatarEditorState
   Future<void> _selectAndUpload(ImageSource source) async {
     final success = await ref
         .read(workerAvatarControllerProvider.notifier)
-        .pickAndUpload(
-          source: source,
-          currentAvatarUrl: widget.imageUrl,
-        );
+        .pickAndUpload(source: source, currentAvatarUrl: widget.imageUrl);
 
     if (!mounted) return;
 
     if (success) {
-      await ref
-          .read(workerProfileControllerProvider.notifier)
-          .loadProfile();
+      await ref.read(workerProfileControllerProvider.notifier).loadProfile();
 
       if (!mounted) return;
 
       _showMessage('Profile picture updated successfully.');
     } else {
-      final error =
-          ref.read(workerAvatarControllerProvider).errorMessage;
+      final error = ref.read(workerAvatarControllerProvider).errorMessage;
 
       if (error != null) {
         _showMessage(error, isError: true);
@@ -160,10 +145,7 @@ class _WorkerAvatarEditorState
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text(
-                'Remove',
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text('Remove', style: TextStyle(color: Colors.red)),
             ),
           ],
         );
@@ -174,23 +156,18 @@ class _WorkerAvatarEditorState
 
     final success = await ref
         .read(workerAvatarControllerProvider.notifier)
-        .removeAvatar(
-          currentAvatarUrl: widget.imageUrl,
-        );
+        .removeAvatar(currentAvatarUrl: widget.imageUrl);
 
     if (!mounted) return;
 
     if (success) {
-      await ref
-          .read(workerProfileControllerProvider.notifier)
-          .loadProfile();
+      await ref.read(workerProfileControllerProvider.notifier).loadProfile();
 
       if (!mounted) return;
 
       _showMessage('Profile picture removed.');
     } else {
-      final error =
-          ref.read(workerAvatarControllerProvider).errorMessage;
+      final error = ref.read(workerAvatarControllerProvider).errorMessage;
 
       if (error != null) {
         _showMessage(error, isError: true);
@@ -198,18 +175,13 @@ class _WorkerAvatarEditorState
     }
   }
 
-  void _showMessage(
-    String message, {
-    bool isError = false,
-  }) {
+  void _showMessage(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: isError
-              ? WorkerColors.error
-              : WorkerColors.success,
+          backgroundColor: isError ? WorkerColors.error : WorkerColors.success,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -260,10 +232,7 @@ class _WorkerAvatarEditorState
               decoration: BoxDecoration(
                 color: WorkerColors.primary,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white,
-                  width: 2,
-                ),
+                border: Border.all(color: Colors.white, width: 2),
               ),
               child: avatarState.isUploading
                   ? const Padding(
@@ -273,11 +242,7 @@ class _WorkerAvatarEditorState
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(
-                      Icons.camera_alt,
-                      color: Colors.white,
-                      size: 13,
-                    ),
+                  : const Icon(Icons.camera_alt, color: Colors.white, size: 13),
             ),
           ),
         ],

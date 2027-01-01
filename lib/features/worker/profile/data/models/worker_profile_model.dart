@@ -10,6 +10,8 @@ class WorkerProfileModel extends WorkerProfileEntity {
     required super.availabilityDays,
     required super.availableToday,
     required super.availableTomorrow,
+    super.categoryId,
+    super.skillIds,
     super.availabilitySchedule,
     super.avatarUrl,
   });
@@ -19,6 +21,8 @@ class WorkerProfileModel extends WorkerProfileEntity {
       id: map['id']?.toString() ?? '',
       profession: map['profession']?.toString() ?? 'Other',
       skills: _stringList(map['skills']),
+      categoryId: _nullableString(map['category_id']),
+      skillIds: _stringList(map['skill_ids']),
       about: map['about']?.toString() ?? '',
       experienceYears: _intValue(map['experience_years']),
       availabilityDays: _stringList(map['availability_days']),
@@ -30,13 +34,9 @@ class WorkerProfileModel extends WorkerProfileEntity {
   }
 
   static int _intValue(dynamic value) {
-    if (value is int) {
-      return value;
-    }
+    if (value is int) return value;
 
-    if (value is num) {
-      return value.toInt();
-    }
+    if (value is num) return value.toInt();
 
     return int.tryParse(value?.toString() ?? '') ?? 0;
   }
@@ -45,11 +45,13 @@ class WorkerProfileModel extends WorkerProfileEntity {
     if (value is List) {
       return value.map((item) => item.toString()).toList(growable: false);
     }
+
     return const [];
   }
 
   static Map<String, Map<String, String>> _scheduleMap(dynamic value) {
     if (value is! Map) return const {};
+
     return {
       for (final entry in value.entries)
         if (entry.value is Map)
@@ -61,9 +63,7 @@ class WorkerProfileModel extends WorkerProfileEntity {
   }
 
   static String? _nullableString(dynamic value) {
-    if (value == null) {
-      return null;
-    }
+    if (value == null) return null;
 
     final valueString = value.toString().trim();
 

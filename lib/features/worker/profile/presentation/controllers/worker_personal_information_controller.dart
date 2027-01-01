@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:patch_bro/core/errors/app_error_message.dart';
@@ -67,7 +66,9 @@ class WorkerPersonalInformationController
     );
 
     try {
-      await ref.read(profileRepositoryProvider).saveProfile(
+      await ref
+          .read(profileRepositoryProvider)
+          .saveProfile(
             name: name.trim(),
             phone: phone.trim(),
             address1: address1.trim(),

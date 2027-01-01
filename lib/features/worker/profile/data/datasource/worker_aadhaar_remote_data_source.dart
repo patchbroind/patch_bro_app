@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -17,9 +16,7 @@ class WorkerAadhaarRemoteDataSource {
   // ============================================================
 
   Future<WorkerAadhaarVerificationModel> getVerificationStatus() async {
-    final response = await _apiClient.get(
-      ApiEndpoints.workerIdVerification,
-    );
+    final response = await _apiClient.get(ApiEndpoints.workerIdVerification);
 
     final responseData = response.data;
 
@@ -68,9 +65,7 @@ class WorkerAadhaarRemoteDataSource {
     final response = await _apiClient.post(
       ApiEndpoints.workerIdVerification,
       data: formData,
-      options: Options(
-        contentType: 'multipart/form-data',
-      ),
+      options: Options(contentType: 'multipart/form-data'),
     );
 
     final responseData = response.data;
@@ -98,11 +93,7 @@ class WorkerAadhaarRemoteDataSource {
     final mimeType = file.mimeType?.toLowerCase();
 
     if (mimeType != null &&
-        const [
-          'image/jpeg',
-          'image/png',
-          'image/webp',
-        ].contains(mimeType)) {
+        const ['image/jpeg', 'image/png', 'image/webp'].contains(mimeType)) {
       return mimeType;
     }
 

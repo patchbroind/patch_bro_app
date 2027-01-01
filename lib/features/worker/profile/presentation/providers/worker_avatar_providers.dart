@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
@@ -11,13 +10,10 @@ import '../controllers/worker_avatar_state.dart';
 
 final workerAvatarRemoteDataSourceProvider =
     Provider<WorkerAvatarRemoteDataSource>((ref) {
-  return WorkerAvatarRemoteDataSource(
-    ref.read(supabaseClientProvider),
-  );
-});
+      return WorkerAvatarRemoteDataSource(ref.read(supabaseClientProvider));
+    });
 
-final workerAvatarRepositoryProvider =
-    Provider<WorkerAvatarRepository>((ref) {
+final workerAvatarRepositoryProvider = Provider<WorkerAvatarRepository>((ref) {
   return WorkerAvatarRepositoryImpl(
     ref.read(workerAvatarRemoteDataSourceProvider),
   );
@@ -25,5 +21,5 @@ final workerAvatarRepositoryProvider =
 
 final workerAvatarControllerProvider =
     NotifierProvider<WorkerAvatarController, WorkerAvatarState>(
-  WorkerAvatarController.new,
-);
+      WorkerAvatarController.new,
+    );

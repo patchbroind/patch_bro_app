@@ -1,8 +1,6 @@
-
 import '../../domain/entities/worker_aadhaar_verification_entity.dart';
 
-class WorkerAadhaarVerificationModel
-    extends WorkerAadhaarVerificationEntity {
+class WorkerAadhaarVerificationModel extends WorkerAadhaarVerificationEntity {
   const WorkerAadhaarVerificationModel({
     required super.status,
     super.rejectionReason,
@@ -11,9 +9,7 @@ class WorkerAadhaarVerificationModel
     super.reviewedAt,
   });
 
-  factory WorkerAadhaarVerificationModel.fromMap(
-    Map<String, dynamic> map,
-  ) {
+  factory WorkerAadhaarVerificationModel.fromMap(Map<String, dynamic> map) {
     return WorkerAadhaarVerificationModel(
       status: map['status']?.toString() ?? 'not_submitted',
       rejectionReason: map['rejection_reason']?.toString(),

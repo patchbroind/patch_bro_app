@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,10 +10,7 @@ import 'package:patch_bro/features/auth/presentation/providers/auth_providers.da
 class WorkerSettingsPage extends ConsumerWidget {
   const WorkerSettingsPage({super.key});
 
-  Future<void> _confirmLogout(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -51,10 +47,7 @@ class WorkerSettingsPage extends ConsumerWidget {
       // navigation after the Supabase session is cleared.
     } catch (error) {
       if (context.mounted) {
-        AppSnackbar.error(
-          context,
-          'Unable to logout. Please try again.',
-        );
+        AppSnackbar.error(context, 'Unable to logout. Please try again.');
       }
     }
   }
@@ -155,17 +148,13 @@ class WorkerSettingsPage extends ConsumerWidget {
                         ? const SizedBox(
                             height: 17,
                             width: 17,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.logout_rounded),
                     label: const Text('Logout'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: WorkerColors.error,
-                      side: const BorderSide(
-                        color: WorkerColors.error,
-                      ),
+                      side: const BorderSide(color: WorkerColors.error),
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -193,10 +182,7 @@ class WorkerSettingsPage extends ConsumerWidget {
           const Center(
             child: Text(
               'Worker Application',
-              style: TextStyle(
-                fontSize: 11,
-                color: WorkerColors.textMuted,
-              ),
+              style: TextStyle(fontSize: 11, color: WorkerColors.textMuted),
             ),
           ),
         ],
@@ -259,10 +245,7 @@ class _SettingsTile extends StatelessWidget {
                   color: WorkerColors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  icon,
-                  color: WorkerColors.primary,
-                ),
+                child: Icon(icon, color: WorkerColors.primary),
               ),
               const SizedBox(width: 13),
               Expanded(

@@ -34,7 +34,9 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
       ref.read(workerAadhaarControllerProvider.notifier).loadStatus();
 
       // Load the actual worker name from personal information.
-      ref.read(workerPersonalInformationControllerProvider.notifier).loadProfile();
+      ref
+          .read(workerPersonalInformationControllerProvider.notifier)
+          .loadProfile();
     });
   }
 
@@ -83,7 +85,9 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
 
     final aadhaarState = ref.watch(workerAadhaarControllerProvider);
 
-    final personalInformationState = ref.watch(workerPersonalInformationControllerProvider);
+    final personalInformationState = ref.watch(
+      workerPersonalInformationControllerProvider,
+    );
 
     final workLocationAsync = ref.watch(workLocationProvider);
 
@@ -114,7 +118,10 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
       appBar: AppBar(
         title: const Text(
           'My Profile',
-          style: TextStyle(fontWeight: FontWeight.w800, color: WorkerColors.textPrimary),
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: WorkerColors.textPrimary,
+          ),
         ),
         backgroundColor: WorkerColors.background,
         foregroundColor: WorkerColors.textPrimary,
@@ -126,23 +133,34 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
             onPressed: () {
               context.pushNamed(RouteNames.workerSettings);
             },
-            icon: const Icon(Icons.settings_outlined, color: WorkerColors.textPrimary),
+            icon: const Icon(
+              Icons.settings_outlined,
+              color: WorkerColors.textPrimary,
+            ),
           ),
           const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
         child: workerState.isLoading && profile == null
-            ? const Center(child: CircularProgressIndicator(color: WorkerColors.primary))
+            ? const Center(
+                child: CircularProgressIndicator(color: WorkerColors.primary),
+              )
             : RefreshIndicator(
                 color: WorkerColors.primary,
                 onRefresh: () async {
-                  await ref.read(workerProfileControllerProvider.notifier).loadProfile();
-
-                  await ref.read(workerAadhaarControllerProvider.notifier).loadStatus();
+                  await ref
+                      .read(workerProfileControllerProvider.notifier)
+                      .loadProfile();
 
                   await ref
-                      .read(workerPersonalInformationControllerProvider.notifier)
+                      .read(workerAadhaarControllerProvider.notifier)
+                      .loadStatus();
+
+                  await ref
+                      .read(
+                        workerPersonalInformationControllerProvider.notifier,
+                      )
                       .loadProfile();
 
                   ref.invalidate(workLocationProvider);
@@ -183,7 +201,9 @@ class _WorkerProfilePageState extends ConsumerState<WorkerProfilePage> {
                       title: 'Professional Information',
                       subtitle: 'Profession, skills and experience',
                       onTap: () {
-                        context.pushNamed(RouteNames.workerProfessionalInformation);
+                        context.pushNamed(
+                          RouteNames.workerProfessionalInformation,
+                        );
                       },
                     ),
 
@@ -336,7 +356,11 @@ class _ProfileHeaderCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.location_on_outlined, size: 17, color: WorkerColors.primary),
+              const Icon(
+                Icons.location_on_outlined,
+                size: 17,
+                color: WorkerColors.primary,
+              ),
 
               const SizedBox(width: 6),
 
@@ -440,7 +464,11 @@ class _VerificationBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800),
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

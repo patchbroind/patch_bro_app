@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,16 +40,13 @@ class _WorkerChangePasswordPageState
     FocusScope.of(context).unfocus();
 
     try {
-      await ref.read(authControllerProvider.notifier).updatePassword(
-        password: _passwordController.text,
-      );
+      await ref
+          .read(authControllerProvider.notifier)
+          .updatePassword(password: _passwordController.text);
 
       if (!mounted) return;
 
-      AppSnackbar.success(
-        context,
-        'Password updated successfully.',
-      );
+      AppSnackbar.success(context, 'Password updated successfully.');
 
       context.pop();
     } catch (error) {
@@ -120,10 +116,7 @@ class _WorkerChangePasswordPageState
 
               const Text(
                 'New Password',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
               ),
               const SizedBox(height: 10),
 
@@ -152,10 +145,7 @@ class _WorkerChangePasswordPageState
 
               const Text(
                 'Confirm Password',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
               ),
               const SizedBox(height: 10),
 
@@ -179,9 +169,7 @@ class _WorkerChangePasswordPageState
                 label: 'Update Password',
                 backgroundColor: WorkerColors.primary,
                 isLoading: authState.isLoading,
-                onPressed: authState.isLoading
-                    ? null
-                    : _changePassword,
+                onPressed: authState.isLoading ? null : _changePassword,
               ),
             ],
           ),

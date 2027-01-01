@@ -6,6 +6,8 @@ abstract interface class WorkerProfileRepository {
   Future<void> saveProfile({
     required String profession,
     required List<String> skills,
+    required String? categoryId,
+    required List<String> skillIds,
     required String about,
     required int experienceYears,
     required List<String> availabilityDays,

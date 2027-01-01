@@ -1,4 +1,3 @@
-
 import 'dart:typed_data';
 
 import 'package:patch_bro/features/worker/profile/data/datasource/worker_avatar_remote_data_source.dart';
@@ -31,9 +30,6 @@ class WorkerAvatarRepositoryImpl implements WorkerAvatarRepository {
     required String userId,
     required String? avatarUrl,
   }) {
-    return _remoteDataSource.removeAvatar(
-      userId: userId,
-      avatarUrl: avatarUrl,
-    );
+    return _remoteDataSource.removeAvatar(userId: userId, avatarUrl: avatarUrl);
   }
 }

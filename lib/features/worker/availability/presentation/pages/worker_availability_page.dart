@@ -11,13 +11,23 @@ class WorkerAvailabilityPage extends ConsumerStatefulWidget {
   const WorkerAvailabilityPage({super.key});
 
   @override
-  ConsumerState<WorkerAvailabilityPage> createState() => _WorkerAvailabilityPageState();
+  ConsumerState<WorkerAvailabilityPage> createState() =>
+      _WorkerAvailabilityPageState();
 }
 
-class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage> {
+class _WorkerAvailabilityPageState
+    extends ConsumerState<WorkerAvailabilityPage> {
   static const String _weeklyScheduleKey = 'weekly';
 
-  static const List<String> _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static const List<String> _days = [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
 
   final Set<String> _selectedDays = {};
 
@@ -101,7 +111,10 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
     );
 
     if (!hasAvailableSlot) {
-      AppSnackbar.error(context, 'Please mark at least one time slot as Available.');
+      AppSnackbar.error(
+        context,
+        'Please mark at least one time slot as Available.',
+      );
       return;
     }
 
@@ -113,7 +126,8 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
     }
 
     final updatedSchedule = {
-      for (final entry in _schedule.entries) entry.key: Map<String, String>.from(entry.value),
+      for (final entry in _schedule.entries)
+        entry.key: Map<String, String>.from(entry.value),
       _weeklyScheduleKey: weekly,
     };
 
@@ -122,6 +136,8 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
         .saveProfile(
           profession: profile.profession,
           skills: profile.skills,
+          categoryId: profile.categoryId,
+          skillIds: profile.skillIds,
           about: profile.about,
           experienceYears: profile.experienceYears,
           availabilityDays: _days.where(_selectedDays.contains).toList(),
@@ -168,9 +184,13 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
               color: selected ? WorkerColors.primary : WorkerColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
-            side: BorderSide(color: selected ? WorkerColors.primary : WorkerColors.border),
+            side: BorderSide(
+              color: selected ? WorkerColors.primary : WorkerColors.border,
+            ),
             backgroundColor: WorkerColors.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }).toList(),
@@ -206,9 +226,9 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: WorkerColors.textSecondary),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: WorkerColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -255,7 +275,9 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
       ),
       body: SafeArea(
         child: state.isLoading && state.profile == null
-            ? const Center(child: CircularProgressIndicator(color: WorkerColors.primary))
+            ? const Center(
+                child: CircularProgressIndicator(color: WorkerColors.primary),
+              )
             : state.isFailure && state.profile == null
             ? Center(
                 child: Padding(
@@ -264,12 +286,15 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        state.errorMessage ?? 'Unable to load your availability.',
+                        state.errorMessage ??
+                            'Unable to load your availability.',
                         textAlign: TextAlign.center,
                       ),
                       TextButton(
                         onPressed: () {
-                          ref.read(workerProfileControllerProvider.notifier).loadProfile();
+                          ref
+                              .read(workerProfileControllerProvider.notifier)
+                              .loadProfile();
                         },
                         child: const Text('Retry'),
                       ),
@@ -290,9 +315,9 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
                   const SizedBox(height: 6),
                   Text(
                     'Choose the days you normally accept jobs.',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: WorkerColors.textSecondary),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: WorkerColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 22),
 
@@ -310,9 +335,9 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
                   const SizedBox(height: 6),
                   Text(
                     'These time slots will apply to all selected days.',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: WorkerColors.textSecondary),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: WorkerColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -343,7 +368,8 @@ class _WorkerAvailabilityPageState extends ConsumerState<WorkerAvailabilityPage>
 
                   _buildAvailabilitySwitch(
                     title: 'Available tomorrow',
-                    subtitle: 'Let employers know you can accept jobs tomorrow.',
+                    subtitle:
+                        'Let employers know you can accept jobs tomorrow.',
                     value: _availableTomorrow,
                     onChanged: (value) {
                       setState(() {

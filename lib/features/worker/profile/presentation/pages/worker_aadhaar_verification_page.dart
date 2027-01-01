@@ -17,7 +17,8 @@ class WorkerAadhaarVerificationPage extends ConsumerStatefulWidget {
       _WorkerAadhaarVerificationPageState();
 }
 
-class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVerificationPage> {
+class _WorkerAadhaarVerificationPageState
+    extends ConsumerState<WorkerAadhaarVerificationPage> {
   final ImagePicker _imagePicker = ImagePicker();
 
   @override
@@ -75,12 +76,17 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
   // ============================================================
 
   Future<void> _submit() async {
-    final success = await ref.read(workerAadhaarControllerProvider.notifier).submitAadhaar();
+    final success = await ref
+        .read(workerAadhaarControllerProvider.notifier)
+        .submitAadhaar();
 
     if (!mounted) return;
 
     if (success) {
-      AppSnackbar.success(context, 'Aadhaar submitted successfully for verification.');
+      AppSnackbar.success(
+        context,
+        'Aadhaar submitted successfully for verification.',
+      );
     } else {
       final error = ref.read(workerAadhaarControllerProvider).errorMessage;
 
@@ -179,7 +185,11 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
               children: [
                 Text(
                   _statusTitle(status),
-                  style: TextStyle(color: color, fontSize: 17, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -235,7 +245,11 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
           const SizedBox(height: 9),
           Text(
             reason,
-            style: const TextStyle(color: WorkerColors.textPrimary, fontSize: 13, height: 1.5),
+            style: const TextStyle(
+              color: WorkerColors.textPrimary,
+              fontSize: 13,
+              height: 1.5,
+            ),
           ),
         ],
       ),
@@ -262,14 +276,21 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
         backgroundColor: WorkerColors.background,
         foregroundColor: WorkerColors.textPrimary,
         elevation: 0,
-        leading: IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.arrow_back)),
+        leading: IconButton(
+          onPressed: () => context.pop(),
+          icon: const Icon(Icons.arrow_back),
+        ),
       ),
       body: SafeArea(
         child: state.isLoading
-            ? const Center(child: CircularProgressIndicator(color: WorkerColors.primary))
+            ? const Center(
+                child: CircularProgressIndicator(color: WorkerColors.primary),
+              )
             : RefreshIndicator(
                 color: WorkerColors.primary,
-                onRefresh: () => ref.read(workerAadhaarControllerProvider.notifier).loadStatus(),
+                onRefresh: () => ref
+                    .read(workerAadhaarControllerProvider.notifier)
+                    .loadStatus(),
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                   children: [
@@ -310,8 +331,9 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
                         description: 'Upload Aadhaar front side',
                         image: state.frontImage,
                         onTap: () => _pickImage(isFront: true),
-                        onRemove: () =>
-                            ref.read(workerAadhaarControllerProvider.notifier).removeFrontImage(),
+                        onRemove: () => ref
+                            .read(workerAadhaarControllerProvider.notifier)
+                            .removeFrontImage(),
                       ),
 
                       const SizedBox(height: 16),
@@ -321,8 +343,9 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
                         description: 'Upload Aadhaar back side',
                         image: state.backImage,
                         onTap: () => _pickImage(isFront: false),
-                        onRemove: () =>
-                            ref.read(workerAadhaarControllerProvider.notifier).removeBackImage(),
+                        onRemove: () => ref
+                            .read(workerAadhaarControllerProvider.notifier)
+                            .removeBackImage(),
                       ),
 
                       const SizedBox(height: 20),
@@ -336,7 +359,11 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
                         child: const Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.lock_outline, size: 20, color: WorkerColors.textSecondary),
+                            Icon(
+                              Icons.lock_outline,
+                              size: 20,
+                              color: WorkerColors.textSecondary,
+                            ),
                             SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -358,7 +385,10 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
                         label: verification.isRejected
                             ? 'Resubmit Aadhaar'
                             : 'Submit for Verification',
-                        leadingIcon: const Icon(Icons.verified_user_outlined, color: Colors.white),
+                        leadingIcon: const Icon(
+                          Icons.verified_user_outlined,
+                          color: Colors.white,
+                        ),
                         isLoading: state.isSubmitting,
                         backgroundColor: WorkerColors.primary,
                         onPressed: state.canSubmit ? _submit : null,
@@ -369,7 +399,10 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
                       Center(
                         child: Text(
                           'Both front and back images are required.',
-                          style: TextStyle(fontSize: 12, color: WorkerColors.textSecondary),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: WorkerColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -390,7 +423,11 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
                     if (verification.isVerified) ...[
                       const SizedBox(height: 16),
                       const Center(
-                        child: Icon(Icons.verified, color: WorkerColors.success, size: 54),
+                        child: Icon(
+                          Icons.verified,
+                          color: WorkerColors.success,
+                          size: 54,
+                        ),
                       ),
                     ],
 
@@ -398,7 +435,10 @@ class _WorkerAadhaarVerificationPageState extends ConsumerState<WorkerAadhaarVer
                       const SizedBox(height: 16),
                       Text(
                         state.errorMessage!,
-                        style: const TextStyle(color: WorkerColors.error, fontSize: 13),
+                        style: const TextStyle(
+                          color: WorkerColors.error,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ],
