@@ -13,7 +13,7 @@ import 'package:patch_bro/features/worker/invitations/presentation/widgets/invit
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/invitation_employer_card.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/invitation_media_gallery.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/invitation_voice_note.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 import '../utils/invitation_time_slot_utils.dart';
 

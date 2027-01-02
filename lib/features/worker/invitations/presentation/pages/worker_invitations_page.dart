@@ -9,7 +9,7 @@ import 'package:patch_bro/features/worker/invitations/presentation/providers/wor
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/worker_invitation_list.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/worker_invitations_header.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/worker_invitations_tab_bar.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 class WorkerInvitationsPage extends ConsumerStatefulWidget {
   const WorkerInvitationsPage({super.key});

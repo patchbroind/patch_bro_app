@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patch_bro/core/network/network_providers.dart';
-import 'package:patch_bro/shared/skills/data/datasources/skills_remote_data_source.dart';
-import 'package:patch_bro/shared/skills/data/repositories/skill_repository_impl.dart';
-import 'package:patch_bro/shared/skills/domain/repositories/skill_repository.dart';
+import 'package:patch_bro/features/shared/skills/data/datasources/skills_remote_data_source.dart';
+import 'package:patch_bro/features/shared/skills/data/repositories/skill_repository_impl.dart';
+import 'package:patch_bro/features/shared/skills/domain/repositories/skill_repository.dart';
 
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/skill_entity.dart';

@@ -16,7 +16,7 @@ import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_j
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_section.dart';
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
 import 'package:patch_bro/features/profile/presentation/pages/location_picker_page.dart';
-import 'package:patch_bro/shared/skills/presentation/providers/skillproviders.dart';
+import 'package:patch_bro/features/shared/skills/presentation/providers/skillproviders.dart';
 
 import '../providers/post_job_providers.dart';
 import '../widgets/edit_job_sub_header.dart';

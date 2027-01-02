@@ -17,8 +17,8 @@ import 'package:patch_bro/features/employer/workers/domain/entity/employer_worke
 import 'package:patch_bro/features/employer/workers/domain/repository/employer_workers_repository.dart';
 import 'package:patch_bro/features/employer/workers/presentation/providers/employer_workers_providers.dart';
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/realtime_sync_event.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/realtime_sync_event.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

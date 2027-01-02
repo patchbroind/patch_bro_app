@@ -14,7 +14,7 @@ import 'package:patch_bro/features/worker/home/presentation/widgets/worker_lates
 import 'package:patch_bro/features/worker/home/presentation/widgets/worker_upcoming_work_section.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/providers/worker_invitations_providers.dart';
 import 'package:patch_bro/features/worker/profile/presentation/providers/worker_profile_providers.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 import '../providers/worker_elite_progress_providers.dart';
 import '../providers/worker_home_providers.dart';

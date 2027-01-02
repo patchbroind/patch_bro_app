@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/realtime_sync_event.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/realtime_sync_event.dart';
 
-import '../../../../../shared/invitations/data/model/job_invitation_model.dart';
+import '../../../../shared/invitations/data/model/job_invitation_model.dart';
 
 class EmployerInvitationsRemoteDataSource {
   EmployerInvitationsRemoteDataSource(this._supabase);

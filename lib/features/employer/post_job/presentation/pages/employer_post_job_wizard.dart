@@ -22,8 +22,8 @@ import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_j
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_worker_selection_step.dart';
 import 'package:patch_bro/features/profile/domain/entities/profile_location.dart';
 import 'package:patch_bro/features/profile/presentation/pages/location_picker_page.dart';
-import 'package:patch_bro/shared/skills/domain/entities/category_entity.dart';
-import 'package:patch_bro/shared/skills/presentation/providers/skillproviders.dart';
+import 'package:patch_bro/features/shared/skills/domain/entities/category_entity.dart';
+import 'package:patch_bro/features/shared/skills/presentation/providers/skillproviders.dart';
 
 class EmployerPostJobWizard extends ConsumerStatefulWidget {
   const EmployerPostJobWizard({super.key});

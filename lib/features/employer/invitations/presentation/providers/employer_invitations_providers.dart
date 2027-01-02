@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patch_bro/features/auth/presentation/providers/auth_providers.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 import '../../data/datasource/employer_invitations_remote_data_source.dart';
 import '../../data/repository/employer_invitations_repository_impl.dart';

@@ -6,7 +6,7 @@ import 'package:patch_bro/core/widgets/app_network_image.dart';
 import 'package:patch_bro/core/widgets/app_primary_filled_icon_button.dart';
 import 'package:patch_bro/features/worker/invitations/domain/entities/invitation_response_action.dart';
 import 'package:patch_bro/features/worker/shared/presentation/widgets/worker_meta_line.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 class WorkerJobInvitationCard extends StatelessWidget {
   const WorkerJobInvitationCard({

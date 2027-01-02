@@ -2,9 +2,9 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patch_bro/core/theme/app_colors.dart';
-import 'package:patch_bro/shared/skills/domain/entities/category_entity.dart';
-import 'package:patch_bro/shared/skills/domain/entities/skill_entity.dart';
-import 'package:patch_bro/shared/skills/presentation/providers/skillproviders.dart';
+import 'package:patch_bro/features/shared/skills/domain/entities/category_entity.dart';
+import 'package:patch_bro/features/shared/skills/domain/entities/skill_entity.dart';
+import 'package:patch_bro/features/shared/skills/presentation/providers/skillproviders.dart';
 
 class PostJobCategorySkillFields extends ConsumerWidget {
   const PostJobCategorySkillFields({

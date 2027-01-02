@@ -1,5 +1,5 @@
-import 'package:patch_bro/shared/skills/data/datasources/skills_remote_data_source.dart';
-import 'package:patch_bro/shared/skills/domain/repositories/skill_repository.dart';
+import 'package:patch_bro/features/shared/skills/data/datasources/skills_remote_data_source.dart';
+import 'package:patch_bro/features/shared/skills/domain/repositories/skill_repository.dart';
 
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/skill_entity.dart';

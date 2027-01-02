@@ -45,7 +45,7 @@ import 'package:patch_bro/features/worker/profile/presentation/pages/worker_pers
 import 'package:patch_bro/features/worker/profile/presentation/pages/worker_professional_information_page.dart';
 import 'package:patch_bro/features/worker/profile/presentation/pages/worker_profile_page.dart';
 import 'package:patch_bro/features/worker/profile/presentation/pages/worker_settings_page.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 import '../../features/auth/domain/entities/auth_user.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';

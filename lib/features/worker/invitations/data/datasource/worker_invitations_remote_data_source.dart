@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:patch_bro/core/network/api_client.dart';
 import 'package:patch_bro/core/network/api_endpoinds.dart';
 import 'package:patch_bro/features/worker/invitations/domain/entities/worker_invitation_media.dart';
-import 'package:patch_bro/shared/invitations/data/model/job_invitation_model.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/realtime_sync_event.dart';
+import 'package:patch_bro/features/shared/invitations/data/model/job_invitation_model.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/realtime_sync_event.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class WorkerInvitationsRemoteDataSource {

@@ -6,7 +6,7 @@ import 'package:patch_bro/features/auth/presentation/providers/auth_providers.da
 import 'package:patch_bro/features/worker/invitations/domain/entities/invitation_response_action.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/controllers/worker_invitations_state.dart';
 import 'package:patch_bro/features/worker/profile/presentation/providers/worker_profile_providers.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/realtime_sync_event.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/realtime_sync_event.dart';
 
 import '../../domain/repository/worker_invitations_repository.dart';
 import '../providers/worker_invitations_providers.dart';

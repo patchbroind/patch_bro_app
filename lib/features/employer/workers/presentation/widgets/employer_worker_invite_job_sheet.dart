@@ -8,7 +8,7 @@ import 'package:patch_bro/features/employer/jobs/domain/entities/employer_job_en
 import 'package:patch_bro/features/employer/jobs/presentation/controllers/employer_jobs_state.dart';
 import 'package:patch_bro/features/employer/jobs/presentation/providers/employer_jobs_providers.dart';
 import 'package:patch_bro/features/employer/workers/presentation/widgets/employer_worker_job_invite_title.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 class EmployerWorkerInviteJobSheet extends ConsumerStatefulWidget {
   const EmployerWorkerInviteJobSheet({super.key, required this.workerId});

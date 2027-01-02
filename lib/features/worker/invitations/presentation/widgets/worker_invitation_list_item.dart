@@ -5,7 +5,7 @@ import 'package:patch_bro/core/widgets/app_primary_filled_icon_button.dart';
 import 'package:patch_bro/features/worker/home/presentation/widgets/worker_invitation_info_row.dart';
 import 'package:patch_bro/features/worker/invitations/domain/entities/invitation_response_action.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/worker_invitation_status_badge.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 class WorkerInvitationListItem extends StatelessWidget {
   const WorkerInvitationListItem({

@@ -6,7 +6,7 @@ import 'package:patch_bro/features/worker/home/presentation/widgets/worker_home_
 import 'package:patch_bro/features/worker/home/presentation/widgets/worker_home_section_state.dart';
 import 'package:patch_bro/features/worker/home/presentation/widgets/worker_job_invitation_card.dart';
 import 'package:patch_bro/features/worker/invitations/domain/entities/invitation_response_action.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 class WorkerLatestInvitationSection extends StatelessWidget {
   const WorkerLatestInvitationSection({

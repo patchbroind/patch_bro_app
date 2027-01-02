@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 
 enum EmployerInvitationsStatus {

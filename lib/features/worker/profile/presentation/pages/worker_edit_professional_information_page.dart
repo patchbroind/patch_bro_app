@@ -7,8 +7,8 @@ import 'package:patch_bro/core/validators/validators.dart';
 import 'package:patch_bro/core/widgets/app_primary_button.dart';
 import 'package:patch_bro/core/widgets/app_text_field.dart';
 import 'package:patch_bro/features/worker/profile/presentation/widgets/worker_profile_section_widget.dart';
-import 'package:patch_bro/shared/skills/presentation/providers/skillproviders.dart';
-import 'package:patch_bro/shared/skills/presentation/widgets/multi_select_skill_chips.dart';
+import 'package:patch_bro/features/shared/skills/presentation/providers/skillproviders.dart';
+import 'package:patch_bro/features/shared/skills/presentation/widgets/multi_select_skill_chips.dart';
 
 import '../providers/worker_profile_providers.dart';
 import '../widgets/worker_profile_about.dart';

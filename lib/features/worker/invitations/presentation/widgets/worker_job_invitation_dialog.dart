@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:patch_bro/core/theme/worker/worker_colors.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/worker_job_invitation_dialog_action_buttons.dart';
 import 'package:patch_bro/features/worker/invitations/presentation/widgets/worker_job_invitation_dialog_info_row.dart';
-import 'package:patch_bro/shared/invitations/domain/entities/job_invitation_entity.dart';
+import 'package:patch_bro/features/shared/invitations/domain/entities/job_invitation_entity.dart';
 
 import '../providers/worker_invitations_providers.dart';
 

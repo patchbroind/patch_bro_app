@@ -7,7 +7,7 @@ import 'package:patch_bro/core/scheduling/work_time_slot.dart';
 import 'package:patch_bro/features/employer/invitations/presentation/providers/employer_invitations_providers.dart';
 import 'package:patch_bro/features/employer/jobs/domain/entities/employer_job_entity.dart';
 import 'package:patch_bro/features/employer/workers/domain/entity/employer_worker_entity.dart';
-import 'package:patch_bro/shared/skills/domain/entities/skill_entity.dart';
+import 'package:patch_bro/features/shared/skills/domain/entities/skill_entity.dart';
 import 'package:record/record.dart';
 
 import '../../../../profile/domain/entities/profile_location.dart';

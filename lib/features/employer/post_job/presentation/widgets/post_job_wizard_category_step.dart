@@ -1,7 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
-import 'package:patch_bro/shared/skills/domain/entities/category_entity.dart';
-import 'package:patch_bro/shared/skills/domain/entities/skill_entity.dart';
+import 'package:patch_bro/features/shared/skills/domain/entities/category_entity.dart';
+import 'package:patch_bro/features/shared/skills/domain/entities/skill_entity.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_category_skill_fields.dart';
 import 'package:patch_bro/features/employer/post_job/presentation/widgets/post_job_section.dart';
 
